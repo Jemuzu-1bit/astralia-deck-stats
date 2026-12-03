@@ -2,6 +2,7 @@ import { getCardIdentity, getCardPrintingGroup, getCardRarity } from "../data/ca
 import type { AugCard } from "../types/AugCard";
 import type { Card } from "../types/Card";
 import type { Deck } from "../types/Deck";
+import { readDeckCover } from "./deckCover.ts";
 
 export const FACTIONS = ["green", "red", "blue", "pink", "purple"] as const;
 export const CARDS_PER_DECK = 45;
@@ -20,9 +21,10 @@ export const CARD_SETS = [
 
 export type CardSet = (typeof CARD_SETS)[number]["code"];
 
-export function withoutSideboard<T extends Pick<Deck, "sideboard">>(deck: T): Omit<T, "sideboard"> {
+export function withoutSideboard(deck: Deck): Omit<Deck, "sideboard"> {
   const copy = { ...deck };
   delete copy.sideboard;
+  if (copy.cover?.cardId && !readDeckCover(copy.cover, copy)) delete copy.cover;
   return copy;
 }
 

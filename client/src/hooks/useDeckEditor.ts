@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { getCardIdentity, getCardPrintingGroup } from "../data/cardDataReader";
 import { getCardFaces } from "../services/cardDataService";
 import type { Card } from "../types/Card";
-import type { Deck, DeckEntry } from "../types/Deck";
+import type { Deck, DeckCover, DeckEntry } from "../types/Deck";
 import { saveLocalDeck } from "../services/deckService";
 import { addDeckCard, buildDeckPayload, canAddDeckCard, changeSelectionPrinting, getCardDeckSection, getDeckCardCopyLimit, moveSelectedCard, otherDeckSection, removeFromSelection, transferDeckCard, type CardSelection, type DeckCardSection, type DeckCardSelections, type DeckSection, type SelectedCard } from "../domain/deckBuilder";
+import { readDeckCover } from "../domain/deckCover";
 import { useDeckCardOptions } from "../hooks/useDeckCardOptions";
 
 function loadSelection(section: DeckCardSection, entries: DeckEntry[], faces: { front?: Card }[], copiesByIdentity: Map<string, number>): CardSelection {
@@ -38,12 +39,26 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
   const [backgroundImage, setBackgroundImage] = useState<string | null>(
     initialDeck?.backgroundImage ?? null
   );
+  const [cover, setCover] = useState<DeckCover | undefined>(() => initialDeck && readDeckCover(initialDeck.cover, initialDeck));
 
   const cardOptions = useDeckCardOptions(selectedFaction);
 
   const [protagonistSelection, setProtagonistSelection] =
     useState<SelectedCard | null>(null);
   const [deckSelections, setDeckSelections] = useState<DeckCardSelections>({ persona: {}, deck: {}, sideboard: {} });
+  const coverCards = Array.from(new Map([
+    ...(protagonistSelection ? [protagonistSelection] : []),
+    ...Object.values(deckSelections.persona),
+    ...Object.values(deckSelections.deck),
+    ...Object.values(deckSelections.sideboard),
+  ].filter(item => item.qty > 0).map(({ card }) => [card.id, card])).values());
+  const coverCard = coverCards.find(card => card.id.toLowerCase() === cover?.cardId?.toLowerCase());
+  const activeCover = cover?.cardId && !coverCard && !loadingDeck ? undefined : cover;
+
+  const changeCover = (image: string | null, settings?: DeckCover) => {
+    setBackgroundImage(image);
+    setCover(settings);
+  };
 
   const [detailCard, setDetailCard] = useState<Card | null>(null);
   const [preferredPrintings, setPreferredPrintings] = useState<Record<string, Card>>({});
@@ -53,6 +68,9 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     const groupId = getCardPrintingGroup(card);
     setPreferredPrintings(current => ({ ...current, [groupId]: card }));
     setDetailCard(card);
+    if (cover && coverCard && getCardPrintingGroup(coverCard) === groupId) {
+      setCover({ ...cover, cardId: card.id });
+    }
     setProtagonistSelection(current => current && getCardPrintingGroup(current.card) === groupId
       ? { ...current, card }
       : current);
@@ -112,6 +130,7 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
         sideboard: loadSelection("sideboard", sideboard, sideboardFaces, copiesByIdentity),
       });
       setBackgroundImage(initialDeck.backgroundImage ?? null);
+      setCover(readDeckCover(initialDeck.cover, initialDeck));
     };
     setLoadingDeck(true);
     setLoadError(null);
@@ -189,6 +208,8 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
       ...deckSelections,
       backgroundImage,
     });
+    const savedCover = readDeckCover(activeCover, payload);
+    if (savedCover) payload.cover = savedCover;
     setSaving(true);
     setSaveError(null);
     try {
@@ -204,5 +225,5 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     }
   };
 
-  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, setBackgroundImage, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
+  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, setCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
 }

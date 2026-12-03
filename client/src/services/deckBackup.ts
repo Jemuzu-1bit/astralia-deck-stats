@@ -1,4 +1,5 @@
 import { CARDS_PER_DECK, COPIES_PER_CARD, PERSONA_LIMIT, withoutSideboard } from "../domain/deckBuilder.ts";
+import { readDeckCover } from "../domain/deckCover.ts";
 import type { Deck, DeckEntry } from "../types/Deck";
 
 const BACKUP_FORMAT = "astralia-decks-backup";
@@ -32,7 +33,7 @@ function parseDeck(value: unknown, index: number): Deck {
       && /^data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/=]+$/i.test(deck.backgroundImage)))) {
     throw new Error(`Deck ${index + 1} has an unsupported format.`);
   }
-  return {
+  const restored: Deck = {
     id: deck.id,
     name: deck.name,
     ...(deck.description !== undefined ? { description: deck.description } : {}),
@@ -43,6 +44,8 @@ function parseDeck(value: unknown, index: number): Deck {
     backgroundImage: deck.backgroundImage ?? null,
     updatedAt: deck.updatedAt,
   };
+  const cover = readDeckCover(deck.cover, restored);
+  return cover ? { ...restored, cover } : restored;
 }
 
 export function serializeDeckBackup(decks: Deck[]): string {

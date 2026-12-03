@@ -13,6 +13,7 @@ import { supabase } from "../services/supabaseClient";
 import ArchiveIcon from "./ArchiveIcon";
 import PublicDeckMetrics from "./PublicDeckMetrics";
 import PublicDeckPreview from "./PublicDeckPreview";
+import DeckCoverArtwork from "./DeckCoverArtwork";
 import styles from "../pages/MyDecksPage.module.scss";
 import cards from "./DeckCard.module.scss";
 import community from "./PublicDeckCollection.module.scss";
@@ -169,7 +170,8 @@ export default function PublicDeckCollection({ ownerId, featuredDeckId }: { owne
       {decks.map(deck => {
         const chronicle = getChronicle(deck.faction);
         return <article key={deck.id} className={cards.card}>
-          <button className={cards.cover} onClick={() => viewDeck(deck)} aria-label={`View ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined} style={{ backgroundImage: `linear-gradient(0deg, #1b1c21 6%, #1b1c21db 26%, #1b1c2110 85%), url(${deck.backgroundImage || chronicle?.image || ""})` }}>
+          <button className={cards.cover} onClick={() => viewDeck(deck)} aria-label={`View ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined}>
+            <DeckCoverArtwork cover={deck.cover} image={deck.backgroundImage} fallback={chronicle?.image} />
             <span className={cards.status}>Public</span>
             <ChronicleLabel faction={deck.faction} fullName className={cards.faction} />
           </button>

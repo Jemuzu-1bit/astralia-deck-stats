@@ -1,0 +1,26 @@
+.artwork {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center 28%;
+
+  img {
+    position: absolute;
+    max-width: none;
+    object-fit: cover;
+  }
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #1b1c21 6%, #1b1c21db 26%, #1b1c2110 85%);
+  }
+}
+
+.hero::after {
+  background: linear-gradient(0deg, #1b1c20, #1b1c2070);
+}

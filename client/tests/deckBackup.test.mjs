@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseDeckBackup, serializeDeckBackup } from "../src/services/deckBackup.ts";
 import { getDeck, listDecks, mergeLocalDecks, saveLocalDeck } from "../src/services/deckService.ts";
+import { readDeckCover } from "../src/domain/deckCover.ts";
 
 const oldDeck = {
   id: "6c5dc32b-1ae9-4ad6-996b-16f2412e2749",
@@ -17,6 +18,24 @@ const oldDeck = {
 test("a Render browser backup preserves deck IDs, cards, dates, and backgrounds", () => {
   assert.deepEqual(parseDeckBackup(serializeDeckBackup([oldDeck])), [oldDeck]);
   assert.deepEqual(parseDeckBackup(JSON.stringify([oldDeck])), [oldDeck]);
+});
+
+test("backups restore the chosen card and framing, including framing for uploaded covers", () => {
+  const framing = { zoom: 165, x: 23, y: 66 };
+  const picked = { ...oldDeck, backgroundImage: null, cover: { ...framing, cardId: oldDeck.deck[0].id } };
+  assert.deepEqual(parseDeckBackup(serializeDeckBackup([picked])), [picked]);
+  const uploaded = { ...oldDeck, cover: framing };
+  assert.deepEqual(parseDeckBackup(serializeDeckBackup([uploaded])), [uploaded]);
+});
+
+test("cover framing is bounded and selections require a card still in the deck", () => {
+  const cover = { cardId: oldDeck.protagonist.toUpperCase(), zoom: 999, x: -20, y: null };
+  assert.deepEqual(readDeckCover(cover, oldDeck), { cardId: cover.cardId, zoom: 300, x: 0, y: 28 });
+  const reserve = { ...cover, cardId: "reserve" };
+  assert.equal(readDeckCover(reserve, { ...oldDeck, sideboard: [{ id: "reserve", qty: 0 }] }), undefined);
+  const withReserveCover = { ...oldDeck, sideboard: [{ id: "reserve", qty: 1 }], cover: reserve };
+  assert.equal(readDeckCover(reserve, withReserveCover).cardId, "reserve");
+  assert.deepEqual(JSON.parse(serializeDeckBackup([withReserveCover])).decks, [oldDeck]);
 });
 
 test("backups retain private deck descriptions and reject invalid descriptions", () => {

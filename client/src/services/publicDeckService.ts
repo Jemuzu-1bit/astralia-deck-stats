@@ -1,6 +1,7 @@
 import { supabase } from "./supabaseClient";
 import { PUBLIC_DECK_SORTS, privateDeckCopy, safeProfileUrl, type PublicDeck, type PublicDeckSort, type PublicPlayerProfile, type PublicProfile } from "../domain/publicDecks";
 import { readDiscordAppearance, readProfileAppearance } from "../domain/playerProfile";
+import { readDeckCover } from "../domain/deckCover";
 import type { Deck } from "../types/Deck";
 
 const PAGE_SIZE = 24;
@@ -8,7 +9,7 @@ const COLUMNS = "id, owner_id, name, description, faction, protagonist_id, conte
 type ProfileRow = { id: string; name: string; avatar: string; bio: string; favorite_chronicle: string; website: string };
 type PublicRow = {
   id: string; owner_id: string; name: string; description: string; faction: string; protagonist_id: string | null;
-  content: Pick<Deck, "persona" | "deck" | "sideboard">;
+  content: Pick<Deck, "persona" | "deck" | "sideboard" | "cover">;
   background_image_path: string | null; updated_at: string; published_at: string;
 };
 type ListedRow = PublicRow & {
@@ -66,6 +67,7 @@ export async function listPublicDecks({ search = "", faction = "", ownerId, deck
     return { id: row.id, ownerId: row.owner_id, author: byId.get(row.owner_id) ?? null,
       name: row.name, description: row.description, faction: row.faction, protagonist: row.protagonist_id,
       persona: row.content.persona, deck: row.content.deck, sideboard: row.content.sideboard, backgroundImage,
+      cover: readDeckCover(row.content.cover, { ...row.content, protagonist: row.protagonist_id }),
       updatedAt: Date.parse(row.updated_at), publishedAt: Date.parse(row.published_at), visibility: "public",
       likeCount: row.like_count, viewCount: row.view_count, importCount: row.import_count, likedByViewer: row.liked_by_viewer };
   }));
