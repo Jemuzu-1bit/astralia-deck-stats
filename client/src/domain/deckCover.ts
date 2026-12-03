@@ -5,6 +5,14 @@ export const MAX_DECK_COVER_ZOOM = 300;
 
 type DeckCards = Pick<Deck, "protagonist" | "persona" | "deck" | "sideboard">;
 
+export function getDeckCoverCrop({ zoom, x, y }: DeckCover, imageAspect: number, coverAspect: number) {
+  // Match object-fit: cover and express the crop as fractions of the source image.
+  const aspect = coverAspect / imageAspect;
+  const width = Math.min(1, aspect) * 100 / zoom;
+  const height = Math.min(1, 1 / aspect) * 100 / zoom;
+  return { width, height, left: (1 - width) * x / 100, top: (1 - height) * y / 100 };
+}
+
 function bounded(value: unknown, fallback: number, min: number, max: number): number {
   return typeof value === "number" && Number.isFinite(value)
     ? Math.max(min, Math.min(max, Math.round(value)))

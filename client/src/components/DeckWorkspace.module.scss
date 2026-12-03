@@ -97,50 +97,14 @@
 .eyebrow { font-size: 9px; letter-spacing: 2px; color: #ddbd7d; }
 .nameLabel { display: block; font-size: .875rem; input { display: block; width: 100%; min-width: 0; border: 1px solid transparent; border-bottom-color: #ffffff1a; border-radius: 3px; background: #15161a40; padding: 5px 0; color: #fff; font-size: 23px; font-weight: 600; margin-top: 8px; &:focus { border-bottom-color: #ddbd7d; outline: none; } } }
 .chronicleLabel { display: block; font-size: .875rem; margin-top: 7px; }
-.editCover, .coverActions button {
+.deckHero .editCover {
+  margin-top: 12px;
   background: #101113a0;
   color: #e2dce4;
   font-size: 12px;
   padding: 6px 9px;
   border: 1px solid #ffffff30;
   border-radius: 4px;
-}
-.editCover { margin-top: 12px; }
-.coverControls {
-  display: grid;
-  flex-shrink: 0;
-  min-width: 0;
-  gap: 12px;
-  margin: 0;
-  padding: 14px 24px 18px;
-  border: 0;
-  border-block: 1px solid #303139;
-  color: #c6c6d0;
-  font-size: 12px;
-}
-.coverCardField {
-  display: grid;
-  gap: 5px;
-  select {
-    width: 100%;
-    min-width: 0;
-    padding: 6px 8px;
-    color: #ededf1;
-    background: #212228;
-    border: 1px solid #3c3e47;
-    border-radius: 4px;
-    font: inherit;
-    &:focus-visible { outline: 2px solid #ddbd7d; outline-offset: 3px; }
-  }
-}
-.coverActions { display: flex; flex-wrap: wrap; gap: 8px; }
-.coverAdjustment {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 4px 8px;
-  align-items: center;
-  input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: #ddbd7d; }
-  output { color: #ddbd7d; font-variant-numeric: tabular-nums; }
 }
 .progressBlock { padding: 18px 24px; border-bottom: 1px solid #303139; > div { display: flex; align-items: center; justify-content: space-between; strong { font-size: 23px; font-weight: 500; span { color: #868a96; font-size: 14px; } } > span { color: #b0b0ba; font-size: 10px; } } progress { display: block; width: 100%; height: 4px; appearance: none; border: 0; border-radius: 3px; margin-top: 12px; background: #30313a; &::-webkit-progress-bar { background: #30313a; border-radius: 3px; } &::-webkit-progress-value { background: #ddbd7d; border-radius: 3px; } &::-moz-progress-bar { background: #ddbd7d; } } p { color: #898c98; font-size: 10px; margin: 10px 0 0; } }
 .deckSections { padding: 4px 18px 16px; }

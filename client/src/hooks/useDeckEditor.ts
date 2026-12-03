@@ -225,5 +225,5 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     }
   };
 
-  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, setCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
+  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
 }

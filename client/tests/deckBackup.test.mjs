@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseDeckBackup, serializeDeckBackup } from "../src/services/deckBackup.ts";
 import { getDeck, listDecks, mergeLocalDecks, saveLocalDeck } from "../src/services/deckService.ts";
-import { readDeckCover } from "../src/domain/deckCover.ts";
+import { getDeckCoverCrop, readDeckCover } from "../src/domain/deckCover.ts";
 
 const oldDeck = {
   id: "6c5dc32b-1ae9-4ad6-996b-16f2412e2749",
@@ -36,6 +36,15 @@ test("cover framing is bounded and selections require a card still in the deck",
   const withReserveCover = { ...oldDeck, sideboard: [{ id: "reserve", qty: 1 }], cover: reserve };
   assert.equal(readDeckCover(reserve, withReserveCover).cardId, "reserve");
   assert.deepEqual(JSON.parse(serializeDeckBackup([withReserveCover])).decks, [oldDeck]);
+});
+
+test("the crop frame matches the visible part of portrait and landscape covers", () => {
+  assert.deepEqual(getDeckCoverCrop({ zoom: 100, x: 50, y: 80 }, 0.5, 2), {
+    width: 1, height: 0.25, left: 0, top: 0.6,
+  });
+  assert.deepEqual(getDeckCoverCrop({ zoom: 200, x: 100, y: 50 }, 4, 2), {
+    width: 0.25, height: 0.5, left: 0.75, top: 0.25,
+  });
 });
 
 test("backups retain private deck descriptions and reject invalid descriptions", () => {
