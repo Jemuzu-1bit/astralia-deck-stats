@@ -1,5 +1,6 @@
 .card { min-width: 0; border: 1px solid #34363e; background: #1b1c21; border-radius: 8px; overflow: hidden; transition: border-color .2s, transform .2s; &:hover { border-color: #7b6949; transform: translateY(-2px); } }
 .cover { width: 100%; position: relative; isolation: isolate; height: 155px; display: flex; align-items: flex-end; padding: 16px; border: 0; text-align: left; }
+.cover[data-cover-orientation="vertical"] { height: auto; }
 .status { position: absolute; top: 14px; right: 14px; padding: 3px 8px; font-size: 9px; border: 1px solid #ffffff30; border-radius: 4px; background: #141519c9; color: #cccbd3; }
 .faction { color: #f5f3f7; font-size: .875rem; font-weight: 600; }
 .info { padding: 0 16px 16px; }

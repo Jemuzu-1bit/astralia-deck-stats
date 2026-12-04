@@ -3,8 +3,11 @@ export interface DeckEntry {
   qty: number;
 }
 
+export type DeckCoverOrientation = "horizontal" | "vertical";
+
 export interface DeckCover {
   cardId?: string;
+  orientation?: DeckCoverOrientation;
   zoom: number;
   x: number;
   y: number;

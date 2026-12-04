@@ -1,9 +1,9 @@
 import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
-import { DEFAULT_DECK_COVER, getDeckCoverCrop, MAX_DECK_COVER_ZOOM } from "../domain/deckCover";
+import { DEFAULT_DECK_COVER, getDeckCoverCrop, MAX_DECK_COVER_ZOOM, VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
 import { getCardImagePath } from "../services/cardImageService";
 import { fileToDataUrl } from "../services/deckService";
 import type { Card } from "../types/Card";
-import type { DeckCover } from "../types/Deck";
+import type { DeckCover, DeckCoverOrientation } from "../types/Deck";
 import ArchiveIcon from "./ArchiveIcon";
 import ModalDialog from "./ModalDialog";
 import styles from "./DeckCoverCropper.module.scss";
@@ -13,7 +13,7 @@ interface DeckCoverCropperProps {
   image: string | null;
   cover?: DeckCover;
   fallback?: string;
-  aspect: number;
+  horizontalAspect: number;
   onClose: () => void;
   onApply: (image: string | null, cover?: DeckCover) => void;
 }
@@ -28,11 +28,16 @@ interface CropDrag {
   travelY: number;
 }
 
+const coverFormats = [
+  { value: "horizontal", label: "Horizontal" },
+  { value: "vertical", label: "Vertical" },
+] as const satisfies readonly { value: DeckCoverOrientation; label: string }[];
+
 function positionPercent(value: number) {
   return Math.round(Math.max(0, Math.min(100, value)));
 }
 
-export default function DeckCoverCropper({ cards, image, cover, fallback, aspect, onClose, onApply }: DeckCoverCropperProps) {
+export default function DeckCoverCropper({ cards, image, cover, fallback, horizontalAspect, onClose, onApply }: DeckCoverCropperProps) {
   const titleId = useId();
   const instructionsId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
@@ -48,10 +53,15 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
   const [choosingCard, setChoosingCard] = useState(false);
   const [search, setSearch] = useState("");
   const framing = draftCover ?? DEFAULT_DECK_COVER;
+  const orientation = framing.orientation ?? "horizontal";
+  const defaultFraming = framing.orientation ? { ...DEFAULT_DECK_COVER, orientation } : undefined;
+  const isAdjusted = framing.zoom !== DEFAULT_DECK_COVER.zoom
+    || framing.x !== DEFAULT_DECK_COVER.x || framing.y !== DEFAULT_DECK_COVER.y;
   const card = cards.find(card => card.id.toLowerCase() === framing.cardId?.toLowerCase());
   const source = card ? getCardImagePath(card, "full") : draftImage || fallback;
   const loadedRatio = loaded?.source === source ? loaded?.ratio : undefined;
-  const crop = loadedRatio ? getDeckCoverCrop(framing, loadedRatio, aspect) : undefined;
+  const cropAspect = orientation === "vertical" ? VERTICAL_DECK_COVER_ASPECT : horizontalAspect;
+  const crop = loadedRatio ? getDeckCoverCrop(framing, loadedRatio, cropAspect) : undefined;
 
   useEffect(() => {
     (choosingCard ? picker.current : pickerButton.current)?.focus();
@@ -61,7 +71,7 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
   const selectCard = (selected: Card) => {
     closePicker();
     if (selected.id === card?.id) return;
-    setDraftCover({ ...DEFAULT_DECK_COVER, cardId: selected.id });
+    setDraftCover({ ...(defaultFraming ?? DEFAULT_DECK_COVER), cardId: selected.id });
     setDraftImage(null);
     if (getCardImagePath(selected, "full") !== source) setLoaded(undefined);
     setUploadError(false);
@@ -98,7 +108,7 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
     try {
       const nextImage = await fileToDataUrl(file);
       setDraftImage(nextImage);
-      setDraftCover(undefined);
+      setDraftCover(defaultFraming);
       if (nextImage !== source) setLoaded(undefined);
     } catch {
       setUploadError(true);
@@ -141,10 +151,10 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
         {!cards.length && <p className={styles.noDeckCards}>Add a card to the deck to use it as the cover.</p>}
         <div className={styles.actions}>
           <button type="button" disabled={reading} onClick={() => fileInput.current?.click()}>{reading ? "Reading image…" : "Upload image"}</button>
-          <button type="button" disabled={reading || (!draftImage && !draftCover)} onClick={() => {
+          <button type="button" disabled={reading || (!draftImage && !card && !isAdjusted)} onClick={() => {
             if (source !== fallback) setLoaded(undefined);
             setDraftImage(null);
-            setDraftCover(undefined);
+            setDraftCover(defaultFraming);
             setUploadError(false);
           }}>Use default cover</button>
         </div>
@@ -180,6 +190,13 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
         {source && loadedRatio === undefined && <p className={styles.loading} role="status">Loading image…</p>}
       </div>
       <div className={styles.controls}>
+        <div className={styles.format} role="group" aria-label="Cover orientation">
+          {coverFormats.map(format => <button key={format.value} type="button" aria-pressed={orientation === format.value} disabled={reading}
+            onClick={() => setDraftCover({ ...framing, orientation: format.value })}>
+            <span className={styles[format.value]} aria-hidden="true" />
+            {format.label}
+          </button>)}
+        </div>
         <label className={styles.zoom}>
           <span>Zoom</span>
           <output aria-hidden="true">{framing.zoom}%</output>
@@ -187,8 +204,7 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
             aria-valuetext={`${framing.zoom}%`} onChange={event => setDraftCover({ ...framing, zoom: event.currentTarget.valueAsNumber })} />
         </label>
         <p id={instructionsId}>Drag the frame or use the arrow keys to position the crop.</p>
-        <button type="button" disabled={!crop || reading || (framing.zoom === DEFAULT_DECK_COVER.zoom
-          && framing.x === DEFAULT_DECK_COVER.x && framing.y === DEFAULT_DECK_COVER.y)}
+        <button type="button" disabled={!crop || reading || !isAdjusted}
           onClick={() => setDraftCover({ ...framing, ...DEFAULT_DECK_COVER })}>Reset crop</button>
       </div>
     </div>}

@@ -227,6 +227,30 @@
   font: inherit;
 }
 
+.format {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 14px;
+
+  button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 34px;
+
+    &[aria-pressed=true] {
+      border-color: #9c8050;
+      color: #ddbd7d;
+      background: #30291f;
+    }
+  }
+  span { border: 1px solid currentColor; border-radius: 2px; }
+  .horizontal { width: 16px; height: 11px; }
+  .vertical { width: 11px; height: 16px; }
+}
+
 .zoom {
   display: grid;
   grid-template-columns: 1fr auto;

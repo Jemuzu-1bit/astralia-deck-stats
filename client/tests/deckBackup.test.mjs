@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { parseDeckBackup, serializeDeckBackup } from "../src/services/deckBackup.ts";
 import { getDeck, listDecks, mergeLocalDecks, saveLocalDeck } from "../src/services/deckService.ts";
-import { getDeckCoverCrop, readDeckCover } from "../src/domain/deckCover.ts";
+import { getDeckCoverCrop, readDeckCover, VERTICAL_DECK_COVER_ASPECT } from "../src/domain/deckCover.ts";
 
 const oldDeck = {
   id: "6c5dc32b-1ae9-4ad6-996b-16f2412e2749",
@@ -38,7 +38,20 @@ test("cover framing is bounded and selections require a card still in the deck",
   assert.deepEqual(JSON.parse(serializeDeckBackup([withReserveCover])).decks, [oldDeck]);
 });
 
+test("backups restore the cover orientation and accept older framing without it", () => {
+  const framing = { zoom: 150, x: 25, y: 75 };
+  for (const orientation of ["horizontal", "vertical"]) {
+    const deck = { ...oldDeck, cover: { ...framing, orientation } };
+    assert.deepEqual(parseDeckBackup(serializeDeckBackup([deck])), [deck]);
+  }
+  assert.deepEqual(readDeckCover(framing, oldDeck), framing);
+  assert.deepEqual(readDeckCover({ ...framing, orientation: "square" }, oldDeck), framing);
+});
+
 test("the crop frame matches the visible part of portrait and landscape covers", () => {
+  assert.deepEqual(getDeckCoverCrop({ zoom: 100, x: 50, y: 28 }, VERTICAL_DECK_COVER_ASPECT, VERTICAL_DECK_COVER_ASPECT), {
+    width: 1, height: 1, left: 0, top: 0,
+  });
   assert.deepEqual(getDeckCoverCrop({ zoom: 100, x: 50, y: 80 }, 0.5, 2), {
     width: 1, height: 0.25, left: 0, top: 0.6,
   });

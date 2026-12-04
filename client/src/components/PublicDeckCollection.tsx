@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useOutletContext } from "react-router-dom";
 import type { AuthSession } from "../hooks/useAuthSession";
 import { PUBLIC_DECK_SORTS, type PublicDeck, type PublicDeckSort } from "../domain/publicDecks";
+import { VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
 import {
   listPublicDecks, fetchPublicDeckCopy, importCloudPublicDeck, recordLocalPublicDeckImport,
   recordPublicDeckView, setPublicDeckLike,
@@ -170,7 +171,9 @@ export default function PublicDeckCollection({ ownerId, featuredDeckId }: { owne
       {decks.map(deck => {
         const chronicle = getChronicle(deck.faction);
         return <article key={deck.id} className={cards.card}>
-          <button className={cards.cover} onClick={() => viewDeck(deck)} aria-label={`View ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined}>
+          <button className={cards.cover} data-cover-orientation={deck.cover?.orientation}
+            style={deck.cover?.orientation === "vertical" ? { aspectRatio: VERTICAL_DECK_COVER_ASPECT } : undefined}
+            onClick={() => viewDeck(deck)} aria-label={`View ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined}>
             <DeckCoverArtwork cover={deck.cover} image={deck.backgroundImage} fallback={chronicle?.image} />
             <span className={cards.status}>Public</span>
             <ChronicleLabel faction={deck.faction} fullName className={cards.faction} />

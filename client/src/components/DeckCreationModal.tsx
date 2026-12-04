@@ -5,6 +5,7 @@ import type { Card } from "../types/Card";
 import { COPIES_PER_CARD, FACTIONS, SECTION_LABELS, SECTION_LIMITS, countSelectedCards, getCardDeckSection, otherDeckSection, type DeckCardSection, type DeckSection, type CardSelection } from "../domain/deckBuilder";
 import { getCardPrintingGroup } from "../data/cardDataReader";
 import { CHRONICLES, getChronicle } from "../data/chronicles";
+import { VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
 import { getCardImagePath } from "../services/cardImageService";
 import { useDeckEditor } from "../hooks/useDeckEditor";
 import { useCardFilters } from "../hooks/useCardFilters";
@@ -69,8 +70,8 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const collectionDrag = activeDrag && "card" in activeDrag ? activeDrag : null;
   const deckDrag = activeDrag && "item" in activeDrag ? activeDrag : null;
   const dragging = activeDrag !== null;
-  const [coverAspect, setCoverAspect] = useState<number | null>(null);
-  const editor = useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, saveDeck, suppressEscape: dragging || coverAspect !== null });
+  const [horizontalCoverAspect, setHorizontalCoverAspect] = useState<number | null>(null);
+  const editor = useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, saveDeck, suppressEscape: dragging || horizontalCoverAspect !== null });
   const { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError } = editor;
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(initialDeck ? "deck" : "protagonist");
   const collectionFilters = { protagonist: useCardFilters(), persona: useCardFilters(), deck: useCardFilters() };
@@ -85,8 +86,8 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const { bodyRef, panelRef, deckWidth, resizing, separatorProps } = useDeckPanelResize(Boolean(selectedFaction));
   const modal = useRef<HTMLDivElement>(null);
   const catalog = useRef<HTMLElement>(null);
-  const deckHero = useRef<HTMLDivElement>(null);
-  useModalFocus(modal, Boolean(detailCard) || dragging || coverAspect !== null);
+  const deckHeroContent = useRef<HTMLDivElement>(null);
+  useModalFocus(modal, Boolean(detailCard) || dragging || horizontalCoverAspect !== null);
   const dragSensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -97,7 +98,16 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const complete = collectionTabs.every(section => totals[section] === SECTION_LIMITS[section]);
   const chronicle = selectedFaction ? getChronicle(selectedFaction) : undefined;
   const canEdit = !isOverview && !saving && !loadingDeck && !cardOptions.loading && !loadError && !cardOptions.error;
-  const canSave = canEdit && !dragging && coverAspect === null;
+  const canSave = canEdit && !dragging && horizontalCoverAspect === null;
+  const openCoverCropper = () => {
+    const heroContent = deckHeroContent.current;
+    const hero = heroContent?.parentElement;
+    const width = panelRef.current?.clientWidth;
+    if (!heroContent || !hero || !width) return;
+    const minHeight = Number.parseFloat(getComputedStyle(hero).minHeight);
+    const height = Math.max(minHeight, heroContent.getBoundingClientRect().height);
+    setHorizontalCoverAspect(width / height);
+  };
   const getPrintings = (card: Card) => cardOptions.printings.get(getCardPrintingGroup(card)) ?? [];
   const hasPrintings = (card: Card) => getPrintings(card).length > 1;
   const getDisplayCard = (card: Card) => {
@@ -345,17 +355,17 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
           </section>
           <div className={styles.panelDivider} {...separatorProps} />
           <aside ref={panelRef} id="builder-deck-panel" className={`${styles.deckPanel} ${mobileView === "browse" ? styles.mobileHidden : ""}`}>
-            <div ref={deckHero} className={styles.deckHero}>
+            <div className={styles.deckHero} data-cover-orientation={cover?.orientation}
+              style={cover?.orientation === "vertical" ? { aspectRatio: VERTICAL_DECK_COVER_ASPECT } : undefined}>
               <DeckCoverArtwork cover={cover} image={backgroundImage} fallback={chronicle?.image} card={coverCard} hero />
-              <span className={styles.eyebrow}>YOUR DECK</span>
-              {isOverview ? <h3 className={styles.deckSummaryName}>{deckTitle}</h3>
-                : <label className={styles.nameLabel}>Deck name<input aria-label="Deck name" value={deckName} onChange={event => setDeckName(event.target.value)} placeholder="Name your deck" maxLength={120} /></label>}
-              <ChronicleLabel faction={selectedFaction} fullName className={styles.chronicleLabel} />
-              {!isOverview && <button type="button" className={styles.editCover} disabled={!canEdit}
-                aria-haspopup="dialog" onClick={() => {
-                  const bounds = deckHero.current?.getBoundingClientRect();
-                  if (bounds?.height && bounds.width) setCoverAspect(bounds.width / bounds.height);
-                }}>Change cover</button>}
+              <div ref={deckHeroContent} className={styles.deckHeroContent}>
+                <span className={styles.eyebrow}>YOUR DECK</span>
+                {isOverview ? <h3 className={styles.deckSummaryName}>{deckTitle}</h3>
+                  : <label className={styles.nameLabel}>Deck name<input aria-label="Deck name" value={deckName} onChange={event => setDeckName(event.target.value)} placeholder="Name your deck" maxLength={120} /></label>}
+                <ChronicleLabel faction={selectedFaction} fullName className={styles.chronicleLabel} />
+                {!isOverview && <button type="button" className={styles.editCover} disabled={!canEdit}
+                  aria-haspopup="dialog" onClick={openCoverCropper}>Change cover</button>}
+              </div>
             </div>
             {isOverview ? (description.trim() && <div className={styles.descriptionField}><p>{description}</p></div>)
               : <div className={styles.descriptionField}><label htmlFor="deck-description">Description</label><textarea id="deck-description" rows={4} maxLength={5000} value={description} onChange={event => setDescription(event.target.value)} placeholder="Explain your strategy, key cards and how to play this deck." /><span>{description.length}/5000 · Visible to others when you publish this deck.</span></div>}
@@ -375,10 +385,10 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
       {detailCard && <CardDetailsModal card={detailCard} onClose={closeCardDetails}
         printings={canEdit ? getPrintings(detailCard) : undefined}
         onChoosePrinting={canEdit ? choosePrinting : undefined} />}
-      {coverAspect !== null && <DeckCoverCropper cards={coverCards} image={backgroundImage} cover={cover} fallback={chronicle?.image}
-        aspect={coverAspect} onClose={() => setCoverAspect(null)} onApply={(image, cover) => {
+      {horizontalCoverAspect !== null && <DeckCoverCropper cards={coverCards} image={backgroundImage} cover={cover} fallback={chronicle?.image}
+        horizontalAspect={horizontalCoverAspect} onClose={() => setHorizontalCoverAspect(null)} onApply={(image, cover) => {
           changeCover(image, cover);
-          setCoverAspect(null);
+          setHorizontalCoverAspect(null);
         }} />}
     </div>
   </div>;
