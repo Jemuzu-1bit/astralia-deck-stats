@@ -21,19 +21,132 @@
 .source {
   grid-area: source;
   min-width: 0;
+}
 
-  label { display: grid; gap: 6px; }
-  select {
-    width: 100%;
-    min-width: 0;
-    padding: 8px;
-    color: #f0eef2;
-    background: #24252d;
-    border: 1px solid #3c3e47;
-    border-radius: 4px;
-    font: inherit;
+.source .pickCard {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 44px;
+  padding: 7px 9px;
+  border: 1px solid #5b5140;
+  border-radius: 5px;
+  color: #ddbd7d;
+  background: #27251f;
+  font-size: 13px;
+  text-align: left;
+
+  &:hover:not(:disabled) { border-color: #ddbd7d; }
+  img { display: block; border-radius: 2px; object-fit: contain; }
+  strong {
+    display: block;
+    overflow: hidden;
+    margin-bottom: 2px;
+    color: #e7e5eb;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 }
+
+.noDeckCards { margin: 6px 0 0; color: #b8b8c2; }
+
+.picker { display: grid; gap: 12px; outline: none; }
+
+.search {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 0 11px;
+  border: 1px solid #41434e;
+  border-radius: 5px;
+  color: #b8b8c2;
+  background: #141519;
+
+  &:focus-within { border-color: #ddbd7d; }
+  input {
+    flex: 1;
+    align-self: stretch;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: none;
+    color: #f0eef2;
+    background: transparent;
+    font-size: 14px;
+    &:focus-visible { outline: none; }
+  }
+}
+
+.cardGrid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 103px), 1fr));
+  align-content: start;
+  gap: 10px;
+  max-height: min(57dvh, 500px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  margin: 0;
+  padding: 3px;
+  list-style: none;
+}
+
+.cardGrid .cardOption {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  padding: 3px;
+  border: 1px solid #3c3e47;
+  border-radius: 6px;
+  color: #e7e5eb;
+  background: #23242a;
+  text-align: left;
+
+  &[aria-pressed=true], &:hover { border-color: #ddbd7d; }
+  &[aria-pressed=true] { background: #30291f; }
+  &:focus-visible { outline-offset: -2px; }
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 5 / 7;
+    border-radius: 3px;
+    background: #15161a;
+    object-fit: contain;
+  }
+}
+
+.selected {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #ddbd7d;
+  color: #1b1c21;
+}
+
+.cardCaption {
+  display: grid;
+  align-content: space-between;
+  gap: 3px;
+  flex: 1;
+  padding: 6px 3px 4px;
+  line-height: 1.25;
+  strong { font-size: 12px; font-weight: 600; overflow-wrap: anywhere; }
+  small { font-size: 10px; color: #b8b8c2; }
+}
+
+.noCards { padding: 18px 0; margin: 0; text-align: center; color: #b8b8c2; }
 
 .actions {
   display: flex;

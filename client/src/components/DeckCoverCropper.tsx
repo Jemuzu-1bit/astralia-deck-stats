@@ -1,9 +1,10 @@
-import { useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { DEFAULT_DECK_COVER, getDeckCoverCrop, MAX_DECK_COVER_ZOOM } from "../domain/deckCover";
 import { getCardImagePath } from "../services/cardImageService";
 import { fileToDataUrl } from "../services/deckService";
 import type { Card } from "../types/Card";
 import type { DeckCover } from "../types/Deck";
+import ArchiveIcon from "./ArchiveIcon";
 import ModalDialog from "./ModalDialog";
 import styles from "./DeckCoverCropper.module.scss";
 
@@ -35,6 +36,8 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
   const titleId = useId();
   const instructionsId = useId();
   const fileInput = useRef<HTMLInputElement>(null);
+  const picker = useRef<HTMLDivElement>(null);
+  const pickerButton = useRef<HTMLButtonElement>(null);
   const imageFrame = useRef<HTMLDivElement>(null);
   const drag = useRef<CropDrag | null>(null);
   const [draftImage, setDraftImage] = useState(image);
@@ -42,11 +45,31 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
   const [loaded, setLoaded] = useState<{ source: string; ratio: number | null }>();
   const [reading, setReading] = useState(false);
   const [uploadError, setUploadError] = useState(false);
+  const [choosingCard, setChoosingCard] = useState(false);
+  const [search, setSearch] = useState("");
   const framing = draftCover ?? DEFAULT_DECK_COVER;
   const card = cards.find(card => card.id.toLowerCase() === framing.cardId?.toLowerCase());
   const source = card ? getCardImagePath(card, "full") : draftImage || fallback;
   const loadedRatio = loaded?.source === source ? loaded?.ratio : undefined;
   const crop = loadedRatio ? getDeckCoverCrop(framing, loadedRatio, aspect) : undefined;
+
+  useEffect(() => {
+    (choosingCard ? picker.current : pickerButton.current)?.focus();
+  }, [choosingCard]);
+
+  const closePicker = () => setChoosingCard(false);
+  const selectCard = (selected: Card) => {
+    closePicker();
+    if (selected.id === card?.id) return;
+    setDraftCover({ ...DEFAULT_DECK_COVER, cardId: selected.id });
+    setDraftImage(null);
+    if (getCardImagePath(selected, "full") !== source) setLoaded(undefined);
+    setUploadError(false);
+  };
+  const query = search.trim().toLowerCase();
+  const matchingCards = choosingCard
+    ? cards.filter(card => [card.name, card.setId, card.id].some(value => value.toLowerCase().includes(query)))
+    : [];
 
   const setPosition = (x: number, y: number) => {
     setDraftCover({ ...framing, x: positionPercent(x), y: positionPercent(y) });
@@ -84,24 +107,38 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
     }
   };
 
-  return <ModalDialog title="Crop deck cover" ariaId={titleId} className={styles.dialog} onClose={onClose}
-    primary={{ label: "Apply crop", disabled: reading || Boolean(source && !crop), onClick: () => onApply(draftImage, draftCover) }}
-    secondary={{ label: "Cancel", onClick: onClose }}>
-    <div className={styles.layout}>
+  return <ModalDialog title={choosingCard ? "Choose a cover card" : "Crop deck cover"} ariaId={titleId} className={styles.dialog}
+    onClose={choosingCard ? closePicker : onClose}
+    primary={choosingCard ? undefined : { label: "Apply crop", disabled: reading || Boolean(source && !crop), onClick: () => onApply(draftImage, draftCover) }}
+    secondary={choosingCard ? { label: "Back to crop", onClick: closePicker } : { label: "Cancel", onClick: onClose }}>
+    {choosingCard ? <div ref={picker} className={styles.picker} tabIndex={-1}>
+      <label className={styles.search}>
+        <ArchiveIcon name="search" size={17} />
+        <input type="search" value={search} aria-label="Search deck cards" placeholder="Search by name or card ID"
+          onChange={event => setSearch(event.currentTarget.value)} />
+      </label>
+      {matchingCards.length ? <ul className={styles.cardGrid}>
+        {matchingCards.map(option => <li key={option.id}>
+          <button type="button" className={styles.cardOption} aria-pressed={option.id === card?.id} onClick={() => selectCard(option)}>
+            <img src={getCardImagePath(option, "thumb")} alt="" loading="lazy" decoding="async" width={160} height={224} draggable={false} />
+            {option.id === card?.id && <span className={styles.selected}><ArchiveIcon name="check" size={14} /></span>}
+            <span className={styles.cardCaption}><strong>{option.name}</strong><small>{option.setId}</small></span>
+          </button>
+        </li>)}
+      </ul> : <p className={styles.noCards} role="status">No cards match your search.</p>}
+    </div> : <div className={styles.layout}>
       <div className={styles.source}>
-        <label>Card from this deck
-          <select value={card?.id ?? ""} disabled={!cards.length || reading} onChange={event => {
-            const selected = cards.find(card => card.id === event.currentTarget.value);
-            if (!selected) return;
-            setDraftCover({ ...DEFAULT_DECK_COVER, cardId: selected.id });
-            setDraftImage(null);
-            if (getCardImagePath(selected, "full") !== source) setLoaded(undefined);
-            setUploadError(false);
-          }}>
-            <option value="" disabled>{cards.length ? "Choose a card" : "Add a card to your deck first"}</option>
-            {cards.map(card => <option key={card.id} value={card.id}>{card.name} · {card.setId}</option>)}
-          </select>
-        </label>
+        <button ref={pickerButton} type="button" className={styles.pickCard} disabled={!cards.length || reading}
+          onClick={() => { setSearch(""); setChoosingCard(true); }}>
+          {card ? <img src={getCardImagePath(card, "thumb")} alt="" width={28} height={39} />
+            : <ArchiveIcon name="cards" size={20} />}
+          <span>
+            {card && <strong>{card.name}</strong>}
+            {card ? "Change card" : "Choose a deck card"}
+          </span>
+          <ArchiveIcon name="arrow" size={15} />
+        </button>
+        {!cards.length && <p className={styles.noDeckCards}>Add a card to the deck to use it as the cover.</p>}
         <div className={styles.actions}>
           <button type="button" disabled={reading} onClick={() => fileInput.current?.click()}>{reading ? "Reading image…" : "Upload image"}</button>
           <button type="button" disabled={reading || (!draftImage && !draftCover)} onClick={() => {
@@ -154,6 +191,6 @@ export default function DeckCoverCropper({ cards, image, cover, fallback, aspect
           && framing.x === DEFAULT_DECK_COVER.x && framing.y === DEFAULT_DECK_COVER.y)}
           onClick={() => setDraftCover({ ...framing, ...DEFAULT_DECK_COVER })}>Reset crop</button>
       </div>
-    </div>
+    </div>}
   </ModalDialog>;
 }
