@@ -4,6 +4,19 @@
   z-index: -1;
   overflow: hidden;
   pointer-events: none;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(0deg, #1b1c21 6%, #1b1c21db 26%, #1b1c2110 85%);
+  }
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   background-size: cover;
   background-position: center 28%;
 
@@ -12,12 +25,22 @@
     max-width: none;
     object-fit: cover;
   }
+}
+
+.portraitThumbnail {
+  container-type: size;
+  background: radial-gradient(ellipse at 50% 30%, #3a3b45, #212228 72%);
+
+  .frame {
+    left: 50%;
+    right: auto;
+    width: calc(100cqh * var(--portrait-aspect));
+    transform: translateX(-50%);
+    box-shadow: 0 0 20px #0f101388;
+  }
 
   &::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background: linear-gradient(0deg, #1b1c21 6%, #1b1c21db 26%, #1b1c2110 85%);
+    background: linear-gradient(0deg, #1b1c21, #1b1c21d9 12%, transparent 36%);
   }
 }
 

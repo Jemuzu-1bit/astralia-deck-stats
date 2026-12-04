@@ -2,7 +2,7 @@ import type { Deck } from "../types/Deck";
 import { getChronicle } from "../data/chronicles";
 import ChronicleLabel from "./ChronicleLabel";
 import { SECTION_LIMITS } from "../domain/deckBuilder";
-import { readDeckCover, VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
+import { readDeckCover } from "../domain/deckCover";
 import ArchiveIcon from "./ArchiveIcon";
 import DeckCoverArtwork from "./DeckCoverArtwork";
 import styles from "./DeckCard.module.scss";
@@ -23,9 +23,7 @@ export default function DeckCard({ deck, onEdit, onDelete, onShare, onExport, on
   const complete = total === SECTION_LIMITS.deck && deck.persona.length === SECTION_LIMITS.persona && Boolean(deck.protagonist);
   return <article className={styles.card}>
     {onPublish && <div className={styles.publication}><span>{deck.visibility === "public" ? "Public deck" : "Private deck"}</span><button onClick={() => onPublish(deck)}>{deck.visibility === "public" ? "Unpublish" : "Publish"}</button></div>}
-    <button className={styles.cover} data-cover-orientation={cover?.orientation}
-      style={cover?.orientation === "vertical" ? { aspectRatio: VERTICAL_DECK_COVER_ASPECT } : undefined}
-      aria-label={`Edit ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined} onClick={() => onEdit(deck)}>
+    <button className={styles.cover} aria-label={`Edit ${deck.name}`} aria-description={chronicle ? `Chronicle of ${chronicle.name}` : undefined} onClick={() => onEdit(deck)}>
       <DeckCoverArtwork cover={cover} image={deck.backgroundImage} fallback={chronicle?.image} />
       <span className={styles.status}>{complete ? "Complete" : "Draft"}</span>
       <ChronicleLabel faction={deck.faction} fullName className={styles.faction} />
