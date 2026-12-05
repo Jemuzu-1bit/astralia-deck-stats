@@ -1,3 +1,4 @@
+import { getCardSubtypes } from "../domain/cardSubtypes.ts";
 import type { AugCard } from "../types/AugCard";
 
 export function getCardFilterValues(options: AugCard[]) {
@@ -16,7 +17,7 @@ export function getCardFilterValues(options: AugCard[]) {
     )
       costs.add(String(c.cost));
     if (c.type) types.add(c.type);
-    if (c.subtype) subtypes.add(c.subtype);
+    getCardSubtypes(c.mergedSubtypes ?? c.subtype).forEach(subtype => subtypes.add(subtype));
     const rawKeys = (c as AugCard).mergedKeywords ?? c.keywords;
     if (rawKeys) {
       rawKeys

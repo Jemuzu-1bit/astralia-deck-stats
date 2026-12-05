@@ -1,3 +1,4 @@
+import { getCardSubtypes } from "../domain/cardSubtypes.ts";
 import { useMemo, type CSSProperties } from "react";
 import type { Card } from "../types/Card";
 import styles from "./DeckStats.module.scss";
@@ -48,7 +49,7 @@ export default function DeckStats({ entries, limit }: DeckStatsProps) {
       totalCards += qty;
       const cost = card.cost?.trim() || "—";
       const type = card.type?.trim() || "Other";
-      const subtype = card.subtype?.trim() || "No subtype";
+      const subtypes = getCardSubtypes(card.subtype);
 
       if (MAIN_DECK_COSTS.includes(cost)) {
         costCounts.set(cost, (costCounts.get(cost) ?? 0) + qty);
@@ -58,7 +59,9 @@ export default function DeckStats({ entries, limit }: DeckStatsProps) {
       typeCounts.set(type, (typeCounts.get(type) ?? 0) + qty);
 
       const bySubtype = subtypeCounts.get(type) ?? new Map<string, number>();
-      bySubtype.set(subtype, (bySubtype.get(subtype) ?? 0) + qty);
+      for (const subtype of subtypes.length ? subtypes : ["No subtype"]) {
+        bySubtype.set(subtype, (bySubtype.get(subtype) ?? 0) + qty);
+      }
       subtypeCounts.set(type, bySubtype);
     }
 
