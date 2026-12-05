@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { dealOpeningHand } from "../../server/gameTable.js";
+import { getCardFilterValues } from "../src/components/cardFilterValues.ts";
 import { getCardIdentity, getCardPrintingGroup } from "../src/data/cardDataReader.ts";
 import { officialPrintingBaseIds } from "../src/data/officialCardPrintings.ts";
 import { CARD_SETS, addDeckCard, buildDeckPayload, changeSelectionPrinting, filterCards } from "../src/domain/deckBuilder.ts";
@@ -113,6 +114,48 @@ test("the collection finds a printing by rarity and set and the builder can sear
   assert.deepEqual(filterCards([standard], {
     ...filters, searchText: "KS-02-009", selectedSets: [], selectedRarities: [],
   }, () => [standard, promo]), [standard]);
+});
+
+test("the collection can filter by an official keyword on the back of a card", async () => {
+  const cards = await getAllCards({ includePrintings: true });
+  const { front, back } = await getCardFaces("dcs_02_002ex");
+  assert.equal(front.keywords, "turn end");
+  assert.ok(back.keywords.split(", ").includes("alter ego"));
+  const values = getCardFilterValues(cards).keywords;
+  assert.ok(values.includes("alter ego"));
+  assert.ok(values.includes("summon"));
+  assert.ok(!values.includes("alter_ego"));
+  assert.ok(!values.includes("summoning"));
+  assert.ok(!values.includes("buff"));
+  const matches = filterCards(cards, {
+    searchText: "", selectedSets: [], selectedRarities: [], selectedCosts: [],
+    selectedTypes: [], selectedSubtypes: [], selectedKeywords: ["alter ego"],
+    selectedAtks: [], selectedHps: [],
+  });
+  assert.ok(matches.includes(front));
+  assert.ok(!matches.includes(back));
+});
+
+test("the collection filters separately by each subtype, including on the back of a card", async () => {
+  const cards = await getAllCards({ includePrintings: true });
+  const values = getCardFilterValues(cards).subtypes;
+  for (const tag of ["Relic", "Scroll", "Dragon", "Magical Wand", "Blood Tithe", "Cosmic Deity"]) {
+    assert.ok(values.includes(tag), tag);
+  }
+  for (const tag of ["Relic Scroll", "Relic, Scroll", "Magical", "Tithe", "Deity"]) {
+    assert.ok(!values.includes(tag), tag);
+  }
+  const filters = {
+    searchText: "", selectedSets: [], selectedRarities: [], selectedCosts: [],
+    selectedTypes: [], selectedKeywords: [], selectedAtks: [], selectedHps: [],
+  };
+  for (const subtype of ["Relic", "Scroll"]) {
+    const matches = filterCards(cards, { ...filters, selectedSubtypes: [subtype] });
+    assert.ok(matches.some(card => card.id === "aor_01_003_ex"));
+    assert.ok(matches.some(card => card.id === "aor_01_004_ex"));
+  }
+  const dragons = filterCards(cards, { ...filters, selectedSubtypes: ["Dragon"] });
+  assert.ok(dragons.some(card => card.id === "aor_01_010_ex"));
 });
 
 test("the collection can show just the APX appendix with both A and B cards", async () => {

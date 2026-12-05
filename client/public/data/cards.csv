@@ -1,70 +1,70 @@
 id,setId,name,faction,mainDeck,cost,type,subtype,sets,atk,hp,keywords,flip,face,singularity,description,imageId
-dcs_02_001ex,DCS-02-001 EX,"Ivo, Head of the Secret Police",Red,Protagonist,6,Protagonist,Supporter,Dawn of the Celestial Shadow,,18,"frazzle, blood tithe",FALSE,1,TRUE,"FRAZZLE: Play a Blood Tithe from your Persona Deck. Activate this ability only during your main phase and only once per turn.
+dcs_02_001ex,DCS-02-001 EX,"Ivo, Head of the Secret Police",Red,Protagonist,6,Protagonist,Supporter,Dawn of the Celestial Shadow,,18,blood tithe,FALSE,1,TRUE,"FRAZZLE: Play a Blood Tithe from your Persona Deck. Activate this ability only during your main phase and only once per turn.
 Whenever a Character you control would take damage to pay a [BLOOD TITHE], put that many cards from the top of your deck into your graveyard instead.",dcs_02_001_ex
-dcs_02_002ex,DCS-02-002 EX,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,20,"flip, turn end, add",TRUE,1,TRUE,"[TURN END]: Add a Blood Tithe from your Persona Deck to your hand. Otherwise, if your Persona Deck is empty, flip this card.",dcs_02_002_f_ex
-dcs_02_002ex,DCS-02-002 EX,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",3,20,"alter ego, breakthrough, enter, deal, heal",TRUE,2,TRUE,"[ALTER EGO 5] [BREAKTHROUGH]
+dcs_02_002ex,DCS-02-002 EX,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,20,turn end,TRUE,1,TRUE,"[TURN END]: Add a Blood Tithe from your Persona Deck to your hand. Otherwise, if your Persona Deck is empty, flip this card.",dcs_02_002_f_ex
+dcs_02_002ex,DCS-02-002 EX,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",3,20,"alter ego, breakthrough, enter, heal",TRUE,2,TRUE,"[ALTER EGO 5] [BREAKTHROUGH]
 [ENTER]: Deal 2 damage to target Character, then [HEAL 2] target Vampire.",dcs_02_002_r_ex
-dcs_02_003ex,DCS-02-003 EX,Burning Blood,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,"blood tithe, deal",FALSE,1,FALSE,"[BLOOD TITHE 1]: Deal X damage to target Character, where X is the damage on it.",dcs_02_003_ex
-dcs_02_004ex,DCS-02-004 EX,Bond of Eternal Subservience,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, put into play",FALSE,1,FALSE,[BLOOD TITHE 2]: Search your deck for a Supporter and put it into play.,dcs_02_004_ex
+dcs_02_003ex,DCS-02-003 EX,Burning Blood,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,blood tithe,FALSE,1,FALSE,"[BLOOD TITHE 1]: Deal X damage to target Character, where X is the damage on it.",dcs_02_003_ex
+dcs_02_004ex,DCS-02-004 EX,Bond of Eternal Subservience,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,blood tithe,FALSE,1,FALSE,[BLOOD TITHE 2]: Search your deck for a Supporter and put it into play.,dcs_02_004_ex
 dcs_02_005ex,DCS-02-005 EX,Lesser Hemomancy,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, preemptive strike, heal",FALSE,1,FALSE,"[BLOOD TITHE 2]: Target Vampire you control gets [PREEMPTIVE STRIKE] and “Whenever this card deals combat damage, [HEAL X] target card, where X is the dealt damage” until end of turn.",dcs_02_005_ex
-dcs_02_006ex,DCS-02-006 EX,Ritual of Rebirth,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, graveyard, put into play",FALSE,1,FALSE,[BlOOD TITHE 2]: Return target Vampire that costs 2 or less from your graveyard to play.,dcs_02_006_ex
-dcs_02_007ex,DCS-02-007 EX,Blood Scythe,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, breakthrough, buff",FALSE,1,FALSE,[BLOOD TITHE 3]: Target Vampire gets +1 ATK and [BREAKTHROUGH] until end of turn.,dcs_02_007_ex
+dcs_02_006ex,DCS-02-006 EX,Ritual of Rebirth,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,blood tithe,FALSE,1,FALSE,[BlOOD TITHE 2]: Return target Vampire that costs 2 or less from your graveyard to play.,dcs_02_006_ex
+dcs_02_007ex,DCS-02-007 EX,Blood Scythe,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, breakthrough",FALSE,1,FALSE,[BLOOD TITHE 3]: Target Vampire gets +1 ATK and [BREAKTHROUGH] until end of turn.,dcs_02_007_ex
 dcs_02_008ex,DCS-02-008 EX,Brutal Frenzy,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,"blood tithe, assault, explosion",FALSE,1,FALSE,[BlOOD TITHE 3]: Target Vampire gets [ASSAULT] or [EXPLOSION 1] until end of turn.,dcs_02_008_ex
-dcs_02_009ex,DCS-02-009 EX,Crimson Cage,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,"blood tithe, shield, debuff",FALSE,1,FALSE,[BlOOD TITHE 3]: All opposing Characters gets -1 ATK and lose [SHIELD 1] until end of turn.,dcs_02_009_ex
-dcs_02_010ex,DCS-02-010 EX,Exsanguinate,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, heal, deal",FALSE,1,FALSE,"[BLOOD TITHE 3]: Deal 2 damage to target Character, then [HEAL 2] target Vampire.",dcs_02_010_ex
-sd_02_006ex,SD-02-006 EX,Mark of the Favored,Red,Persona,0,Action,Blood Tithe,Structure Deck: Blood Harvest,,,"blood tithe, buff",FALSE,1,FALSE,"[BLOOD TITHE 3]: Target Supporter gets +1 ATK and “Whenever this card would take damage, deal that many damage to your Protagonist instead.” until end of turn.",sd_02_006_ex
-dcs_02_011ex,DCS-02-011 EX,Pact for Knowledge,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,"blood tithe, draw, reorder",FALSE,1,FALSE,"[BlOOD TITHE 3]: Look at the top 4 cards of your deck. Add one to your hand, then put the rest on the bottom of your deck.",dcs_02_011_ex
-dcs_02_012n,DCS-02-012 N,Heirs of the Subservient Lineage,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,0,2,"blood tithe, shatter, deal, pay, graveyard, put into play",FALSE,1,FALSE,"[SHATTER]: If this card was shattered to pay a [BLOOD TITHE], you may PAY 1 or deal 2 damage to your Protagonist. If you do, return this card from your graveyard to play.",dcs_02_012_n
-dcs_02_013n,DCS-02-013 N,Crowd Instigator,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,1,1,"frazzle, buff",FALSE,1,FALSE,FRAZZLE: Target Character gets +1 ATK until end of turn.,dcs_02_013_n
-dcs_02_014n,DCS-02-014 N,Naive Suitor,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,1,1,"shatter, buff",FALSE,1,FALSE,"[SHATTER]: Look at the top card of your deck. If it’s a Vampire, reveal it, and add it to your hand.
+dcs_02_009ex,DCS-02-009 EX,Crimson Cage,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,"blood tithe, shield",FALSE,1,FALSE,[BlOOD TITHE 3]: All opposing Characters gets -1 ATK and lose [SHIELD 1] until end of turn.,dcs_02_009_ex
+dcs_02_010ex,DCS-02-010 EX,Exsanguinate,Red,Persona,0,Action,Blood Tithe,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",,,"blood tithe, heal",FALSE,1,FALSE,"[BLOOD TITHE 3]: Deal 2 damage to target Character, then [HEAL 2] target Vampire.",dcs_02_010_ex
+sd_02_006ex,SD-02-006 EX,Mark of the Favored,Red,Persona,0,Action,Blood Tithe,Structure Deck: Blood Harvest,,,blood tithe,FALSE,1,FALSE,"[BLOOD TITHE 3]: Target Supporter gets +1 ATK and “Whenever this card would take damage, deal that many damage to your Protagonist instead.” until end of turn.",sd_02_006_ex
+dcs_02_011ex,DCS-02-011 EX,Pact for Knowledge,Red,Persona,0,Action,Blood Tithe,Dawn of the Celestial Shadow,,,blood tithe,FALSE,1,FALSE,"[BlOOD TITHE 3]: Look at the top 4 cards of your deck. Add one to your hand, then put the rest on the bottom of your deck.",dcs_02_011_ex
+dcs_02_012n,DCS-02-012 N,Heirs of the Subservient Lineage,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,0,2,"shatter, blood tithe",FALSE,1,FALSE,"[SHATTER]: If this card was shattered to pay a [BLOOD TITHE], you may PAY 1 or deal 2 damage to your Protagonist. If you do, return this card from your graveyard to play.",dcs_02_012_n
+dcs_02_013n,DCS-02-013 N,Crowd Instigator,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,1,1,,FALSE,1,FALSE,FRAZZLE: Target Character gets +1 ATK until end of turn.,dcs_02_013_n
+dcs_02_014n,DCS-02-014 N,Naive Suitor,Red,Deck,1,Character,Supporter,Dawn of the Celestial Shadow,1,1,shatter,FALSE,1,FALSE,"[SHATTER]: Look at the top card of your deck. If it’s a Vampire, reveal it, and add it to your hand.
 If you control a Vampire, this card gets +1 ATK.",dcs_02_014_n
-dcs_02_015n,DCS-02-015 N,Young Vampire,Red,Deck,1,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",1,1,"preemptive strike, buff, blood tithe, graveyard",FALSE,1,FALSE,"If there is a Blood Tithe in your graveyard, this card gets +1 ATK and [PREEMPTIVE STRIKE].",dcs_02_015_n
+dcs_02_015n,DCS-02-015 N,Young Vampire,Red,Deck,1,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",1,1,preemptive strike,FALSE,1,FALSE,"If there is a Blood Tithe in your graveyard, this card gets +1 ATK and [PREEMPTIVE STRIKE].",dcs_02_015_n
 dcs_02_016n,DCS-02-016 N,Sly Informant,Red,Deck,1,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",2,2,"isolate, shatter",FALSE,1,FALSE,"[ISOLATE]
 [SHATTER]: Deal 1 damage to your Protagonist.",dcs_02_016_n
-dcs_02_017n,DCS-02-017 N,Sacrificial Maiden,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,2,"shatter, breakthrough, buff",FALSE,1,FALSE,[SHATTER]: Target Vampire gets +2 ATK and [BREAKTHROUGH] until end of turn.,dcs_02_017_n
-dcs_02_018n,DCS-02-018 N,Pain Fanatic,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,6,buff,FALSE,1,FALSE,This card gets +1 ATK for each damage on it.,dcs_02_018_n
-dcs_02_019n,DCS-02-019 N,Tithe Enthusiast,Red,Deck,2,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",1,2,"buff, blood tithe",FALSE,1,FALSE,This card gets +1 ATK for each Blood Tithe in your graveyard.,dcs_02_019_n
-dcs_02_020n,DCS-02-020 N,Estate Chauffeur,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",2,1,"assault, enter, search, put into play",FALSE,1,FALSE,"[ASSAULT]
+dcs_02_017n,DCS-02-017 N,Sacrificial Maiden,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,2,"shatter, breakthrough",FALSE,1,FALSE,[SHATTER]: Target Vampire gets +2 ATK and [BREAKTHROUGH] until end of turn.,dcs_02_017_n
+dcs_02_018n,DCS-02-018 N,Pain Fanatic,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",0,6,,FALSE,1,FALSE,This card gets +1 ATK for each damage on it.,dcs_02_018_n
+dcs_02_019n,DCS-02-019 N,Tithe Enthusiast,Red,Deck,2,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",1,2,,FALSE,1,FALSE,This card gets +1 ATK for each Blood Tithe in your graveyard.,dcs_02_019_n
+dcs_02_020n,DCS-02-020 N,Estate Chauffeur,Red,Deck,2,Character,Supporter,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",2,1,"assault, enter",FALSE,1,FALSE,"[ASSAULT]
 [ENTER]: If you don’t control another Supporter, search your deck for a Supporter that costs 1 or less and put it into play.",dcs_02_020_n
-sd_02_013n,SD-02-013 N,"Gennaro, Unreliable Bully",Red,Deck,2,Character,Supporter,Structure Deck: Blood Harvest,4,3,shatter,FALSE,1,TRUE,"If another Character you control is shattered, retire this card.",sd_02_013_n
-dcs_02_021n,DCS-02-021 N,Secret Police Officer,Red,Deck,2,Character,Vampire,Dawn of the Celestial Shadow,2,2,"blood tithe, buff",FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +2 ATK until end of turn. Activate this ability only during your main phase and only once per turn.,dcs_02_021_n
-dcs_02_022n,DCS-02-022 N,Ravenous Vampire,Red,Deck,2,Character,Vampire,Dawn of the Celestial Shadow,2,3,"blood tithe, heal, frazzle",FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +2 ATK until end of turn. Activate this ability only during your main phase and only once per turn.,dcs_02_022_n
-dcs_02_023n,DCS-02-023 N,Corpses' Bride,Red,Deck,3,Character,Officer,Dawn of the Celestial Shadow,0,2,"buff, graveyard",FALSE,1,FALSE,This card gets +1 ATK for each Character in your graveyard.,dcs_02_023_n
-dcs_02_024n,DCS-02-024 N,Daughters of Aristocracy,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,2,4,"buff, preemptive strike, blood tithe",FALSE,1,FALSE,"[PREEMPTIVE STRIKE]
+sd_02_013n,SD-02-013 N,"Gennaro, Unreliable Bully",Red,Deck,2,Character,Supporter,Structure Deck: Blood Harvest,4,3,,FALSE,1,TRUE,"If another Character you control is shattered, retire this card.",sd_02_013_n
+dcs_02_021n,DCS-02-021 N,Secret Police Officer,Red,Deck,2,Character,Vampire,Dawn of the Celestial Shadow,2,2,blood tithe,FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +2 ATK until end of turn. Activate this ability only during your main phase and only once per turn.,dcs_02_021_n
+dcs_02_022n,DCS-02-022 N,Ravenous Vampire,Red,Deck,2,Character,Vampire,Dawn of the Celestial Shadow,2,3,"blood tithe, heal",FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +2 ATK until end of turn. Activate this ability only during your main phase and only once per turn.,dcs_02_022_n
+dcs_02_023n,DCS-02-023 N,Corpses' Bride,Red,Deck,3,Character,Officer,Dawn of the Celestial Shadow,0,2,,FALSE,1,FALSE,This card gets +1 ATK for each Character in your graveyard.,dcs_02_023_n
+dcs_02_024n,DCS-02-024 N,Daughters of Aristocracy,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,2,4,"preemptive strike, blood tithe",FALSE,1,FALSE,"[PREEMPTIVE STRIKE]
 Whenever a Character is shattered by a Vampire or to pay a [BLOOD TITHE], this card gets +2 ATK until end of turn.",dcs_02_024_n
 dcs_02_025n,DCS-02-025 N,Bloodthirsty Fighter,Red,Deck,3,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",3,3,"assault, heal",FALSE,1,FALSE,"[ASSAULT]
 Whenever this card shatters an opposing Character while attacking, [HEAL 2] this card.",dcs_02_025_n
-dcs_02_026n,DCS-02-026 N,Deranged Officer,Red,Deck,3,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",3,3,"blood tithe, buff, explosion",FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +1 ATK and [EXPLOSION 1]. Activate this ability only once per turn.,dcs_02_026_n
-dcs_02_027n,DCS-02-027 N,Dominant Interrogator,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,3,3,"isolate, heal, shatter",FALSE,1,FALSE,"[ISOLATE]
+dcs_02_026n,DCS-02-026 N,Deranged Officer,Red,Deck,3,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",3,3,"blood tithe, explosion",FALSE,1,FALSE,[BLOOD TITHE 2]: This card gets +1 ATK and [EXPLOSION 1]. Activate this ability only once per turn.,dcs_02_026_n
+dcs_02_027n,DCS-02-027 N,Dominant Interrogator,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,3,3,"isolate, heal",FALSE,1,FALSE,"[ISOLATE]
 Whenever a Character you control is shattered, leave it in play until end of turn.
 Whenever a Character you control leaves play, [HEAL 1] this card.",dcs_02_027_n
-dcs_02_028n,DCS-02-028 N,Lone Hunter,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,4,3,"blood tithe, heal, deal",FALSE,1,FALSE,"[BLOOD TITHE 3]: Deal 1 damage to target Character, then [HEAL 1] this card. Activate this ability only once per turn.",dcs_02_028_n
-dcs_02_029n,DCS-02-029 N,Lounge Singer,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,5,5,"isolate, debuff",FALSE,1,FALSE,"[ISOLATE]
+dcs_02_028n,DCS-02-028 N,Lone Hunter,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,4,3,"blood tithe, heal",FALSE,1,FALSE,"[BLOOD TITHE 3]: Deal 1 damage to target Character, then [HEAL 1] this card. Activate this ability only once per turn.",dcs_02_028_n
+dcs_02_029n,DCS-02-029 N,Lounge Singer,Red,Deck,3,Character,Vampire,Dawn of the Celestial Shadow,5,5,isolate,FALSE,1,FALSE,"[ISOLATE]
 This card gets -1 ATK and -1 HP for every other Character you control.",dcs_02_029_n
-sd_02_016n,SD-02-016 N,Information Decryptor,Red,Deck,4,Character,Vampire,Structure Deck: Blood Harvest,3,3,"isolate, heal, assault",FALSE,1,FALSE,"[ISOLATE]
+sd_02_016n,SD-02-016 N,Information Decryptor,Red,Deck,4,Character,Vampire,Structure Deck: Blood Harvest,3,3,"isolate, assault, heal",FALSE,1,FALSE,"[ISOLATE]
 Cards with [ISOLATE] you control get [ASSAULT] and “Whenever this card shatters an opposing Character while attacking, [HEAL 1] this card”.",sd_02_016_n
-dcs_02_030n,DCS-02-030 N,Progenitor's Housekeeper,Red,Deck,4,Character,Vampire,Dawn of the Celestial Shadow,3,4,"buff, preemptive strike",FALSE,1,FALSE,"If your Protagonist is a Vampire, both it and this card get +1 ATK and [PREEMPTIVE STRIKE].",dcs_02_030_n
+dcs_02_030n,DCS-02-030 N,Progenitor's Housekeeper,Red,Deck,4,Character,Vampire,Dawn of the Celestial Shadow,3,4,preemptive strike,FALSE,1,FALSE,"If your Protagonist is a Vampire, both it and this card get +1 ATK and [PREEMPTIVE STRIKE].",dcs_02_030_n
 dcs_02_031n,DCS-02-031 N,Raider of Regime,Red,Deck,4,Character,Vampire,Dawn of the Celestial Shadow,4,4,"isolate, preemptive strike",FALSE,1,FALSE,[ISOLATE] [PREEMPTIVE STRIKE],dcs_02_031_n
-dcs_02_032n,DCS-02-032 N,Twins of the Household,Red,Deck,4,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",5,4,"enter, blood tithe, isolate, assault",FALSE,1,FALSE,"[ENTER]: If a Character was shattered this turn by a Vampire or to pay a [BLOOD TITHE], this card gets [ASSAULT] and [ISOLATE] until end of turn.",dcs_02_032_n
-dcs_02_033n,DCS-02-033 N,"Isabella, First Descendant",Red,Deck,5,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",6,5,"enter, isolate",FALSE,1,TRUE,"[ISOLATE]
+dcs_02_032n,DCS-02-032 N,Twins of the Household,Red,Deck,4,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",5,4,"enter, blood tithe, assault, isolate",FALSE,1,FALSE,"[ENTER]: If a Character was shattered this turn by a Vampire or to pay a [BLOOD TITHE], this card gets [ASSAULT] and [ISOLATE] until end of turn.",dcs_02_032_n
+dcs_02_033n,DCS-02-033 N,"Isabella, First Descendant",Red,Deck,5,Character,Vampire,"Dawn of the Celestial Shadow, Structure Deck: Blood Harvest",6,5,"isolate, enter",FALSE,1,TRUE,"[ISOLATE]
 [ENTER]: You can play a Blood Tithe from your Persona Deck.",dcs_02_033_n
-dcs_02_034n,DCS-02-034 N,Growing Suspicions,Red,Deck,1,Scenography,Concept,Dawn of the Celestial Shadow,,3,"isolate, debuff, buff, retire",FALSE,1,FALSE,"Whenever an opposing Character is shattered by a card with [ISOLATE] you control, all opposing cards get -1 ATK until end of turn.
+dcs_02_034n,DCS-02-034 N,Growing Suspicions,Red,Deck,1,Scenography,Concept,Dawn of the Celestial Shadow,,3,isolate,FALSE,1,FALSE,"Whenever an opposing Character is shattered by a card with [ISOLATE] you control, all opposing cards get -1 ATK until end of turn.
 Retire this card: Target card with [ISOLATE] gets +1 ATK until end of turn.",dcs_02_034_n
-dcs_02_035n,DCS-02-035 N,Progenitor's Estate,Red,Deck,2,Scenography,Building,Dawn of the Celestial Shadow,,4,buff,FALSE,1,FALSE,"Vampires you control gets +1 ATK.
+dcs_02_035n,DCS-02-035 N,Progenitor's Estate,Red,Deck,2,Scenography,Building,Dawn of the Celestial Shadow,,4,,FALSE,1,FALSE,"Vampires you control gets +1 ATK.
 Supporters you control gets +1 HP.",dcs_02_035_n
-dcs_02_036n,DCS-02-036 N,Sacrifice Offering,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,"shatter, heal, reorder",FALSE,1,FALSE,"Shatter target Supporter you control: [HEAL 2] target Vampire, then look at the top card of your deck. You may put it at the bottom of your deck. Copy this ability X times, where X is the cost of the supporter shattered this way.",dcs_02_036_n
-dcs_02_037n,DCS-02-037 N,Vigor of Nourishment,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,buff,FALSE,1,FALSE,Target Vampire gets +1 ATK until end of turn.,dcs_02_037_n
-dcs_02_038n,DCS-02-038 N,Curse of the Occult Arts,Red,Deck,2,Action,Action,Dawn of the Celestial Shadow,,,"deal, debuff",FALSE,1,FALSE,"Deal 2 damage to target Character. If it didn’t shatter, it gets -1 ATK until end of turn.",dcs_02_038_n
-dcs_01_001ex,DCS-01-001 EX,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",0,20,"buff, quest, put into play",FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
+dcs_02_036n,DCS-02-036 N,Sacrifice Offering,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,heal,FALSE,1,FALSE,"Shatter target Supporter you control: [HEAL 2] target Vampire, then look at the top card of your deck. You may put it at the bottom of your deck. Copy this ability X times, where X is the cost of the supporter shattered this way.",dcs_02_036_n
+dcs_02_037n,DCS-02-037 N,Vigor of Nourishment,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,Target Vampire gets +1 ATK until end of turn.,dcs_02_037_n
+dcs_02_038n,DCS-02-038 N,Curse of the Occult Arts,Red,Deck,2,Action,Action,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,"Deal 2 damage to target Character. If it didn’t shatter, it gets -1 ATK until end of turn.",dcs_02_038_n
+dcs_01_001ex,DCS-01-001 EX,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",0,20,,FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
 Remove X Quest counters: Put target Relic that costs X from your Persona Deck into play. Activate this ability only during your main phase and only once per turn.",dcs_01_001_ex
-dcs_01_002ex,DCS-01-002 EX,"Eleanor, Guildmaster",Green,Protagonist,8,Protagonist,Adventurer,Dawn of the Celestial Shadow,,18,"quest, cost reduction, put into play",FALSE,1,TRUE,"Remove 1 Quest counter: The next card you play this turn costs 1 less. Activate this ability only once per turn.
+dcs_01_002ex,DCS-01-002 EX,"Eleanor, Guildmaster",Green,Protagonist,8,Protagonist,Adventurer,Dawn of the Celestial Shadow,,18,,FALSE,1,TRUE,"Remove 1 Quest counter: The next card you play this turn costs 1 less. Activate this ability only once per turn.
 Remove X Quest counters: Put target Relic that costs X from your Persona Deck into play. Activate this ability only during your main phase and only once per turn.",dcs_01_002_ex
-dcs_01_003ex,DCS-01-003 EX,War Horn,Green,Persona,2,Scenography,Relic,Dawn of the Celestial Shadow,,3,"worn, buff, frazzle",FALSE,1,FALSE,"[WORN]: The wearer of this card gets “When this card attacks, you may place an additional Frazzle counter on this card. If you do, this card and all adjacent Characters gets +1 ATK until end of turn”.",dcs_01_003_ex
-dcs_01_004ex,DCS-01-004 EX,Hero's Banner,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,"imperishable, cost reduction",FALSE,1,FALSE,"[IMPERISHABLE]
+dcs_01_003ex,DCS-01-003 EX,War Horn,Green,Persona,2,Scenography,Relic,Dawn of the Celestial Shadow,,3,worn,FALSE,1,FALSE,"[WORN]: The wearer of this card gets “When this card attacks, you may place an additional Frazzle counter on this card. If you do, this card and all adjacent Characters gets +1 ATK until end of turn”.",dcs_01_003_ex
+dcs_01_004ex,DCS-01-004 EX,Hero's Banner,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,imperishable,FALSE,1,FALSE,"[IMPERISHABLE]
 Remove X Glory counter: The next card you play this turn costs X less.
 Whenever a Character you control shatters an opposing Character while attacking, place 1 Glory counter on this card.",dcs_01_004_ex
-dcs_01_005ex,DCS-01-005 EX,Hunting Trophy,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,"quest, draw",FALSE,1,FALSE,"Whenever an opposing Character that costs 5 or more is shattered, [QUEST 1], then draw 1 card.",dcs_01_005_ex
-dcs_01_006ex,DCS-01-006 EX,Pendant of the Seer Stones,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,"imperishable, worn, frazzle, reorder",FALSE,1,FALSE,"[IMPERISHABLE]
+dcs_01_005ex,DCS-01-005 EX,Hunting Trophy,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,quest,FALSE,1,FALSE,"Whenever an opposing Character that costs 5 or more is shattered, [QUEST 1], then draw 1 card.",dcs_01_005_ex
+dcs_01_006ex,DCS-01-006 EX,Pendant of the Seer Stones,Green,Persona,3,Scenography,Relic,Dawn of the Celestial Shadow,,3,"imperishable, worn",FALSE,1,FALSE,"[IMPERISHABLE]
 WORN Protagonist]: The wearer of this card gets “FRAZZLE: Look at the top card of your deck. You may put it at the bottom of your deck”.",dcs_01_006_ex
 dcs_01_007ex,DCS-01-007 EX,Pledge of Divine Blessing,Green,Persona,3,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, rapid recovery, regeneration",FALSE,1,FALSE,"[IMPERISHABLE]
 Heroes you control get [RAPID RECOVERY] and [REGENERATION 1].",dcs_01_007_ex
@@ -72,77 +72,77 @@ sd_01_003ex,SD-01-003 EX,Shield of the Royal Arms,Green,Persona,3,Scenography,Re
 [WORN Hero or Adventurer]: The wearer of this card gets “Whenever this card attacks, it gets [BARRIER] and [SHIELD 3] until the end of the combat phase”.",sd_01_003_ex
 dcs_01_008ex,DCS-01-008 EX,Draconic Armor,Green,Persona,4,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, worn, shield",FALSE,1,FALSE,"[IMPERISHABLE]
 [WORN Hero or Demon]: The wearer of this card gets [SHIELD 1] and “This card cannot take more than 5 damage from a single source”.",dcs_01_008_ex
-dcs_01_009ex,DCS-01-009 EX,"Larendil, the Holy Sword",Green,Persona,4,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, worn, explosion, buff",FALSE,1,TRUE,"[IMPERISHABLE]
+dcs_01_009ex,DCS-01-009 EX,"Larendil, the Holy Sword",Green,Persona,4,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, explosion, worn",FALSE,1,TRUE,"[IMPERISHABLE]
 WORN Hero]: The wearer of this card gets +1 ATK and [EXPLOSION 1].",dcs_01_009_ex
-dcs_01_010ex,DCS-01-010 EX,Ring of the Sacred Heir,Green,Persona,4,Scenography,Relic,Dawn of the Celestial Shadow,,3,"imperishable, worn, frazzle",FALSE,1,FALSE,"[IMPERISHABLE]
+dcs_01_010ex,DCS-01-010 EX,Ring of the Sacred Heir,Green,Persona,4,Scenography,Relic,Dawn of the Celestial Shadow,,3,"imperishable, worn",FALSE,1,FALSE,"[IMPERISHABLE]
 [WORN Hero]: The wearer of this card gets “FRAZZLE: Deal 1 damage to target Character”.",dcs_01_010_ex
-dcs_01_011ex,DCS-01-011 EX,"Tome of the Celestial Sword, Vol. 1",Green,Persona,5,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, breakthrough, preemptive strike, frazzle, buff",FALSE,1,FALSE,"[IMPERISHABLE]
+dcs_01_011ex,DCS-01-011 EX,"Tome of the Celestial Sword, Vol. 1",Green,Persona,5,Scenography,Relic,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,3,"imperishable, breakthrough, preemptive strike",FALSE,1,FALSE,"[IMPERISHABLE]
 Heroes you control get +1 ATK.
 FRAZZLE: Target Hero gets [BREAKTHROUGH] or [PREEMPTIVE STRIKE] until end of turn.",dcs_01_011_ex
-dcs_01_012n,DCS-01-012 N,Guild Personnel,Green,Deck,1,Character,Commoner,Dawn of the Celestial Shadow,1,1,draw,FALSE,1,FALSE,"Whenever a card you control shatters an opposing Character while attacking, draw 1 card.",dcs_01_012_n
-dcs_01_013n,DCS-01-013 N,"Keldan, Dauntless Explorer",Green,Deck,1,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"enter, quest, graveyard",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
+dcs_01_012n,DCS-01-012 N,Guild Personnel,Green,Deck,1,Character,Commoner,Dawn of the Celestial Shadow,1,1,,FALSE,1,FALSE,"Whenever a card you control shatters an opposing Character while attacking, draw 1 card.",dcs_01_012_n
+dcs_01_013n,DCS-01-013 N,"Keldan, Dauntless Explorer",Green,Deck,1,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"enter, quest",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
 Whenever a Scenography you control is shattered, return this card from your graveyard to your hand.",dcs_01_013_n
-dcs_01_014n,DCS-01-014 N,Villager in Peril,Green,Deck,1,Character,Commoner,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"quest, enter, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
+dcs_01_014n,DCS-01-014 N,Villager in Peril,Green,Deck,1,Character,Commoner,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"enter, quest, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
 [SHATTER]: [QUEST 1]",dcs_01_014_n
-dcs_01_015n,DCS-01-015 N,"Julia, Scarlet Swordwoman",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"quest, enter, assault, buff",FALSE,1,TRUE,"[ASSAULT]
+dcs_01_015n,DCS-01-015 N,"Julia, Scarlet Swordwoman",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"assault, enter, quest",FALSE,1,TRUE,"[ASSAULT]
 [ENTER]: [QUEST 1]
 This card gets +1 ATK and +1 HP for each Quest counter on your Protagonist, up to a maximum of +3.",dcs_01_015_n
-dcs_01_016n,DCS-01-016 N,"Altea, Heir of the Celestial Sword",Green,Deck,2,Character,Hero,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"quest, enter, buff",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
+dcs_01_016n,DCS-01-016 N,"Altea, Heir of the Celestial Sword",Green,Deck,2,Character,Hero,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"enter, quest",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
 This card gets +1 ATK and +1 HP for each Relic not Worn by your Protagonist.",dcs_01_016_n
 dcs_01_017n,DCS-01-017 N,"Oriana, Brash Mercenary",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",3,3,"rapid recovery, regeneration, quest",FALSE,1,TRUE,"[RAPID RECOVERY] [REGENERATION 1]
 Whenever this card shatters an opposing Character while attacking, [QUEST 1].",dcs_01_017_n
 dcs_01_018n,DCS-01-018 N,"Gordon, Immovable Guardian",Green,Deck,3,Character,Adventurer,Dawn of the Celestial Shadow,1,5,"guard, enter, quest",FALSE,1,TRUE,"[GUARD]
 [ENTER]: [QUEST 1]",dcs_01_018_n
-dcs_01_019n,DCS-01-019 N,"Liselle, Holy Maiden",Green,Deck,3,Character,Cleric,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,2,"quest, enter, heal",FALSE,1,TRUE,"[ENTER]: [QUEST 1], then [HEAL X] target card, where X is the number of Quest counters on your Protagonist.",dcs_01_019_n
-dcs_01_020n,DCS-01-020 N,"Vadriel, Veteran Scout",Green,Deck,3,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,2,"quest, enter, reorder",FALSE,1,TRUE,"Whenever you gain Quest counters, look at the top card of your deck. You may put it at the bottom of your deck.",dcs_01_020_n
-dcs_01_021n,DCS-01-021 N,"Shazi, Dancer of the Dunes",Green,Deck,3,Character,Adventurer,Dawn of the Celestial Shadow,2,3,"quest, enter, frazzle",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
+dcs_01_019n,DCS-01-019 N,"Liselle, Holy Maiden",Green,Deck,3,Character,Cleric,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,2,"enter, quest, heal",FALSE,1,TRUE,"[ENTER]: [QUEST 1], then [HEAL X] target card, where X is the number of Quest counters on your Protagonist.",dcs_01_019_n
+dcs_01_020n,DCS-01-020 N,"Vadriel, Veteran Scout",Green,Deck,3,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,2,"enter, quest",FALSE,1,TRUE,"Whenever you gain Quest counters, look at the top card of your deck. You may put it at the bottom of your deck.",dcs_01_020_n
+dcs_01_021n,DCS-01-021 N,"Shazi, Dancer of the Dunes",Green,Deck,3,Character,Adventurer,Dawn of the Celestial Shadow,2,3,"enter, quest",FALSE,1,TRUE,"[ENTER]: [QUEST 1]
 As long as this card has a Frazzle counter on it, it cannot be attacked.
 FRAZZLE, FRAZZLE: Remove 1 Frazzle counter from target card.",dcs_01_021_n
-sd_01_014n,SD-01-014 N,"Gwen, White Haired Witch",Green,Deck,3,Character,Mage,Structure Deck: the Hero's Journey,3,1,"barrier, shield, enter, quest, deal",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
+sd_01_014n,SD-01-014 N,"Gwen, White Haired Witch",Green,Deck,3,Character,Mage,Structure Deck: the Hero's Journey,3,1,"barrier, shield, enter, quest",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
 [ENTER]: [QUEST 1], then deal up to X damage to target Character, where X is the number of Quest counters on your Protagonist.",sd_01_014_n
 dcs_01_022n,DCS-01-022 N,Capital Duelist,Green,Deck,3,Character,Soldier,Dawn of the Celestial Shadow,3,2,"preemptive strike, preemptive defense",FALSE,1,FALSE,[PREEMPTIVE STRIKE] [PREEMPTIVE DEFENSE],dcs_01_022_n
-dcs_01_023n,DCS-01-023 N,"Daryl, Guardian of the Sanctuary",Green,Deck,3,Character,Elf,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"quest, enter, preemptive defense, deal",FALSE,1,TRUE,"[PREEMPTIVE DEFENSE]
+dcs_01_023n,DCS-01-023 N,"Daryl, Guardian of the Sanctuary",Green,Deck,3,Character,Elf,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"preemptive defense, enter, quest",FALSE,1,TRUE,"[PREEMPTIVE DEFENSE]
 [ENTER]: [QUEST 1], then deal up to X damage to target Scenography, where X is 2 plus the number of Quest counters on your Protagonist.",dcs_01_023_n
 dcs_01_024n,DCS-01-024 N,Knight on Patrol,Green,Deck,3,Character,Soldier,Dawn of the Celestial Shadow,3,2,"assault, shield",FALSE,1,FALSE,[ASSAULT] [SHIELD 1],dcs_01_024_n
-dcs_01_025n,DCS-01-025 N,"Torlfrig, Barbarian of North",Green,Deck,4,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,5,"preemptive strike, enter, quest, buff",FALSE,1,TRUE,"[PREEMPTIVE STRIKE]
+dcs_01_025n,DCS-01-025 N,"Torlfrig, Barbarian of North",Green,Deck,4,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,5,"preemptive strike, enter, quest",FALSE,1,TRUE,"[PREEMPTIVE STRIKE]
 [ENTER]: [QUEST 1]
 This card gets +1 ATK for each damage on it.",dcs_01_025_n
-dcs_01_026n,DCS-01-026 N,"Lowen, Battle Elementalist",Green,Deck,4,Character,Mage,Dawn of the Celestial Shadow,3,2,"barrier, shield, enter, quest, frazzle, deal",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
+dcs_01_026n,DCS-01-026 N,"Lowen, Battle Elementalist",Green,Deck,4,Character,Mage,Dawn of the Celestial Shadow,3,2,"barrier, shield, enter, quest",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
 [ENTER]: [QUEST 1]
 FRAZZLE: Deal 1 damage to target Character.",dcs_01_026_n
-dcs_01_027n,DCS-01-027 N,"Julia, Flame Paladin",Green,Deck,7,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",4,4,"assault, buff, quest",FALSE,1,TRUE,"[ASSAULT]
+dcs_01_027n,DCS-01-027 N,"Julia, Flame Paladin",Green,Deck,7,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",4,4,"assault, quest",FALSE,1,TRUE,"[ASSAULT]
 This card gets +1 ATK and +1 HP for each Relic you control.
 Whenever this card shatters an opposing Character while attacking, [QUEST 1], then remove 1 Frazzle counter from this card.",dcs_01_027_n
-dcs_01_028n,DCS-01-028 N,"Floria, the King's Sword",Green,Deck,8,Character,Soldier,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",3,6,"preemptive strike, shield, buff",FALSE,1,TRUE,"[PREEMPTIVE STRIKE] [SHIELD 2]
+dcs_01_028n,DCS-01-028 N,"Floria, the King's Sword",Green,Deck,8,Character,Soldier,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",3,6,"preemptive strike, shield",FALSE,1,TRUE,"[PREEMPTIVE STRIKE] [SHIELD 2]
 This card gets +X ATK, where X is the highest ATK value among the other cards you control.",dcs_01_028_n
-dcs_01_029n,DCS-01-029 N,"Kielta, Renegade Demon",Green,Deck,8,Character,Demon,Dawn of the Celestial Shadow,7,7,"enter, quest, breakthrough, deal, heal",FALSE,1,TRUE,"[ENTER]: [QUEST 2]
+dcs_01_029n,DCS-01-029 N,"Kielta, Renegade Demon",Green,Deck,8,Character,Demon,Dawn of the Celestial Shadow,7,7,"enter, quest, breakthrough, heal",FALSE,1,TRUE,"[ENTER]: [QUEST 2]
 Remove 1 Quest counter from your Protagonist: Choose 1:
 • This card gets [BREAKTHROUGH].
 • Deal 1 damage to target Character.
 • [HEAL 3] this card.",dcs_01_029_n
 dcs_01_030n,DCS-01-030 N,"""Drunken Bear"" Inn",Green,Deck,1,Scenography,Building,Dawn of the Celestial Shadow,,4,heal,FALSE,1,TRUE,"Whenever a card you control shatters an opposing Character while attacking, [HEAL 2] that card.",dcs_01_030_n
-dcs_01_031n,DCS-01-031 N,Hideout in the Swamp's Depths,Green,Deck,2,Scenography,Dungeon,Dawn of the Celestial Shadow,,8,"shatter, search, deal",FALSE,1,FALSE,"[SHATTER]: Search your deck for two Characters, reveal them, and add them to your hand.
+dcs_01_031n,DCS-01-031 N,Hideout in the Swamp's Depths,Green,Deck,2,Scenography,Dungeon,Dawn of the Celestial Shadow,,8,shatter,FALSE,1,FALSE,"[SHATTER]: Search your deck for two Characters, reveal them, and add them to your hand.
 Whenever you gain Quest counters, deal 1 damage to this card.",dcs_01_031_n
-dcs_01_032n,DCS-01-032 N,Sanctuary of the Holy Sword,Green,Deck,6,Scenography,Dungeon,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,4,"shatter, draw, deal, put into play",FALSE,1,FALSE,"[SHATTER]: Put Larendil, the Holy Sword from your Persona Deck into play, then draw 2 cards.
+dcs_01_032n,DCS-01-032 N,Sanctuary of the Holy Sword,Green,Deck,6,Scenography,Dungeon,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,4,shatter,FALSE,1,FALSE,"[SHATTER]: Put Larendil, the Holy Sword from your Persona Deck into play, then draw 2 cards.
 Whenever you gain Quest counters, deal 1 damage to this card.",dcs_01_032_n
-dcs_01_033n,DCS-01-033 N,Forgotten Library,Green,Deck,6,Scenography,Dungeon,Dawn of the Celestial Shadow,,5,"shatter, worn, draw, deal, put into play",FALSE,1,FALSE,"[SHATTER]: Put a Relic without [WORN] from your Persona Deck into play, then draw 2 cards.
+dcs_01_033n,DCS-01-033 N,Forgotten Library,Green,Deck,6,Scenography,Dungeon,Dawn of the Celestial Shadow,,5,"shatter, worn",FALSE,1,FALSE,"[SHATTER]: Put a Relic without [WORN] from your Persona Deck into play, then draw 2 cards.
 Whenever you gain Quest counters, deal 1 damage to this card.",dcs_01_033_n
 dcs_01_034n,DCS-01-034 N,Night Watch,Green,Deck,1,Action,Action,Dawn of the Celestial Shadow,,,preemptive defense,FALSE,1,FALSE,Target Character you control gets [PREEMPTIVE DEFENSE] until end of turn.,dcs_01_034_n
 dcs_01_035n,DCS-01-035 N,Against Adversity,Green,Deck,3,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,,quest,FALSE,1,FALSE,"Choose 1:
 • [QUEST X], where X is the number of opposing Characters.
 • [QUEST 2]",dcs_01_035_n
-dcs_01_036n,DCS-01-036 N,Heroic Destinies,Green,Deck,3,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,,"quest, barrier, draw, buff",FALSE,1,FALSE,"Choose 1:
+dcs_01_036n,DCS-01-036 N,Heroic Destinies,Green,Deck,3,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",,,"quest, barrier",FALSE,1,FALSE,"Choose 1:
 • [QUEST 1], then draw 1 card.
 • Heroes you control get +1 ATK and [BARRIER] until end of turn.",dcs_01_036_n
-dcs_01_037n,DCS-01-037 N,Hero's Strike,Green,Deck,5,Action,Action,Dawn of the Celestial Shadow,,,deal,FALSE,1,FALSE,Target Hero you control deals damage equal to its ATK to target card.,dcs_01_037_n
-sd_01_021n,SD-01-021 N,Whirlpool Slash,Green,Deck,5,Action,Action,Structure Deck: the Hero's Journey,,,"deal, quest",FALSE,1,FALSE,"Target Hero you control deals damage equal to its ATK divided as you choose among any number of opposing Characters, then [QUEST X], where X is the number of Characters shattered this way.",sd_01_021_n
-dcs_01_038n,DCS-01-038 N,Rest by Campfire,Green,Deck,7,Action,Action,Dawn of the Celestial Shadow,,,"heal, frazzle",FALSE,1,FALSE,"Remove X Frazzle counters from any number of target cards, then [HEAL X] divided as you choose among any number of target cards, where X is the number of Relic you control.",dcs_01_038_n
-dcs_03_001ex,DCS-03-001 EX,"Meika, Mecha Engineer",Blue,Protagonist,4,Protagonist,Engineer,Dawn of the Celestial Shadow,,18,"game start, search, graveyard, put into play, obliviate",FALSE,1,TRUE,"[GAME START]: Search your deck for a Pilot that costs 2, reveal it, and add it to your hand.
+dcs_01_037n,DCS-01-037 N,Hero's Strike,Green,Deck,5,Action,Action,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,Target Hero you control deals damage equal to its ATK to target card.,dcs_01_037_n
+sd_01_021n,SD-01-021 N,Whirlpool Slash,Green,Deck,5,Action,Action,Structure Deck: the Hero's Journey,,,quest,FALSE,1,FALSE,"Target Hero you control deals damage equal to its ATK divided as you choose among any number of opposing Characters, then [QUEST X], where X is the number of Characters shattered this way.",sd_01_021_n
+dcs_01_038n,DCS-01-038 N,Rest by Campfire,Green,Deck,7,Action,Action,Dawn of the Celestial Shadow,,,heal,FALSE,1,FALSE,"Remove X Frazzle counters from any number of target cards, then [HEAL X] divided as you choose among any number of target cards, where X is the number of Relic you control.",dcs_01_038_n
+dcs_03_001ex,DCS-03-001 EX,"Meika, Mecha Engineer",Blue,Protagonist,4,Protagonist,Engineer,Dawn of the Celestial Shadow,,18,,FALSE,1,TRUE,"[GAME START]: Search your deck for a Pilot that costs 2, reveal it, and add it to your hand.
 Obliviate X Drone from your graveyard: Put target Mecha that costs equal or less than the sum of the costs of the Drones obliviated this way from your Persona Deck into play, then assign it to target Pilot you control. Activate this ability only during your main phase. The opponent cannot Respond.",dcs_03_001_ex
-dcs_03_002ex,DCS-03-002 EX,"Morgan Takehashi, Blue Bolt",Blue,Protagonist,7,Protagonist,Pilot,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,20,"pilot, pay, put into play",FALSE,1,TRUE,"[PILOT]: Piloted Mecha can attack the turn it comes into play.
+dcs_03_002ex,DCS-03-002 EX,"Morgan Takehashi, Blue Bolt",Blue,Protagonist,7,Protagonist,Pilot,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,20,pilot,FALSE,1,TRUE,"[PILOT]: Piloted Mecha can attack the turn it comes into play.
 Whenever the Mecha assigned to this card is obliviated or retired, this card takes damage equal to its cost.
 PAY X: Put target Mecha that costs X from your Persona Deck into play.",dcs_03_002_ex
-dcs_03_003ex,DCS-03-003 EX,AS-01 Mass Produced Suit,Blue,Persona,3,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",4,4,"piloted, shatter, obliviate",FALSE,1,FALSE,"[PILOTED]
+dcs_03_003ex,DCS-03-003 EX,AS-01 Mass Produced Suit,Blue,Persona,3,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",4,4,"piloted, shatter",FALSE,1,FALSE,"[PILOTED]
 [SHATTER]: Obliviate this card.",dcs_03_003_ex
 dcs_03_004ex,DCS-03-004 EX,DS-03S Steel Sentinel,Blue,Persona,5,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",4,6,"piloted, guard, shield, shatter",TRUE,1,TRUE,"[PILOTED]: [GUARD] [SHIELD 1]
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_004_f_ex
@@ -152,80 +152,80 @@ dcs_03_005ex,DCS-03-005 EX,AS-03A Shadow Lancer,Blue,Persona,5,Character,Mecha,"
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_005_f_ex
 dcs_03_005ex,DCS-03-005 EX,AS-03A Shadow Lancer,Blue,Persona,5,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",3,2,"piloted, assault, preemptive strike, shatter",TRUE,2,TRUE,"[PILOTED]: [ASSAULT] [PREEMPTIVE STRIKE]
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_005_r_ex
-dcs_03_006ex,DCS-03-006 EX,CS-06B Gravity Shifter,Blue,Persona,6,Character,Mecha,Dawn of the Celestial Shadow,4,5,"piloted, barrier, shatter, put into play, obliviate",FALSE,1,TRUE,"[PILOTED]: [BARRIER]
+dcs_03_006ex,DCS-03-006 EX,CS-06B Gravity Shifter,Blue,Persona,6,Character,Mecha,Dawn of the Celestial Shadow,4,5,"piloted, barrier, shatter",FALSE,1,TRUE,"[PILOTED]: [BARRIER]
 [SHATTER]: Obliviate this card, then put target obliviated Mecha into play and assign it to the Pilot of this card.",dcs_03_006_ex
 dcs_03_007ex,DCS-03-007 EX,AS-05A Inferno Saber,Blue,Persona,6,Character,Mecha,Dawn of the Celestial Shadow,5,5,"piloted, assault, breakthrough, shatter",TRUE,1,TRUE,"[PILOTED]: [ASSAULT] [BREAKTHROUGH]
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_007_f_ex
-dcs_03_007ex,DCS-03-007 EX,AS-05A Inferno Saber,Blue,Persona,6,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, assault, breakthrough, shatter, deal, obliviate",TRUE,2,TRUE,"[PILOTED]: [ASSAULT] [BREAKTHROUGH]
+dcs_03_007ex,DCS-03-007 EX,AS-05A Inferno Saber,Blue,Persona,6,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, assault, breakthrough, shatter",TRUE,2,TRUE,"[PILOTED]: [ASSAULT] [BREAKTHROUGH]
 Whenever this card attacks or blocks, it deals 2 damage before damage exchange.
 [SHATTER]: Obliviate this card.",dcs_03_007_r_ex
-dcs_03_008ex,DCS-03-008 EX,CS-04 Sky Strategist,Blue,Persona,7,Character,Mecha,Dawn of the Celestial Shadow,6,6,"piloted, buff, turn end, shatter, graveyard",TRUE,1,TRUE,"[PILOTED]: Adjacent Drones get +1 ATK.
+dcs_03_008ex,DCS-03-008 EX,CS-04 Sky Strategist,Blue,Persona,7,Character,Mecha,Dawn of the Celestial Shadow,6,6,"piloted, turn end, shatter",TRUE,1,TRUE,"[PILOTED]: Adjacent Drones get +1 ATK.
 [TURN END]: Put target obliviated Drone into your graveyard.
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_008_f_ex
-dcs_03_008ex,DCS-03-008 EX,CS-04 Sky Strategist,Blue,Persona,7,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, buff, turn end, shatter, graveyard",TRUE,2,TRUE,"[PILOTED]: Adjacent Drones get +1 ATK.
+dcs_03_008ex,DCS-03-008 EX,CS-04 Sky Strategist,Blue,Persona,7,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, turn end, shatter",TRUE,2,TRUE,"[PILOTED]: Adjacent Drones get +1 ATK.
 [TURN END]: Put target obliviated Drone into your graveyard.
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_008_r_ex
-dcs_03_009ex,DCS-03-009 EX,AS-05E Thunder Sovereign,Blue,Persona,7,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",7,6,"piloted, explosion, enter, deal, shatter",TRUE,1,TRUE,"[PILOTED]: [EXPLOSION 2]
+dcs_03_009ex,DCS-03-009 EX,AS-05E Thunder Sovereign,Blue,Persona,7,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",7,6,"piloted, explosion, enter, shatter",TRUE,1,TRUE,"[PILOTED]: [EXPLOSION 2]
 [ENTER]: This card deals damage equal to its ATK value to target Character.
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_009_f_ex
-dcs_03_009ex,DCS-03-009 EX,AS-05E Thunder Sovereign,Blue,Persona,7,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",4,3,"piloted, explosion, enter, deal, shatter",TRUE,2,TRUE,"[PILOTED]: [EXPLOSION 2]
+dcs_03_009ex,DCS-03-009 EX,AS-05E Thunder Sovereign,Blue,Persona,7,Character,Mecha,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",4,3,"piloted, explosion, enter, shatter",TRUE,2,TRUE,"[PILOTED]: [EXPLOSION 2]
 [ENTER]: This card deals damage equal to its ATK value to target Character.
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_009_r_ex
-sd_03_006ex,SD-03-006 EX,AS-7B Lightning Warlock,Blue,Persona,8,Character,Mecha,Structure Deck: Time for Counterattack,0,8,"piloted, barrier, breakthrough, regeneration, shatter, buff, obliviate",FALSE,1,TRUE,"[PILOTED]: [BARRIER] [REGENERATION 1] [BREAKTHROUGH]
+sd_03_006ex,SD-03-006 EX,AS-7B Lightning Warlock,Blue,Persona,8,Character,Mecha,Structure Deck: Time for Counterattack,0,8,"piloted, barrier, regeneration, breakthrough, shatter",FALSE,1,TRUE,"[PILOTED]: [BARRIER] [REGENERATION 1] [BREAKTHROUGH]
 [SHATTER]: Obliviate this card.
 This card gets +X ATK, where X is half the damages on its Pilot, rounded up.",sd_03_006_ex
-dcs_03_010ex,DCS-03-010 EX,CS-05 Infinite Crowd,Blue,Persona,8,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, buff, enter, shatter, graveyard, put into play, obliviate",FALSE,1,TRUE,"[PILOTED]: This card gets +2 ATK and +2 HP for each face down card in its subslots.
+dcs_03_010ex,DCS-03-010 EX,CS-05 Infinite Crowd,Blue,Persona,8,Character,Mecha,Dawn of the Celestial Shadow,3,3,"piloted, enter, shatter",FALSE,1,TRUE,"[PILOTED]: This card gets +2 ATK and +2 HP for each face down card in its subslots.
 [ENTER]: Put 3 Drones from your graveyard into this card’s subslots face down.
 Whenever this card would take damage, remove a Drone from its subslot and put it into play instead.
 [SHATTER]: Obliviate this card.",dcs_03_010_ex
-dcs_03_011ex,DCS-03-011 EX,"RS-0 Valgram, Prototype",Blue,Persona,11,Character,Mecha,Dawn of the Celestial Shadow,11,11,"piloted, barrier, breakthrough, guard, regeneration, shatter",TRUE,1,TRUE,"[PILOTED]: [BREAKTHROUGH] [EXPLOSION 2] [GUARD] [REGENERATION 2]
+dcs_03_011ex,DCS-03-011 EX,"RS-0 Valgram, Prototype",Blue,Persona,11,Character,Mecha,Dawn of the Celestial Shadow,11,11,"piloted, breakthrough, explosion, guard, regeneration, shatter, barrier",TRUE,1,TRUE,"[PILOTED]: [BREAKTHROUGH] [EXPLOSION 2] [GUARD] [REGENERATION 2]
 [SHATTER]: Return this card to play, then flip this card.",dcs_03_011_f_ex
-dcs_03_011ex,DCS-03-011 EX,"RS-0 Valgram, Prototype",Blue,Persona,11,Character,Mecha,Dawn of the Celestial Shadow,7,6,"piloted, barrier, breakthrough, guard, regeneration, shatter, graveyard, buff, obliviate",TRUE,2,TRUE,"[PILOTED]: [BREAKTHROUGH] [EXPLOSION 2] [GUARD] [REGENERATION 2]
+dcs_03_011ex,DCS-03-011 EX,"RS-0 Valgram, Prototype",Blue,Persona,11,Character,Mecha,Dawn of the Celestial Shadow,7,6,"piloted, breakthrough, explosion, guard, regeneration, shatter, barrier",TRUE,2,TRUE,"[PILOTED]: [BREAKTHROUGH] [EXPLOSION 2] [GUARD] [REGENERATION 2]
 Whenever this card attacks, you may obliviate its Pilot. If you do, this card gets +2 ATK and you can play a copy of Barrage Fire from your graveyard without paying its cost.
 [SHATTER]: Obliviate this card.",dcs_03_011_r_ex
-dcs_03_012n,DCS-03-012 N,Automatic Turret,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,0,1,deal,FALSE,1,FALSE,"Whenever an opposing card attacks a Character you control, this card deals 1 damage to it before Damage Exchange.",dcs_03_012_n
-dcs_03_013n,DCS-03-013 N,Shield Drone,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",0,1,"frazzle, shield",FALSE,1,FALSE,"FRAZZLE, FRAZZLE: Target card gets [SHIELD 1] until end of turn.",dcs_03_013_n
-dcs_03_014n,DCS-03-014 N,Surveillance Drone,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",0,1,"enter, graveyard, draw",FALSE,1,FALSE,"[ENTER]: Look at the top 2 cards of your deck. Add one to your hand, then put the other into your graveyard.",dcs_03_014_n
-dcs_03_015n,DCS-03-015 N,Powered Exoskeleton,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,1,1,"frazzle, worn, buff",FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card gets “[WORN]: The wearer of this card gets +2 ATK”, then assign it to target Character you control.",dcs_03_015_n
-dcs_03_016n,DCS-03-016 N,Replicant Automaton,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",1,1,"enter, search, put into play",FALSE,1,FALSE,"[ENTER]: If you don’t control another card with the same name, search your deck for a Replicant Automaton and put it into play.",dcs_03_016_n
-sd_03_010n,SD-03-010 N,Rookie in Training,Blue,Deck,1,Character,Pilot,Structure Deck: Time for Counterattack,1,1,"pilot, frazzle, put into play",FALSE,1,FALSE,"[PILOT]
+dcs_03_012n,DCS-03-012 N,Automatic Turret,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,0,1,,FALSE,1,FALSE,"Whenever an opposing card attacks a Character you control, this card deals 1 damage to it before Damage Exchange.",dcs_03_012_n
+dcs_03_013n,DCS-03-013 N,Shield Drone,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",0,1,shield,FALSE,1,FALSE,"FRAZZLE, FRAZZLE: Target card gets [SHIELD 1] until end of turn.",dcs_03_013_n
+dcs_03_014n,DCS-03-014 N,Surveillance Drone,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",0,1,enter,FALSE,1,FALSE,"[ENTER]: Look at the top 2 cards of your deck. Add one to your hand, then put the other into your graveyard.",dcs_03_014_n
+dcs_03_015n,DCS-03-015 N,Powered Exoskeleton,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,1,1,worn,FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card gets “[WORN]: The wearer of this card gets +2 ATK”, then assign it to target Character you control.",dcs_03_015_n
+dcs_03_016n,DCS-03-016 N,Replicant Automaton,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",1,1,enter,FALSE,1,FALSE,"[ENTER]: If you don’t control another card with the same name, search your deck for a Replicant Automaton and put it into play.",dcs_03_016_n
+sd_03_010n,SD-03-010 N,Rookie in Training,Blue,Deck,1,Character,Pilot,Structure Deck: Time for Counterattack,1,1,pilot,FALSE,1,FALSE,"[PILOT]
 Remove X Training counters: Put target Mecha that costs X from your Persona Deck or your oblivion into play, then assign it to this card.
 FRAZZLE: Place 1 Training counter on this card.",sd_03_010_n
-dcs_03_017n,DCS-03-017 N,Combat Scanner,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,1,2,"isolate, negate",FALSE,1,FALSE,Drones can block cards with [ISOLATE].,dcs_03_017_n
+dcs_03_017n,DCS-03-017 N,Combat Scanner,Blue,Deck,1,Character,Drone,Dawn of the Celestial Shadow,1,2,isolate,FALSE,1,FALSE,Drones can block cards with [ISOLATE].,dcs_03_017_n
 dcs_03_018n,DCS-03-018 N,Rapid Response Sentinel,Blue,Deck,1,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",2,1,assault,FALSE,1,FALSE,[ASSAULT],dcs_03_018_n
-dcs_03_019n,DCS-03-019 N,Drone Under Construction,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,"frazzle, put into play, shatter",FALSE,1,FALSE,"FRAZZLE: Look at the top card of your deck. If it’s a Drone, put it into play, then shatter this card. Otherwise, put it on the top of your deck.",dcs_03_019_n
-dcs_03_020n,DCS-03-020 N,Holographic Projection Unit,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,"frazzle, redirect",FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card must be chosen as target of the next opposing Action or ability.",dcs_03_020_n
-dcs_03_021n,DCS-03-021 N,Defense Pilot,Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,1,2,"pilot, shield, buff",FALSE,1,FALSE,"[SHIELD 1]
+dcs_03_019n,DCS-03-019 N,Drone Under Construction,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,,FALSE,1,FALSE,"FRAZZLE: Look at the top card of your deck. If it’s a Drone, put it into play, then shatter this card. Otherwise, put it on the top of your deck.",dcs_03_019_n
+dcs_03_020n,DCS-03-020 N,Holographic Projection Unit,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,,FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card must be chosen as target of the next opposing Action or ability.",dcs_03_020_n
+dcs_03_021n,DCS-03-021 N,Defense Pilot,Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,1,2,"shield, pilot",FALSE,1,FALSE,"[SHIELD 1]
 [PILOT]: Piloted Mecha gets +1 HP.",dcs_03_021_n
-dcs_03_022n,DCS-03-022 N,First Aid Team,Blue,Deck,2,Character,Medic,Dawn of the Celestial Shadow,1,3,"enter, heal, graveyard",FALSE,1,FALSE,"[ENTER]: Choose 1:
+dcs_03_022n,DCS-03-022 N,First Aid Team,Blue,Deck,2,Character,Medic,Dawn of the Celestial Shadow,1,3,"enter, heal",FALSE,1,FALSE,"[ENTER]: Choose 1:
 • [HEAL 2] target non-Drone non-Mecha card.
 • Return target Pilot from your graveyard to your hand.",dcs_03_022_n
-dcs_03_023n,DCS-03-023 N,Predictive Unit,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,1,3,negate,FALSE,1,FALSE,Opposing cards lose [PREEMPTIVE STRIKE].,dcs_03_023_n
+dcs_03_023n,DCS-03-023 N,Predictive Unit,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,1,3,preemptive strike,FALSE,1,FALSE,Opposing cards lose [PREEMPTIVE STRIKE].,dcs_03_023_n
 dcs_03_024n,DCS-03-024 N,Maintenance Worker,Blue,Deck,2,Character,Engineer,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",1,3,"turn end, heal",FALSE,1,FALSE,[TURN END]: [HEAL 2] target Mecha or Drone.,dcs_03_024_n
-sd_03_013n,SD-03-013 N,Radio Recon,Blue,Deck,2,Character,Operator,Structure Deck: Time for Counterattack,1,3,"rapid recovery, frazzle, draw, buff, graveyard",FALSE,1,FALSE,"[RAPID RECOVERY]
+sd_03_013n,SD-03-013 N,Radio Recon,Blue,Deck,2,Character,Operator,Structure Deck: Time for Counterattack,1,3,rapid recovery,FALSE,1,FALSE,"[RAPID RECOVERY]
 FRAZZLE, FRAZZLE: Draw 1 card, then you may discard 1 card. If you do, target Mecha you control gets +1 ATK until end of turn.",sd_03_013_n
-dcs_03_025n,DCS-03-025 N,"Haruka Phoenix, Daring Pilot",Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,2,1,"pilot, pay, shatter",FALSE,1,TRUE,"[PILOT]: Whenever the Piloted Mecha is obliviated, you may PAY 2. If you do, return that card your Persona Deck instead.
+dcs_03_025n,DCS-03-025 N,"Haruka Phoenix, Daring Pilot",Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,2,1,"pilot, shatter",FALSE,1,TRUE,"[PILOT]: Whenever the Piloted Mecha is obliviated, you may PAY 2. If you do, return that card your Persona Deck instead.
 [SHATTER]: You may PAY 2. If you do, return this card to your hand.",dcs_03_025_n
-dcs_03_026n,DCS-03-026 N,Attack Pilot,Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,2,2,"pilot, preemptive strike, buff",FALSE,1,FALSE,"[PREEMPTIVE STRIKE]
+dcs_03_026n,DCS-03-026 N,Attack Pilot,Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,2,2,"preemptive strike, pilot",FALSE,1,FALSE,"[PREEMPTIVE STRIKE]
 [PILOT]: Piloted Mecha gets +1 ATK.",dcs_03_026_n
-dcs_03_027n,DCS-03-027 N,Precision Sentinel,Blue,Deck,2,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",2,2,"enter, deal",FALSE,1,FALSE,[ENTER]: Deal 1 damage to target Character.,dcs_03_027_n
-dcs_03_028n,DCS-03-028 N,Drone Operator,Blue,Deck,3,Character,Operator,Dawn of the Celestial Shadow,1,2,buff,FALSE,1,FALSE,Adjacent Drones get +1 ATK.,dcs_03_028_n
-dcs_03_029n,DCS-03-029 N,Master Technician,Blue,Deck,3,Character,Engineer,Dawn of the Celestial Shadow,2,3,"enter, shatter, put into play",FALSE,1,FALSE,"[ENTER]: Shatter target Drone you control, then put a Drone from your hand into play.",dcs_03_029_n
-dcs_03_030n,DCS-03-030 N,Stealth Remote Control Unit,Blue,Deck,3,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",3,1,"frazzle, isolate",FALSE,1,FALSE,"[ISOLATE]
+dcs_03_027n,DCS-03-027 N,Precision Sentinel,Blue,Deck,2,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",2,2,enter,FALSE,1,FALSE,[ENTER]: Deal 1 damage to target Character.,dcs_03_027_n
+dcs_03_028n,DCS-03-028 N,Drone Operator,Blue,Deck,3,Character,Operator,Dawn of the Celestial Shadow,1,2,,FALSE,1,FALSE,Adjacent Drones get +1 ATK.,dcs_03_028_n
+dcs_03_029n,DCS-03-029 N,Master Technician,Blue,Deck,3,Character,Engineer,Dawn of the Celestial Shadow,2,3,enter,FALSE,1,FALSE,"[ENTER]: Shatter target Drone you control, then put a Drone from your hand into play.",dcs_03_029_n
+dcs_03_030n,DCS-03-030 N,Stealth Remote Control Unit,Blue,Deck,3,Character,Drone,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",3,1,isolate,FALSE,1,FALSE,"[ISOLATE]
 FRAZZLE: Target Mecha gets [ISOLATE] until end of turn.",dcs_03_030_n
-dcs_03_031n,DCS-03-031 N,R&D Engineer,Blue,Deck,4,Character,Engineer,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",1,3,"enter, search, put into play",FALSE,1,FALSE,[ENTER]: Search your deck for a Drone and put it into play.,dcs_03_031_n
-dcs_03_032n,DCS-03-032 N,Auxiliary Hangar,Blue,Deck,2,Scenography,Building,Dawn of the Celestial Shadow,,4,"buff, regeneration",FALSE,1,FALSE,"Whenever a Mecha you control attacks, it gets +1 ATK and [REGENERATION 2] until end of turn.",dcs_03_032_n
-dcs_03_033n,DCS-03-033 N,Self-destruct Mechanism,Blue,Deck,3,Scenography,Weapon,Dawn of the Celestial Shadow,,2,"worn, deal, obliviate",FALSE,1,FALSE,"[WORN Mecha or Drone]: The wearer of this card gets “Obliviate this card and all the cards in its subslots: Deal X damage to target Character or Scenography, where X is the cost of the wearer”.",dcs_03_033_n
-dcs_03_034n,DCS-03-034 N,"AB, Recovery Line",Blue,Deck,3,Scenography,Building,Dawn of the Celestial Shadow,,4,"enter, obliviate, graveyard, turn start, put into play",FALSE,1,FALSE,"[ENTER]: Obliviate target Mecha you control, then put any number of Drones with total cost equal to or less than the cost of the Mecha obliviated this way from your oblivion into your graveyard.
+dcs_03_031n,DCS-03-031 N,R&D Engineer,Blue,Deck,4,Character,Engineer,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",1,3,enter,FALSE,1,FALSE,[ENTER]: Search your deck for a Drone and put it into play.,dcs_03_031_n
+dcs_03_032n,DCS-03-032 N,Auxiliary Hangar,Blue,Deck,2,Scenography,Building,Dawn of the Celestial Shadow,,4,regeneration,FALSE,1,FALSE,"Whenever a Mecha you control attacks, it gets +1 ATK and [REGENERATION 2] until end of turn.",dcs_03_032_n
+dcs_03_033n,DCS-03-033 N,Self-destruct Mechanism,Blue,Deck,3,Scenography,Weapon,Dawn of the Celestial Shadow,,2,worn,FALSE,1,FALSE,"[WORN Mecha or Drone]: The wearer of this card gets “Obliviate this card and all the cards in its subslots: Deal X damage to target Character or Scenography, where X is the cost of the wearer”.",dcs_03_033_n
+dcs_03_034n,DCS-03-034 N,"AB, Recovery Line",Blue,Deck,3,Scenography,Building,Dawn of the Celestial Shadow,,4,"enter, turn start",FALSE,1,FALSE,"[ENTER]: Obliviate target Mecha you control, then put any number of Drones with total cost equal to or less than the cost of the Mecha obliviated this way from your oblivion into your graveyard.
 [TURN START]: Return target Drone that costs 2 or less from your graveyard to play.",dcs_03_034_n
 dcs_03_035n,DCS-03-035 N,Switch Over,Blue,Deck,1,Action,Action,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,"Return target Pilot you control assigned to a Mecha to your hand, then put a Pilot from your hand into play and assign it to that Mecha.",dcs_03_035_n
-dcs_03_036n,DCS-03-036 N,Emergency Assembly,Blue,Deck,2,Action,Strategy,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,,"draw, reorder, graveyard",FALSE,1,FALSE,"Look at the top 3 cards of your deck. Add one to your hand, then put one at the top of your deck and one into your graveyard.",dcs_03_036_n
+dcs_03_036n,DCS-03-036 N,Emergency Assembly,Blue,Deck,2,Action,Strategy,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,,,FALSE,1,FALSE,"Look at the top 3 cards of your deck. Add one to your hand, then put one at the top of your deck and one into your graveyard.",dcs_03_036_n
 dcs_03_037n,DCS-03-037 N,Recalibrate Equipment,Blue,Deck,2,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,,enter,FALSE,1,FALSE,Target Character triggers its [ENTER] ability.,dcs_03_037_n
-dcs_03_038n,DCS-03-038 N,Barrage Fire,Blue,Deck,6,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,,deal,FALSE,1,FALSE,Target Mecha you control deals damage equal to its ATK divided as you choose among 3 adjacent Characters.,dcs_03_038_n
+dcs_03_038n,DCS-03-038 N,Barrage Fire,Blue,Deck,6,Action,Action,"Dawn of the Celestial Shadow, Structure Deck: Time for Counterattack",,,,FALSE,1,FALSE,Target Mecha you control deals damage equal to its ATK divided as you choose among 3 adjacent Characters.,dcs_03_038_n
 dcs01015sr,DCS 01 015 SR,"Julia, Scarlet Swordwoman",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",1,1,"assault, enter, quest",FALSE,1,FALSE,"[ASSAULT]
 [ENTER]: [QUEST 1]
 This card gets +1 ATK and +1 HP for each Quest counter on your Protagonist, up to a maximum of +3.",dcs_01_015_sr
-dcs01017p,DCS 01 017 P,"Oriana, Brash Mercenary",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",3,3,"rapid_recovery, regeneration, quest",FALSE,1,FALSE,"[RAPID RECOVERY] [REGENERATION 1]
+dcs01017p,DCS 01 017 P,"Oriana, Brash Mercenary",Green,Deck,2,Character,Adventurer,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",3,3,"rapid recovery, regeneration, quest",FALSE,1,FALSE,"[RAPID RECOVERY] [REGENERATION 1]
 Whenever this card shatters an opposing Character while attacking, [QUEST 1].",dcs_01_017_p
 dcs01036p,DCS 01 036 P,Heroic Destinies,Green,Deck,3,Action,,Dawn of the Celestial Shadow,,,"quest, barrier",FALSE,1,FALSE,"Choose 1:
 • [QUEST 1], then draw 1 card.
@@ -239,24 +239,24 @@ dcs03016p,DCS 03 016 P,Replicant Automaton,Blue,Deck,1,Character,Drone,Dawn of t
 dcs03025sr,DCS 03 025 SR,"Haruka Phoenix, Daring Pilot",Blue,Deck,2,Character,Pilot,Dawn of the Celestial Shadow,2,1,"pilot, shatter",FALSE,1,FALSE,"[PILOT]: Whenever the Piloted Mecha is obliviated, you may PAY 2. If you do, return that card your Persona Deck instead.
 [SHATTER]: You may PAY 2. If you do, return this card to your hand.",dcs_03_025_sr
 dcs03037p,DCS 03 037 P,Recalibrate Equipment,Blue,Deck,2,Action,,Dawn of the Celestial Shadow,,,enter,FALSE,1,FALSE,Target Character triggers its [ENTER] ability.,dcs_03_037_p
-dcs04001ex,DCS 04 001 EX,"Satsuki, Ordinary Student",Pink,Protagonist,2,Protagonist,Student,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,10,turn_start,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
+dcs04001ex,DCS 04 001 EX,"Satsuki, Ordinary Student",Pink,Protagonist,2,Protagonist,Student,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,10,turn start,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
 [TURN START]: Look at the top 3 cards of your deck. Put any number of them on the top of your deck in any order, then put the rest on the bottom of your deck.",dcs_04_001_ex
-dcs04002ex,DCS 04 002 EX,"Seraph Azalea, Magical Girl",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,13,"alter_ego, barrier, enter, heal",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER]
+dcs04002ex,DCS 04 002 EX,"Seraph Azalea, Magical Girl",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,13,"alter ego, barrier, enter, heal",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER]
 [ENTER]: [HEAL 3] target card, then draw 1 card.
 Whenever you play a Spell, increase each numeric instance in its effect by 1.",dcs_04_002_ex
-dcs04003ex,DCS 04 003 EX,"Seraph Azalea, Second Form",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,16,"alter_ego, barrier, enter",FALSE,1,FALSE,"[ALTER EGO 7] [BARRIER]
+dcs04003ex,DCS 04 003 EX,"Seraph Azalea, Second Form",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,16,"alter ego, barrier, enter",FALSE,1,FALSE,"[ALTER EGO 7] [BARRIER]
 [ENTER]: Add a Spell from your Persona Deck to your hand.
 Whenever you play a Spell, increase each numeric instance in its effect by 1, then create a copy. You may choose new targets for the copy.",dcs_04_003_ex
-dcs04004ex,DCS 04 004 EX,"Seraph Azalea, Final Form",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,19,"alter_ego, barrier, shield, enter",FALSE,1,FALSE,"[ALTER EGO 10] [BARRIER] [SHIELD 1]
+dcs04004ex,DCS 04 004 EX,"Seraph Azalea, Final Form",Pink,Persona,2,Protagonist,Mage,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",0,19,"alter ego, barrier, shield, enter",FALSE,1,FALSE,"[ALTER EGO 10] [BARRIER] [SHIELD 1]
 [ENTER]: Put a Magical Wand from your Persona Deck into play.
 Whenever you play a Spell, increase each numeric instance in its effect by 1, then create two copies. You may choose new targets for the copies.",dcs_04_004_ex
 dcs04005ex,DCS 04 005 EX,"Rin, Gloomy Hikikomori",Pink,Protagonist,5,Protagonist,Student,Dawn of the Celestial Shadow,,11,shield,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
 If you don’t control a Character, this card gets [SHIELD 1].
 Discard 1 Character or Scenography: Look at the top 2 cards of your deck. Add one to your hand, then put the other into your graveyard. Activate this ability only once per turn.",dcs_04_005_ex
-dcs04006ex,DCS 04 006 EX,"Seraph Aster, Lone Paladin",Pink,Persona,5,Protagonist,Mage,Dawn of the Celestial Shadow,0,13,"alter_ego, barrier, shield",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER] [SHIELD 1]
+dcs04006ex,DCS 04 006 EX,"Seraph Aster, Lone Paladin",Pink,Persona,5,Protagonist,Mage,Dawn of the Celestial Shadow,0,13,"alter ego, barrier, shield",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER] [SHIELD 1]
 If you don’t control a Character, this card gets
 “Whenever a Spell and/or Enchantment you control would affect your Protagonist, increase each numeric instance in its effect by 1”.",dcs_04_006_ex
-dcs04007ex,DCS 04 007 EX,"Seraph Aster, Redeemed",Pink,Persona,5,Protagonist,Mage,Dawn of the Celestial Shadow,0,17,"alter_ego, barrier, shield, enter",FALSE,1,FALSE,"[ALTER EGO 8] [BARRIER] [SHIELD 1]
+dcs04007ex,DCS 04 007 EX,"Seraph Aster, Redeemed",Pink,Persona,5,Protagonist,Mage,Dawn of the Celestial Shadow,0,17,"alter ego, barrier, shield, enter",FALSE,1,FALSE,"[ALTER EGO 8] [BARRIER] [SHIELD 1]
 [ENTER]: Put a Magical Wand from your Persona Deck into play, then add a Spell from your Persona Deck to your hand.
 Whenever a Spell and/or Enchantment you control would affect your Protagonist, increase each numeric instance in its effect by 2.",dcs_04_007_ex
 dcs04008ex,DCS 04 008 EX,Shining Seraph Wand,Pink,Persona,7,Scenography,Magical Wand,Dawn of the Celestial Shadow,,3,"imperishable, worn, breakthrough",FALSE,1,FALSE,"[IMPERISHABLE]
@@ -298,7 +298,7 @@ dcs04021n,DCS 04 021 N,Deflecting Enchantment,Pink,Deck,2,Scenography,Enchantmen
 Whenever another Scenography you control would be shattered, you may shatter this card instead.",dcs_04_021_n
 dcs04022n,DCS 04 022 N,Light Saber,Pink,Deck,2,Scenography,Enchantment,Dawn of the Celestial Shadow,,3,worn,FALSE,1,FALSE,[WORN Mage or Rebel]: The wearer of this card gets +1 ATK.,dcs_04_022_n
 dcs04023n,DCS 04 023 N,Urban Surveillance,Pink,Deck,4,Scenography,,Dawn of the Celestial Shadow,,3,,FALSE,1,FALSE,"Whenever a Character enters play under your opponent’s control, recover 1 Fragment.",dcs_04_023_n
-dcs04024n,DCS 04 024 N,Seraph Warriors in Action!,Pink,Deck,7,Scenography,Enchantment,Dawn of the Celestial Shadow,,5,rapid_recovery,FALSE,1,FALSE,"Mages you control get [RAPID RECOVERY].
+dcs04024n,DCS 04 024 N,Seraph Warriors in Action!,Pink,Deck,7,Scenography,Enchantment,Dawn of the Celestial Shadow,,5,rapid recovery,FALSE,1,FALSE,"Mages you control get [RAPID RECOVERY].
 Whenever a Mage you control attacks, it deals 1 damage to target card.",dcs_04_024_n
 dcs04025n,DCS 04 025 N,Celestial Ribbon,Pink,Deck,0,Action,Spell,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,,,FALSE,1,FALSE,Target Character gets -1 ATK until end of turn.,dcs_04_025_n
 dcs04026n,DCS 04 026 N,Dramatic Entrance,Pink,Deck,1,Action,,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,"Return target Character you control to your hand, then put a Character with the same cost as that card from your hand into play.",dcs_04_026_n
@@ -310,8 +310,8 @@ dcs04031n,DCS 04 031 N,Rapid Unraveling,Pink,Deck,2,Action,Spell,Dawn of the Cel
 dcs04032n,DCS 04 032 N,Light Shower,Pink,Deck,3,Action,Spell,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,,,FALSE,1,FALSE,Deal 1 damage to all opposing Characters.,dcs_04_032_n
 dcs04033n,DCS 04 033 N,Piercing Bolt,Pink,Deck,3,Action,Spell,Dawn of the Celestial Shadow,,,shield,FALSE,1,FALSE,Deal 2 damage to target Character or Scenography. Ignore [SHIELD].,dcs_04_033_n
 dcs04034n,DCS 04 034 N,Renegade's Wrath,Pink,Deck,3,Action,,Dawn of the Celestial Shadow,,,enter,FALSE,1,FALSE,Discard 1 Mage: Triggers the [ENTER] ability of the card discarded this way.,dcs_04_034_n
-dcs04035n,DCS 04 035 N,Seraph! Change!,Pink,Deck,3,Action,,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,,alter_ego,FALSE,1,FALSE,"If your Protagonist is a Student or a Mage, put the card with the lowest [ALTER EGO] value from your Persona Deck into play, then replace your Protagonist with it.",dcs_04_035_n
-dcs04035p,DCS 04 035 P,Seraph! Change!,Pink,Deck,3,Action,,Dawn of the Celestial Shadow,,,alter_ego,FALSE,1,FALSE,"If your Protagonist is a Student or a Mage, put the card with the lowest [ALTER EGO] value from your Persona Deck into play, then replace your Protagonist with it.",dcs_04_035_p
+dcs04035n,DCS 04 035 N,Seraph! Change!,Pink,Deck,3,Action,,"Dawn of the Celestial Shadow, Structure Deck: Seraph Transform",,,alter ego,FALSE,1,FALSE,"If your Protagonist is a Student or a Mage, put the card with the lowest [ALTER EGO] value from your Persona Deck into play, then replace your Protagonist with it.",dcs_04_035_n
+dcs04035p,DCS 04 035 P,Seraph! Change!,Pink,Deck,3,Action,,Dawn of the Celestial Shadow,,,alter ego,FALSE,1,FALSE,"If your Protagonist is a Student or a Mage, put the card with the lowest [ALTER EGO] value from your Persona Deck into play, then replace your Protagonist with it.",dcs_04_035_p
 dcs04036n,DCS 04 036 N,Entwined Magical Attack,Pink,Deck,4,Action,Spell,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,"Deal X+1 damage to target Character, where X is the number of Mages you control.
 Target Mage gets +1 ATK until end of turn.",dcs_04_036_n
 dcs04037n,DCS 04 037 N,Mirror Image,Pink,Deck,5,Action,Spell,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,"Choose 1:
@@ -320,10 +320,10 @@ dcs04037n,DCS 04 037 N,Mirror Image,Pink,Deck,5,Action,Spell,Dawn of the Celesti
 dcs04038n,DCS 04 038 N,Confinement Bond,Pink,Deck,6,Action,Spell,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,Obliviate target Character that costs 6 or less.,dcs_04_038_n
 dcs05001ex,DCS 05 001 EX,"Jianyi, Prophet of the End",Purple,Protagonist,3,Protagonist,Herald,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",,18,,FALSE,1,FALSE,"Whenever you discard a card to pay a cost or as part of the effect of a card you control, place 1 Omen counter on this card.
 Remove 5 Omen counters: Put target Herald from your Persona Deck into play, then replace this card with it.",dcs_05_001_ex
-dcs05002ex,DCS 05 002 EX,"Jianyi, Fractured Vessel",Purple,Persona,3,Protagonist,Herald,Dawn of the Celestial Shadow,,16,"alter_ego, enter",FALSE,1,FALSE,"[ALTER EGO 4]
+dcs05002ex,DCS 05 002 EX,"Jianyi, Fractured Vessel",Purple,Persona,3,Protagonist,Herald,Dawn of the Celestial Shadow,,16,"alter ego, enter",FALSE,1,FALSE,"[ALTER EGO 4]
 [ENTER]: Put a Ritual from your Persona Deck into play, then draw X cards, where X is 5 minus the number of cards in your hand.
 FRAZZLE: Target Character loses 1 keyword until end of turn.",dcs_05_002_ex
-dcs05003ex,DCS 05 003 EX,"Jianyi, Herald of Consumption",Purple,Persona,3,Protagonist,Herald,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",,18,"alter_ego, enter",FALSE,1,FALSE,"[ALTER EGO 4]
+dcs05003ex,DCS 05 003 EX,"Jianyi, Herald of Consumption",Purple,Persona,3,Protagonist,Herald,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",,18,"alter ego, enter",FALSE,1,FALSE,"[ALTER EGO 4]
 [ENTER]: Put a Ritual from your Persona Deck into play, then deal X damage to target Character or Scenography, where X is 6 minus the number of cards in your hand.
 FRAZZLE: Deal 1 damage to target Character or Scenography.",dcs_05_003_ex
 dcs05004ex,DCS 05 004 EX,"Kadatha, Dimensional Wanderer",Purple,Protagonist,5,Protagonist,Cosmic Deity,Dawn of the Celestial Shadow,,20,shield,FALSE,1,FALSE,"If you control a Ritual, this card gets [SHIELD 1].
@@ -345,15 +345,15 @@ Remove 10 Advent counters, obliviate this card: Put target Cosmic Deity from you
 dcs05010ex,DCS 05 010 EX,Rift in the Cosmic Balance,Purple,Persona,5,Scenography,Ritual,Dawn of the Celestial Shadow,,5,"imperishable, advent",FALSE,1,FALSE,"[IMPERISHABLE]
 Whenever a card with [ADVENT] is put into play, place 1 Advent counter on this card.
 Remove 6 Advent counters, obliviate this card: Put target Cosmic Deity from your Persona Deck into play.",dcs_05_010_ex
-dcs05011ex,DCS 05 011 EX,The Coming of the End,Purple,Persona,0,Action,,Dawn of the Celestial Shadow,,,turn_start,FALSE,1,FALSE,"[TURN START]: If you control any number of Cosmic Deities with a combined ATK value of 20 or more, play this card from your Persona Deck. You win the game.",dcs_05_011_ex
+dcs05011ex,DCS 05 011 EX,The Coming of the End,Purple,Persona,0,Action,,Dawn of the Celestial Shadow,,,turn start,FALSE,1,FALSE,"[TURN START]: If you control any number of Cosmic Deities with a combined ATK value of 20 or more, play this card from your Persona Deck. You win the game.",dcs_05_011_ex
 dcs05012n,DCS 05 012 N,Cult Recruiter,Purple,Deck,1,Character,Fanatic,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",0,1,enter,FALSE,1,FALSE,"[ENTER]: If you don’t control another Fanatic, search your deck for a Fanatic, reveal it, and add it to your hand.",dcs_05_012_n
-dcs05013n,DCS 05 013 N,Bringer of Intervention,Purple,Deck,1,Character,Fanatic,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",1,1,rapid_recovery,FALSE,1,FALSE,"[RAPID RECOVERY]
+dcs05013n,DCS 05 013 N,Bringer of Intervention,Purple,Deck,1,Character,Fanatic,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",1,1,rapid recovery,FALSE,1,FALSE,"[RAPID RECOVERY]
 FRAZZLE, FRAZZLE, discard 1 card: Target card gets -1 ATK until end of turn.",dcs_05_013_n
 dcs05014n,DCS 05 014 N,Acolyte of the End,Purple,Deck,2,Character,Fanatic,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",1,2,heal,FALSE,1,FALSE,"FRAZZLE, discard 1 card: [HEAL 1] target card.",dcs_05_014_n
 dcs05015n,DCS 05 015 N,Children of Cosmic Influence,Purple,Deck,2,Character,Aberration,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",2,1,"advent, enter, shatter",FALSE,1,FALSE,"[ADVENT]
 [ENTER]:  Draw 1 card, then PAY 1 or discard 1 card
 [SHATTER]: Draw 1 card, then discard 1 card.",dcs_05_015_n
-dcs05015p,DCS 05 015 P,Children of Cosmic Influence,Purple,Deck,2,Character,Aberration,Dawn of the Celestial Shadow,2,1,,FALSE,1,FALSE,"[ADVENT]
+dcs05015p,DCS 05 015 P,Children of Cosmic Influence,Purple,Deck,2,Character,Aberration,Dawn of the Celestial Shadow,2,1,"advent, enter, shatter",FALSE,1,FALSE,"[ADVENT]
 [ENTER]:  Draw 1 card, then PAY 1 or discard 1 card
 [SHATTER]: Draw 1 card, then discard 1 card.",dcs_05_015_p
 dcs05016n,DCS 05 016 N,Prophet's Bodyguard,Purple,Deck,3,Character,Fanatic,Dawn of the Celestial Shadow,0,2,shield,FALSE,1,FALSE,"[SHIELD 1]
@@ -368,7 +368,7 @@ dcs05020n,DCS 05 020 N,"Kadatha, the Unfathomable",Purple,Deck,5,Character,Cosmi
 Whenever this card shatters an opposing Character while attacking, obliviate it.",dcs_05_020_n
 dcs05021n,DCS 05 021 N,Angel of Zath-Shotu,Purple,Deck,5,Character,Aberration,Dawn of the Celestial Shadow,6,6,"advent, enter",FALSE,1,FALSE,"[ADVENT]
 [ENTER]: Deal 1 damage to all Characters. If at least one Character was shattered this way, copy this ability. Then PAY 3 or retire this card.",dcs_05_021_n
-dcs05021sr,DCS 05 021 SR,Angel of Zath-Shotu,Purple,Deck,5,Character,Aberration,Dawn of the Celestial Shadow,6,6,,FALSE,1,FALSE,"[ADVENT]
+dcs05021sr,DCS 05 021 SR,Angel of Zath-Shotu,Purple,Deck,5,Character,Aberration,Dawn of the Celestial Shadow,6,6,"advent, enter",FALSE,1,FALSE,"[ADVENT]
 [ENTER]: Deal 1 damage to all Characters. If at least one Character was shattered this way, copy this ability. Then PAY 3 or retire this card.",dcs_05_021_sr
 dcs05022n,DCS 05 022 N,Creeper of Buried Memories,Purple,Deck,6,Character,Aberration,Dawn of the Celestial Shadow,1,1,advent,FALSE,1,FALSE,"[ADVENT]
 You can play this card from your oblivion.
@@ -407,9 +407,9 @@ dcs06001gr,DCS 06 001 GR,Fragment,,,,Fragment,,Dawn of the Celestial Shadow,,,,F
 dcs06001n,DCS 06 001 N,Fragment,,,,Fragment,,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,,dcs_06_001_n
 apx_01_001_a_n,APX-01-001A N,"Theron, the Innkeeper",Green,Deck,1,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,0,2,quest,FALSE,1,TRUE,"Adventurers you control get +1 HP and “Whenever this card takes damage during your opponent’s turn, if it is not shattered, [QUEST 1]“.",apx_01_001_a_n
 apx_01_001_b_n,APX-01-001B N,"Theron, the Innkeeper",Green,Deck,1,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,0,2,quest,FALSE,1,TRUE,"Adventurers you control get +1 HP and “Whenever this card takes damage during your opponent’s turn, if it is not shattered, [QUEST 1]“.",apx_01_001_b_n
-apx_01_002_a_n,APX-01-002A N,Guild Herald,Green,Deck,4,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,3,2,"enter, quest",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
+apx_01_002_a_n,APX-01-002A N,Guild Herald,Green,Deck,4,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,3,2,"enter, quest, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
 [SHATTER]: Search your deck for a Dungeon and put it into play.",apx_01_002_a_n
-apx_01_002_b_n,APX-01-002B N,Guild Herald,Green,Deck,4,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,3,2,"enter, quest",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
+apx_01_002_b_n,APX-01-002B N,Guild Herald,Green,Deck,4,Character,Adventurer,Dawn of the Celestial Shadow: Appendix,3,2,"enter, quest, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
 [SHATTER]: Search your deck for a Dungeon and put it into play.",apx_01_002_b_n
 apx_01_003_a_n,APX-01-003A N,Den at the Mountain’s Edge,Green,Deck,4,Scenography,Dungeon,Dawn of the Celestial Shadow: Appendix,,5,shatter,FALSE,1,FALSE,"Whenever you gain Quest counters, deal 1 damage to this card.
 [SHATTER]: Deal 5 damage divided as you choose among any number of adjacent Characters.",apx_01_003_a_n
@@ -486,7 +486,7 @@ Whenever this card attacks, you can play a copy of any number of Dogmas with tot
 If this card was chosen as target three or more times this turn, it gets +1 ATK for every other Exorcist you control until end of turn.",aor_02_002_ex
 aor_03_002_ex,AOR-03-002 EX,"Ackermann, Computer Whiz",Blue,Protagonist,6,Protagonist,Programmer,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",,18,turn start,FALSE,1,TRUE,"[TURN START]: If you control at least 2 overridden Characters, draw 1 card.
 Whenever you play an AI.doll, you may put an AI that costs equal to or less than it from your hand into play. If you do, recover 3 Fragments.",aor_03_002_ex
-aor_04_001_ex,AOR-04-001 EX,"Miyako, Collector of Tattoos",Pink,Protagonist,8,Protagonist,Assassin,Anthem of Rebellion,,18,"assault, summoning",FALSE,1,TRUE,"Summons get +1 ATK, +1 HP and [ASSAULT].
+aor_04_001_ex,AOR-04-001 EX,"Miyako, Collector of Tattoos",Pink,Protagonist,8,Protagonist,Assassin,Anthem of Rebellion,,18,"assault, summon",FALSE,1,TRUE,"Summons get +1 ATK, +1 HP and [ASSAULT].
 Whenever a Character you control triggers its [SUMMONING] ability, obliviate it.
 FRAZZLE, FRAZZLE: Target Summon gets +2 ATK and +2 HP until end of turn.",aor_04_001_ex
 aor_04_002_ex,AOR-04-002 EX,"Kenji, Blade of the Rebellion",Pink,Protagonist,9,Protagonist,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",0,20,"explosion, turn start",FALSE,1,TRUE,"[EXPLOSION 1]
@@ -495,7 +495,7 @@ This card gets +1 ATK for each Summon or Unique Character you control.
 aor_05_002_ex,AOR-05-002 EX,"Hajime, the First Machinist",Purple,Protagonist,6,Protagonist,Machinist,"Anthem of Rebellion, Structure Deck: Echoes of Time",,20,,FALSE,1,TRUE,"Whenever you spend Fragments to activate a Recollection’s ability, place that many Astralia Gear counters on this card.
 Remove X Astralia Gear counters: Put target Reflection that costs X from your Persona Deck into play.
 Whenever a Reflection is put in your graveyard or oblivion, return it to your Persona Deck instead.",aor_05_002_ex
-aor_01_002_ex,AOR-01-002 EX,"Hamza, Relentless Occultist",Green,Protagonist,5,Protagonist,Soldier Warlock,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",0,18,alter ego,TRUE,2,TRUE,"[ALTER EGO 4]
+aor_01_002_ex,AOR-01-002 EX,"Hamza, Relentless Occultist",Green,Protagonist,5,Protagonist,"Soldier, Warlock","Anthem of Rebellion, Structure Deck: Army of Al Shamal",0,18,alter ego,TRUE,2,TRUE,"[ALTER EGO 4]
 Other Soldiers you control get +1 ATK.
 FRAZZLE: If you don’t control a Scroll, put target Scroll from your Persona Deck into play.",aor_01_002_r_ex
 aor_02_003_ex,AOR-02-003 EX,Bulwark of Will,Red,Persona,2,Action,Dogma,"Anthem of Rebellion, Structure Deck: Holy Verdict",,,shield,FALSE,1,FALSE,"You can play this card without paying its cost. If you do, a Vestige must be chosen as target.
@@ -506,7 +506,7 @@ aor_03_003_ex,AOR-03-003 EX,DS-04D Immovable Fortress,Blue,Persona,7,Character,M
 aor_04_003_ex,AOR-04-003 EX,"Shishi, Guardian Lion",Pink,Persona,2,Character,Summon,Anthem of Rebellion,1,3,"guard, release",FALSE,1,TRUE,"[GUARD]
 [RELEASE]: Obliviate this card.",aor_04_003_ex
 aor_05_003_ex,AOR-05-003 EX,"Hamza, Raider of Scrolls",Purple,Persona,4,Character,Reflection,"Anthem of Rebellion, Structure Deck: Echoes of Time",3,4,enter,FALSE,1,TRUE,[ENTER]: Put a Scenography that costs equal to or less than the ATK of this card from your hand into play.,aor_05_003_ex
-aor_01_003_ex,AOR-01-003 EX,Map of the Treasure Hunter,Green,Persona,2,Scenography,Relic Scroll,Anthem of Rebellion,,3,"guard, isolate",FALSE,1,FALSE,FRAZZLE: Target Character you control gets [GUARD] or [ISOLATE] until end of turn. Deal 1 damage to this card or that Character.,aor_01_003_ex
+aor_01_003_ex,AOR-01-003 EX,Map of the Treasure Hunter,Green,Persona,2,Scenography,"Relic, Scroll",Anthem of Rebellion,,3,"guard, isolate",FALSE,1,FALSE,FRAZZLE: Target Character you control gets [GUARD] or [ISOLATE] until end of turn. Deal 1 damage to this card or that Character.,aor_01_003_ex
 aor_02_004_ex,AOR-02-004 EX,Final Absolution,Red,Persona,2,Action,Dogma,"Anthem of Rebellion, Structure Deck: Holy Verdict",,,preemptive strike,FALSE,1,FALSE,"You can play this card without paying its cost. If you do, a Vestige must be chosen as target.
 Choose 1:
 • Target card gets +1 ATK until end of turn.
@@ -515,7 +515,7 @@ aor_03_004_ex,AOR-03-004 EX,"A.ZU.RE, Boastful Admiral",Blue,Persona,2,Scenograp
 [PILOT]: Piloted Mecha gets +1 ATK and +1 HP.",aor_03_004_ex
 aor_04_004_ex,AOR-04-004 EX,"Hebi, Slithering Snake",Pink,Persona,2,Character,Summon,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,2,"assault, release",FALSE,1,TRUE,"[ASSAULT]
 [RELEASE]: Obliviate this card.",aor_04_004_ex
-aor_01_004_ex,AOR-01-004 EX,Astrolabe of Prophecy,Green,Persona,3,Scenography,Relic Scroll,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",,3,,FALSE,1,FALSE,"FRAZZLE: Draw 1 card, then deal 1 damage to this card.",aor_01_004_ex
+aor_01_004_ex,AOR-01-004 EX,Astrolabe of Prophecy,Green,Persona,3,Scenography,"Relic, Scroll","Anthem of Rebellion, Structure Deck: Army of Al Shamal",,3,,FALSE,1,FALSE,"FRAZZLE: Draw 1 card, then deal 1 damage to this card.",aor_01_004_ex
 aor_02_005_ex,AOR-02-005 EX,Holy Purge,Red,Persona,2,Action,Dogma,"Anthem of Rebellion, Structure Deck: Holy Verdict",,,explosion,FALSE,1,FALSE,"You can play this card without paying its cost. If you do, a Vestige must be chosen as target.
 Choose 1:
 • Target card gets +1 ATK until end of turn.
@@ -569,7 +569,7 @@ aor_02_009_ex,AOR-02-009 EX,Sanctified Ward,Red,Persona,3,Action,Dogma,Anthem of
 Target card gets [BARRIER].",aor_02_009_ex
 aor_03_009_ex,AOR-03-009 EX,"MA.GU.S, Rational Wizard",Blue,Persona,3,Scenography,AI,Anthem of Rebellion,,6,"override, enter",FALSE,1,TRUE,"[OVERRIDE Target Character you control]: The overridden Character gets “Whenever you play an Action, you may deal 1 damage to target Character or Scenography“.
 [ENTER]: Return target Action that costs 2 or less from your graveyard to your hand.",aor_03_009_ex
-ks_02_009_pr,KS-02-009 PR,"Miyako, Collector of Tattoos",Pink,Protagonist,8,Protagonist,Assassin,Kickstarter Promos,,18,"assault, summoning",FALSE,1,TRUE,"Summons get +1 ATK, +1 HP and [ASSAULT].
+ks_02_009_pr,KS-02-009 PR,"Miyako, Collector of Tattoos",Pink,Protagonist,8,Protagonist,Assassin,Kickstarter Promos,,18,"assault, summon",FALSE,1,TRUE,"Summons get +1 ATK, +1 HP and [ASSAULT].
 Whenever a Character you control triggers its [SUMMONING] ability, obliviate it.
 FRAZZLE, FRAZZLE: Target Summon gets +2 ATK and +2 HP until end of turn.",ks_02_009_pr
 aor_01_009_ex,AOR-01-009 EX,Stone of Dark Summoning,Green,Persona,5,Scenography,Scroll,Anthem of Rebellion,,5,,TRUE,1,FALSE,"FRAZZLE target Character you control: Deal 1 damage to this card. If it was shattered this way, return this card to play, then flip this card.",aor_01_009_f_ex
@@ -599,10 +599,10 @@ aor_05_011_ex,AOR-05-011 EX,"Seraph Aster, Magical Warrior",Purple,Persona,7,Cha
 aor_01_010_ex,AOR-01-010 EX,Shield of Niflheimr,Green,Persona,6,Scenography,Scroll,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",,8,,TRUE,1,FALSE,Deal 2 damage to this card: Flip this card.,aor_01_010_f_ex
 aor_02_012_ex,AOR-02-012 EX,Blood Rain,Red,Persona,5,Action,Blood Tithe,Anthem of Rebellion,,,blood tithe,FALSE,1,FALSE,[BLOOD TITHE X]: Deal half X damage rounded up to all Characters.,aor_02_012_ex
 aor_03_012_ex,AOR-03-012 EX,"RO.GU.E, Spectral Pirate",Blue,Persona,5,Scenography,AI,Anthem of Rebellion,,6,override,FALSE,1,TRUE,[OVERRIDE Target opposing Character]: Remove all Frazzle counters from the overridden Character. Gain control of that card.,aor_03_012_ex
-aor_01_010_ex,AOR-01-010 EX,"Nidhogg, Scourge of the North",Green,Persona,6,Character,Scroll Dragon,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",5,8,"explosion, turn end",TRUE,2,TRUE,"[EXPLOSION 2]
+aor_01_010_ex,AOR-01-010 EX,"Nidhogg, Scourge of the North",Green,Persona,6,Character,"Scroll, Dragon","Anthem of Rebellion, Structure Deck: Army of Al Shamal",5,8,"explosion, turn end",TRUE,2,TRUE,"[EXPLOSION 2]
 [TURN END]: Remove 1 Frazzle counter from this card, then flip this card.",aor_01_010_r_ex
 aor_02_013_n,AOR-02-013 N,"Lucia, Priest of Incarceration",Red,Deck,1,Character,Exorcist,"Anthem of Rebellion, Structure Deck: Holy Verdict",1,2,,FALSE,1,TRUE,"Whenever a Frazzle counter would be removed from an opposing Character that costs 3 or less, your opponent must [PAY 1] or it is not removed.",aor_02_013_n
-aor_03_013_n,AOR-03-013 N,Automaton Pilot,Blue,Deck,1,Character,Pilot Drone,Anthem of Rebellion,0,1,pilot,FALSE,1,FALSE,[PILOT]: Piloted Mecha gets -1 ATK and -1 HP.,aor_03_013_n
+aor_03_013_n,AOR-03-013 N,Automaton Pilot,Blue,Deck,1,Character,"Pilot, Drone",Anthem of Rebellion,0,1,pilot,FALSE,1,FALSE,[PILOT]: Piloted Mecha gets -1 ATK and -1 HP.,aor_03_013_n
 aor_05_013_n,AOR-05-013 N,Faded Extra,Purple,Deck,1,Character,Entity,"Anthem of Rebellion, Structure Deck: Echoes of Time",0,2,guard,FALSE,1,FALSE,[GUARD],aor_05_013_n
 aor_01_011_ex,AOR-01-011 EX,Reliquary of Ascension,Green,Persona,7,Scenography,Scroll,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",,7,turn start,TRUE,1,FALSE,"[TURN START]: If there are 3 or more Scrolls in your graveyard and the Turn Count is 8 or more, flip this card and replace your Protagonist with it.",aor_01_011_f_ex
 aor_02_014_n,AOR-02-014 N,Angry Mob,Red,Deck,2,Character,Supporter,Anthem of Rebellion,1,1,,FALSE,1,FALSE,This card gets +1 ATK and +1 HP for every other Supporter you control.,aor_02_014_n
@@ -610,7 +610,7 @@ aor_03_014_n,AOR-03-014 N,Interceptor Drone,Blue,Deck,1,Character,Drone,Anthem o
 aor_04_013_n,AOR-04-013 N,Fake News Reporter,Pink,Deck,1,Character,Influencer,Anthem of Rebellion,0,1,,FALSE,1,FALSE,"Whenever a Character enters play under your control, place 1 Hype counter on this card.
 Remove 7 Hype counters: Remove 1 Frazzle counter from target card.",aor_04_013_n
 sd_09_007_n,SD-09-007 N,"Rena, Indomitable Spirit",Pink,Deck,2,Character,Rebel,Structure Deck: Streets of Honor,1,2,shield,FALSE,1,TRUE,"If there is an opposing Character with ATK 3 or more in play, this card gets +2 ATK, +1 HP and [SHIELD 1].",sd_09_007_n
-aor_01_011_ex,AOR-01-011 EX,"Hamza, Ascended Demon",Green,Persona,8,Protagonist,Demon,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",2,22,"alter ego, breakthrough",TRUE,2,TRUE,"[ALTER EGO 8] [BREAKTHROUGH]
+aor_01_011_ex,AOR-01-011 EX,"Hamza, Ascended Demon",Green,Persona,8,Protagonist,Demon,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",2,22,"alter ego, breakthrough, heal",TRUE,2,TRUE,"[ALTER EGO 8] [BREAKTHROUGH]
 Discard a Character or shatter target Character you control: Choose 1:
 • This card gets +2 ATK until end of turn.
 • Deal 2 damage to target Character.
@@ -621,16 +621,16 @@ aor_01_012_ex,AOR-01-012 EX,Fresco of the Triple Goddess,Green,Persona,7,Charact
 [TURN END]: Deal damage equal to the number of Scrolls you control to target card.",aor_01_012_ex
 aor_02_016_n,AOR-02-016 N,"Gloria, Priest of Temperance",Red,Deck,2,Character,Exorcist,Anthem of Rebellion,1,3,,FALSE,1,TRUE,"If your opponent would draw a card except the first one they draw in their turn, they skip that draw instead.",aor_02_016_n
 aor_03_015_n,AOR-03-015 N,Walking Rig,Blue,Deck,2,Character,Drone,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",1,2,shatter,FALSE,1,FALSE,[SHATTER]: Add target AI from your Persona Deck to your hand.,aor_03_015_n
-aor_04_015_n,AOR-04-015 N,Vanguard of the Rebellion,Pink,Deck,2,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,1,"enter, summoning",FALSE,1,FALSE,"[ENTER]: [SUMMONING 2]
+aor_04_015_n,AOR-04-015 N,Vanguard of the Rebellion,Pink,Deck,2,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,1,"enter, summon",FALSE,1,FALSE,"[ENTER]: [SUMMONING 2]
 Discard this card: Return target Summon that costs 2 from your graveyard to your Persona Deck.",aor_04_015_n
 aor_05_016_n,AOR-05-016 N,Echo of the Chronicles,Purple,Deck,3,Character,Entity,"Anthem of Rebellion, Structure Deck: Echoes of Time",0,1,enter,FALSE,1,FALSE,"[ENTER]: This card becomes a copy of a Character you control. This card retains its name and gets “Whenever another Character enters play under your control, return this card to your hand”.",aor_05_016_n
 aor_01_013_n,AOR-01-013 N,Merchant of Potions,Green,Deck,1,Character,Commoner,Anthem of Rebellion,0,2,"heal, quest",FALSE,1,FALSE,"FRAZZLE, FRAZZLE: [HEAL 1] target card, then [QUEST 1].",aor_01_013_n
 aor_02_017_n,AOR-02-017 N,"Rafael, Priest of Recovery",Red,Deck,2,Character,Exorcist,"Anthem of Rebellion, Structure Deck: Holy Verdict",1,3,regeneration,FALSE,1,TRUE,Exorcists you control get [REGENERATION 1].,aor_02_017_n
-aor_03_016_n,AOR-03-016 N,Strike Fighter,Blue,Deck,2,Character,Mecha Drone,Anthem of Rebellion,2,1,"piloted, assault",FALSE,1,FALSE,"[PILOTED]: This card gets +1 ATK, +1 HP and [ASSAULT].
+aor_03_016_n,AOR-03-016 N,Strike Fighter,Blue,Deck,2,Character,"Mecha, Drone",Anthem of Rebellion,2,1,"piloted, assault",FALSE,1,FALSE,"[PILOTED]: This card gets +1 ATK, +1 HP and [ASSAULT].
 This card can attack and block without a Pilot.",aor_03_016_n
-aor_04_016_n,AOR-04-016 N,Riotous Thug,Pink,Deck,3,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,2,"enter, summoning",FALSE,1,FALSE,"[ENTER]: [SUMMONING 3]
+aor_04_016_n,AOR-04-016 N,Riotous Thug,Pink,Deck,3,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,2,"enter, summon",FALSE,1,FALSE,"[ENTER]: [SUMMONING 3]
 Retire this card: Put target Summon that costs 3 from your graveyard to your Persona Deck.",aor_04_016_n
-sd_06_007_n,SD-06-007 N,"Wolfram, Mercenary Leader",Green,Deck,1,Character,Soldier Adventurer,Structure Deck: Army of Al Shamal,0,1,quest,FALSE,1,TRUE,"Whenever a Soldier with ATK equal or greater than this card enters play, choose 1:
+sd_06_007_n,SD-06-007 N,"Wolfram, Mercenary Leader",Green,Deck,1,Character,"Soldier, Adventurer",Structure Deck: Army of Al Shamal,0,1,quest,FALSE,1,TRUE,"Whenever a Soldier with ATK equal or greater than this card enters play, choose 1:
 • [QUEST 1]
 • Place 1 Fame counter on this card.
 This card gets +1 ATK and +1 HP for each Fame counter on it.",sd_06_007_n
@@ -639,7 +639,7 @@ aor_02_018_n,AOR-02-018 N,Army Investigator,Red,Deck,2,Character,Vampire,Anthem 
 Whenever this card fights an opposing Character, it gets +1 ATK until end of turn.",aor_02_018_n
 aor_03_017_n,AOR-03-017 N,Faceless AI.doll,Blue,Deck,2,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",2,2,override,FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 As long as this card is overridden, it gets +1 ATK and +1 HP.",aor_03_017_n
-aor_04_017_n,AOR-04-017 N,Brother of the Kingumi Clan,Pink,Deck,3,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,3,"enter, summoning",FALSE,1,FALSE,"[ENTER]: [SUMMONING 2]
+aor_04_017_n,AOR-04-017 N,Brother of the Kingumi Clan,Pink,Deck,3,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",2,3,"enter, summon",FALSE,1,FALSE,"[ENTER]: [SUMMONING 2]
 FRAZZLE, retire this card: Search your deck for Toya, Younger of the Kingumi or Majima, Elder of the Kingumi and put it into play in the same slot.",aor_04_017_n
 aor_01_015_n,AOR-01-015 N,City Guard,Green,Deck,1,Character,Soldier,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",1,1,"preemptive defense, isolate",FALSE,1,FALSE,"[PREEMPTIVE DEFENSE]
 This card can block cards with [ISOLATE].",aor_01_015_n
@@ -652,7 +652,7 @@ aor_01_016_n,AOR-01-016 N,Auxiliary Recruit,Green,Deck,2,Character,Soldier,Anthe
 aor_02_020_n,AOR-02-020 N,"Lucian, Priest of Protection",Red,Deck,3,Character,Exorcist,Anthem of Rebellion,1,3,barrier,FALSE,1,TRUE,"Whenever a card you control is chosen as target of an opposing Action or ability, your opponent must [PAY 1] or that card gets [BARRIER].",aor_02_020_n
 aor_03_019_n,AOR-03-019 N,Amethyst Death XIII,Blue,Deck,3,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",3,3,override,FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 If this card was put into play from your graveyard, it gets +3 ATK and +3 HP.",aor_03_019_n
-aor_05_020_n,AOR-05-020 N,"Nyxira, Veiled One",Purple,Deck,5,Character,Entity,Anthem of Rebellion,3,5,,FALSE,1,TRUE,"Whenever you spend Fragments to activate a Recollection’s ability, put target Entity that costs equal to or less than the Fragments spent this way from your hand or graveyard into play.
+aor_05_020_n,AOR-05-020 N,"Nyxira, Veiled One",Purple,Deck,5,Character,Entity,Anthem of Rebellion,3,5,turn end,FALSE,1,TRUE,"Whenever you spend Fragments to activate a Recollection’s ability, put target Entity that costs equal to or less than the Fragments spent this way from your hand or graveyard into play.
 [TURN END]: If you control another Entity, draw 1 card.",aor_05_020_n
 aor_01_017_n,AOR-01-017 N,Keeper of Archives,Green,Deck,2,Character,Scholar,Anthem of Rebellion,1,2,guard,FALSE,1,FALSE,"[GUARD]
 If you control a Scroll, this card gets +1 ATK and +2 HP.",aor_01_017_n
@@ -668,7 +668,7 @@ aor_01_018_n,AOR-01-018 N,"Taliesin, Bard of Haven",Green,Deck,2,Character,Adven
 aor_02_022_n,AOR-02-022 N,"Matthias, Priest of Constraint",Red,Deck,3,Character,Exorcist,"Anthem of Rebellion, Structure Deck: Holy Verdict",1,3,,FALSE,1,TRUE,All opposing Characters come into play with a Frazzle counter.,aor_02_022_n
 aor_03_020_n,AOR-03-020 N,Sapphire Star XVII,Blue,Deck,3,Character,AI.doll,Anthem of Rebellion,3,3,override,FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 Whenever this card fights an opposing Character, you may look at the top 2 cards of your deck. Put them on the top of your deck in any order.",aor_03_020_n
-aor_04_021_n,AOR-04-021 N,"Keiko, the Crimson Blade",Pink,Deck,4,Character,Rebel,Anthem of Rebellion,1,5,"enter, summoning",FALSE,1,TRUE,"[ENTER]: [SUMMONING “TORA”]
+aor_04_021_n,AOR-04-021 N,"Keiko, the Crimson Blade",Pink,Deck,4,Character,Rebel,Anthem of Rebellion,1,5,"enter, summon",FALSE,1,TRUE,"[ENTER]: [SUMMONING “TORA”]
 This card gets +1 ATK for each damage on it.",aor_04_021_n
 aor_01_019_n,AOR-01-019 N,Flatlands Marksman,Green,Deck,2,Character,Soldier,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",2,2,"preemptive defense, isolate",FALSE,1,FALSE,"[PREEMPTIVE DEFENSE]
 This card can block cards with [ISOLATE].",aor_01_019_n
@@ -678,11 +678,11 @@ Whenever a Character is put in your opponent’s graveyard, you may return that 
 aor_01_020_n,AOR-01-020 N,Royal Messenger,Green,Deck,2,Character,Commoner,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",2,2,enter,FALSE,1,FALSE,"[ENTER]: Look at the top 5 cards of your deck. If there is a Soldier, reveal it, and add it to your hand. Then put the rest of the cards on the bottom of your deck.",aor_01_020_n
 aor_03_022_n,AOR-03-022 N,Police Combat Suit,Blue,Deck,3,Character,Mecha,Anthem of Rebellion,4,4,"piloted, shatter",FALSE,1,FALSE,"[PILOTED]
 [SHATTER]: Obliviate this card.",aor_03_022_n
-aor_04_023_n,AOR-04-023 N,"Majima, Elder of the Kingumi",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",3,3,"enter, summoning",FALSE,1,TRUE,"[ENTER]: [SUMMONING 3]
+aor_04_023_n,AOR-04-023 N,"Majima, Elder of the Kingumi",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",3,3,"enter, summon",FALSE,1,TRUE,"[ENTER]: [SUMMONING 3]
 This card gets +1 ATK for each Summon in play.",aor_04_023_n
-aor_05_024_n,AOR-05-024 N,"Nie Zheng, Magitech Architect",Purple,Deck,7,Character,Mage Engineer,"Anthem of Rebellion, Structure Deck: Echoes of Time",5,6,"barrier, shield, enter",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
+aor_05_024_n,AOR-05-024 N,"Nie Zheng, Magitech Architect",Purple,Deck,7,Character,"Mage, Engineer","Anthem of Rebellion, Structure Deck: Echoes of Time",5,6,"barrier, shield, enter",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
 [ENTER]: Shatter another card you control, then deal 5 damage to target Character or Scenography. Damage dealt by this ability cannot be reduced or prevented. If the target is not shattered, draw 2 cards.",aor_05_024_n
-sd_07_012_n,SD-07-012 N,"Darius, Rogue Exorcist",Red,Deck,4,Character,Exorcist Warlock,Structure Deck: Holy Verdict,2,4,"enter, explosion",FALSE,1,TRUE,"[ENTER]: Return target Action that costs 2 or less from your graveyard to your hand.
+sd_07_012_n,SD-07-012 N,"Darius, Rogue Exorcist",Red,Deck,4,Character,"Exorcist, Warlock",Structure Deck: Holy Verdict,2,4,"enter, explosion",FALSE,1,TRUE,"[ENTER]: Return target Action that costs 2 or less from your graveyard to your hand.
 The first time an Action you control resolves each turn, this card gets +1 ATK and [EXPLOSION 1] until end of turn.",sd_07_012_n
 aor_01_021_n,AOR-01-021 N,Grave Robber,Green,Deck,2,Character,Commoner,Anthem of Rebellion,2,3,"enter, quest",FALSE,1,FALSE,"[ENTER]: Deal 2 damage to target Scenography.
 Whenever this card shatters a Scenography, choose 1:
@@ -691,7 +691,7 @@ Whenever this card shatters a Scenography, choose 1:
 aor_02_024_n,AOR-02-024 N,Undercover Agent,Red,Deck,3,Character,Officer,Anthem of Rebellion,2,1,,FALSE,1,FALSE,"Whenever this card would be put in your graveyard from your hand or your deck, put this card into play instead.",aor_02_024_n
 aor_03_023_n,AOR-03-023 N,Jade Hermit IX,Blue,Deck,4,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",4,4,"override, shield",FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 Whenever this card fights an opposing Character, it gets +1 ATK and [SHIELD 1] for each damage on the opposing Character until end of combat.",aor_03_023_n
-aor_04_024_n,AOR-04-024 N,"Toya, Younger of the Kingumi",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",3,3,"enter, summoning",FALSE,1,TRUE,"[ENTER]: [SUMMONING 3]
+aor_04_024_n,AOR-04-024 N,"Toya, Younger of the Kingumi",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",3,3,"enter, summon",FALSE,1,TRUE,"[ENTER]: [SUMMONING 3]
 Summons you control get +1 ATK.",aor_04_024_n
 aor_05_025_n,AOR-05-025 N,Embodiment of Change,Purple,Deck,9,Character,Aberration,Anthem of Rebellion,9,9,"advent, enter",FALSE,1,FALSE,"[ADVENT]
 [ENTER]: Each player discards their hand, then draws 3 cards.",aor_05_025_n
@@ -705,7 +705,7 @@ aor_01_023_n,AOR-01-023 N,Army Blacksmith,Green,Deck,3,Character,Commoner,"Anthe
 aor_01_024_n,AOR-01-024 N,Veteran Soldier,Green,Deck,3,Character,Soldier,Anthem of Rebellion,2,3,"enter, shield",FALSE,1,FALSE,"[ENTER]: Choose 1:
 • This card gets +1 ATK.
 • This card gets [SHIELD 1].",aor_01_024_n
-aor_03_025_n,AOR-03-025 N,Topaz Fool 0,Blue,Deck,4,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",4,4,"override, shatter",FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
+aor_03_025_n,AOR-03-025 N,Topaz Fool 0,Blue,Deck,4,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",4,4,"override, assault, shatter",FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 As long as this card is overridden, it gets +1 ATK and [ASSAULT].
 [SHATTER]: Put a Character that costs equal to or less than this card from your hand into play.",aor_03_025_n
 aor_04_026_n,AOR-04-026 N,"Seraph Azalea, Paragon",Pink,Deck,6,Character,Mage,Anthem of Rebellion,3,5,"barrier, shield",FALSE,1,TRUE,"[BARRIER] [SHIELD 1]
@@ -723,25 +723,25 @@ aor_05_028_n,AOR-05-028 N,Archeological Discovery,Purple,Deck,1,Scenography,Reco
 aor_02_027_n,AOR-02-027 N,Vestige of the Sacred Ring,Red,Deck,8,Character,Vestige,Anthem of Rebellion,6,6,"vestige, enter",FALSE,1,FALSE,"[VESTIGE]: Obliviate 3 cards from your graveyard.
 [ENTER]: Deal 4 damage divided as you choose among up to 3 adjacent Characters.
 FRAZZLE: Deal 1 damage to target Character or Scenography.",aor_02_027_n
-aor_03_027_n,AOR-03-027 N,Garnet Magician I,Blue,Deck,5,Character,AI.doll,Anthem of Rebellion,5,5,"override, assault, shatter",FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
+aor_03_027_n,AOR-03-027 N,Garnet Magician I,Blue,Deck,5,Character,AI.doll,Anthem of Rebellion,5,5,override,FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE].
 Whenever an opposing card is shattered by an Action or ability, draw 1 card.",aor_03_027_n
 sd_09_017_n,SD-09-017 N,Contraband Weapon,Pink,Deck,1,Scenography,Weapon,Structure Deck: Streets of Honor,,2,turn start,FALSE,1,FALSE,[TURN START]: Target adjacent card gets +1 ATK until end of turn.,sd_09_017_n
-aor_01_025_n,AOR-01-025 N,"Fabian, Heroic Spirit",Green,Deck,4,Character,Soldier Hero,Anthem of Rebellion,2,5,"regeneration, worn",FALSE,1,TRUE,"[REGENERATION 1]
+aor_01_025_n,AOR-01-025 N,"Fabian, Heroic Spirit",Green,Deck,4,Character,"Soldier, Hero",Anthem of Rebellion,2,5,"regeneration, worn",FALSE,1,TRUE,"[REGENERATION 1]
 You can only play this card in a slot that contains a Scenography. As long as this card is in play, that Scenography gets [WORN]. If this card does not wear a Scenography, retire it.",aor_01_025_n
 aor_02_028_n,AOR-02-028 N,Vestige of the Draconic Armor,Red,Deck,8,Character,Vestige,Anthem of Rebellion,6,9,"vestige, shield",FALSE,1,FALSE,"[VESTIGE]: Discard 1 card.
 [SHIELD 1]
 This card cannot take more than 5 damage from a single source.",aor_02_028_n
 aor_03_028_n,AOR-03-028 N,Moonstone World XXI,Blue,Deck,7,Character,AI.doll,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",2,2,override,FALSE,1,FALSE,"This card retains its abilities under [OVERRIDE] and gets +1 ATK and +1 HP for each AI.doll with a different name in your graveyard.
 Shatter the AI overriding this card: Remove all Frazzle counters from this card. Activate this ability only once per turn.",aor_03_028_n
-aor_05_030_n,AOR-05-030 N,Healing Meditation,Purple,Deck,1,Scenography,Recollection,"Anthem of Rebellion, Structure Deck: Echoes of Time",,3,"heal, shatter",FALSE,1,FALSE,"PAY 1, shatter this card: [HEAL 2] target card you control.",aor_05_030_n
-aor_01_026_n,AOR-01-026 N,Arcane Knight,Green,Deck,4,Character,Soldier Mage,"Anthem of Rebellion, Structure Deck: Army of Al Shamal",3,3,"barrier, shield, enter, assault",FALSE,1,FALSE,"[BARRIER] [SHIELD 1]
+aor_05_030_n,AOR-05-030 N,Healing Meditation,Purple,Deck,1,Scenography,Recollection,"Anthem of Rebellion, Structure Deck: Echoes of Time",,3,heal,FALSE,1,FALSE,"PAY 1, shatter this card: [HEAL 2] target card you control.",aor_05_030_n
+aor_01_026_n,AOR-01-026 N,Arcane Knight,Green,Deck,4,Character,"Soldier, Mage","Anthem of Rebellion, Structure Deck: Army of Al Shamal",3,3,"barrier, shield, enter, assault",FALSE,1,FALSE,"[BARRIER] [SHIELD 1]
 [ENTER]: Choose 1:
 • This card gets [ASSAULT] until end of turn.
 • Deal 3 damage to target Scenography.",aor_01_026_n
 aor_02_029_n,AOR-02-029 N,Vestige of the Heroic Banner,Red,Deck,8,Character,Vestige,Anthem of Rebellion,7,7,vestige,FALSE,1,FALSE,"[VESTIGE]: Discard 1 card.
 Whenever you play a card without paying its cost, draw 1 card.",aor_02_029_n
 aor_03_029_n,AOR-03-029 N,Titanium Cover,Blue,Deck,3,Scenography,Armor,"Anthem of Rebellion, Structure Deck: Ghost in the Machine",,3,worn,FALSE,1,FALSE,[WORN AI.doll]: The wearer of this card gets +1 ATK and +1 HP.,aor_03_029_n
-aor_01_027_n,AOR-01-027 N,"King Adelbert, Ruler of Elara",Green,Deck,4,Character,Soldier King,Anthem of Rebellion,3,3,"enter, quest",FALSE,1,TRUE,"[ENTER]: Search your deck for a Floria, the King’s Sword, Vadil, Royal Guard Captain, or Guild Tax, reveal it, and add it to your hand.
+aor_01_027_n,AOR-01-027 N,"King Adelbert, Ruler of Elara",Green,Deck,4,Character,"Soldier, King",Anthem of Rebellion,3,3,"enter, quest",FALSE,1,TRUE,"[ENTER]: Search your deck for a Floria, the King’s Sword, Vadil, Royal Guard Captain, or Guild Tax, reveal it, and add it to your hand.
 Whenever this card would take damage, you may deal that damage to a Soldier you control instead.
 Whenever a Soldier is shattered, [QUEST 1].",aor_01_027_n
 aor_02_030_n,AOR-02-030 N,Vestige of the Royal Shield,Red,Deck,8,Character,Vestige,"Anthem of Rebellion, Structure Deck: Holy Verdict",7,7,"vestige, guard, heal",FALSE,1,FALSE,"[VESTIGE]: Obliviate 3 cards from your graveyard.
@@ -819,7 +819,7 @@ aor_02_038_n,AOR-02-038 N,Strike the Wicked,Red,Deck,2,Action,,"Anthem of Rebell
 Deal 2 damage to target Character.",aor_02_038_n
 aor_03_038_n,AOR-03-038 N,System Restore,Blue,Deck,2,Action,,Anthem of Rebellion,,,heal,FALSE,1,FALSE,"[HEAL 3] target card.
 Add an AI from your Persona Deck to your hand.",aor_03_038_n
-aor_04_038_n,AOR-04-038 N,Art of Summoning,Pink,Deck,3,Action,,Anthem of Rebellion,,,"summoning, enter",FALSE,1,FALSE,"Choose 1:
+aor_04_038_n,AOR-04-038 N,Art of Summoning,Pink,Deck,3,Action,,Anthem of Rebellion,,,"summon, enter",FALSE,1,FALSE,"Choose 1:
 • [SUMMONING 3]
 • Target Rebel or Summoner you control triggers its [ENTER] ability.",aor_04_038_n
 aor_04_039_n,AOR-04-039 N,Celestial Shards Field,Pink,Deck,4,Action,Spell,Anthem of Rebellion,,,,FALSE,1,FALSE,"Deal 2 damage to target attacking Character.
@@ -851,10 +851,10 @@ aor_04_018_n,AOR-04-018 N,Follower of Goro,Pink,Deck,3,Character,Rebel,"Anthem o
 FRAZZLE, retire this card: Search your deck for Goro, Street Samurai and put it into play in the same slot.",aor_04_018_n
 aor_04_019_n,AOR-04-019 N,Street Duelist,Pink,Deck,3,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",4,4,"assault, regeneration",FALSE,1,FALSE,"[ASSAULT] [REGENERATION 1]
 This card cannot attack Protagonists.",aor_04_019_n
-aor_04_022_n,AOR-04-022 N,"Tsukiya, Silent Shadow",Pink,Deck,4,Character,Rebel,Anthem of Rebellion,4,2,"preemptive strike, enter, summoning, turn end",FALSE,1,TRUE,"[PREEMPTIVE STRIKE]
+aor_04_022_n,AOR-04-022 N,"Tsukiya, Silent Shadow",Pink,Deck,4,Character,Rebel,Anthem of Rebellion,4,2,"preemptive strike, enter, summon, turn end",FALSE,1,TRUE,"[PREEMPTIVE STRIKE]
 [ENTER]: [SUMMONING “TENGU”]
 [TURN END]: Turn this card face down. On your next Turn Start phase, turn it face up. If you control a card with Tengu in the name, link it to this card.",aor_04_022_n
-aor_04_025_n,AOR-04-025 N,"Goro, Street Samurai",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",5,4,"preemptive strike, breakthrough, enter, summoning",FALSE,1,TRUE,"[PREEMPTIVE STRIKE] [BREAKTHROUGH]
+aor_04_025_n,AOR-04-025 N,"Goro, Street Samurai",Pink,Deck,5,Character,Rebel,"Anthem of Rebellion, Structure Deck: Streets of Honor",5,4,"preemptive strike, breakthrough, enter, summon",FALSE,1,TRUE,"[PREEMPTIVE STRIKE] [BREAKTHROUGH]
 [ENTER]: [SUMMONING 2]",aor_04_025_n
 aor_04_028_n,AOR-04-028 N,Grim Collection,Pink,Deck,1,Scenography,Treasure,Anthem of Rebellion,,3,,FALSE,1,FALSE,"Whenever a Rebel you control is obliviated, place 1 Collection counter on this card.
 FRAZZLE, remove X Collection counters: Return target Summon that costs X from your graveyard to play.",aor_04_028_n
@@ -895,34 +895,34 @@ aor_05_033_n,AOR-05-033 N,Wanderer Intervention,Purple,Deck,3,Scenography,Recoll
 aor_05_037_n,AOR-05-037 N,"Astralia Gear, Prototype",Purple,Deck,7,Scenography,Gear,"Anthem of Rebellion, Structure Deck: Echoes of Time",,7,,FALSE,1,TRUE,"Whenever you remove counters of any type from your Protagonist, you may place half as many of the same counters on your Protagonist rounded up.
 FRAZZLE: Place 1 counter of any type on your Protagonist.",aor_05_037_n
 aor_05_039_n,AOR-05-039 N,Split Open,Purple,Deck,1,Action,Action,Anthem of Rebellion,,,,FALSE,1,FALSE,Deal 3 damage to target Character that costs 2 or less and is attacking your Protagonist.,aor_05_039_n
-ls_01_001_ssr,LS-01-001 SSR,"Daryl, Guardian of the Sanctuary",Green,Deck,3,Character,Elf,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"quest, enter, preemptive defense, deal",FALSE,1,TRUE,"[PREEMPTIVE DEFENSE]
+ls_01_001_ssr,LS-01-001 SSR,"Daryl, Guardian of the Sanctuary",Green,Deck,3,Character,Elf,"Dawn of the Celestial Shadow, Structure Deck: the Hero's Journey",2,3,"preemptive defense, enter, quest",FALSE,1,TRUE,"[PREEMPTIVE DEFENSE]
 [ENTER]: [QUEST 1], then deal up to X damage to target Scenography, where X is 2 plus the number of Quest counters on your Protagonist.",ls_01_001_ssr
 ls_01_002_ssr,LS-01-002 SSR,Knight on Patrol,Green,Deck,3,Character,Soldier,Dawn of the Celestial Shadow,3,2,"assault, shield",FALSE,1,FALSE,[ASSAULT] [SHIELD 1],ls_01_002_ssr
-ls_01_003_ssr,LS-01-003 SSR,Vigor of Nourishment,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,buff,FALSE,1,FALSE,Target Vampire gets +1 ATK until end of turn.,ls_01_003_ssr
-ls_01_004_ssr,LS-01-004 SSR,Drone Under Construction,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,"frazzle, put into play, shatter",FALSE,1,FALSE,"FRAZZLE: Look at the top card of your deck. If it’s a Drone, put it into play, then shatter this card. Otherwise, put it on the top of your deck.",ls_01_004_ssr
-ls_01_005_ssr,LS-01-005 SSR,Seraph Warriors in Action!,Pink,Deck,7,Scenography,Enchantment,Dawn of the Celestial Shadow,,5,rapid_recovery,FALSE,1,FALSE,"Mages you control get [RAPID RECOVERY].
+ls_01_003_ssr,LS-01-003 SSR,Vigor of Nourishment,Red,Deck,0,Action,Action,Dawn of the Celestial Shadow,,,,FALSE,1,FALSE,Target Vampire gets +1 ATK until end of turn.,ls_01_003_ssr
+ls_01_004_ssr,LS-01-004 SSR,Drone Under Construction,Blue,Deck,2,Character,Drone,Dawn of the Celestial Shadow,0,2,,FALSE,1,FALSE,"FRAZZLE: Look at the top card of your deck. If it’s a Drone, put it into play, then shatter this card. Otherwise, put it on the top of your deck.",ls_01_004_ssr
+ls_01_005_ssr,LS-01-005 SSR,Seraph Warriors in Action!,Pink,Deck,7,Scenography,Enchantment,Dawn of the Celestial Shadow,,5,rapid recovery,FALSE,1,FALSE,"Mages you control get [RAPID RECOVERY].
 Whenever a Mage you control attacks, it deals 1 damage to target card.",ls_01_005_ssr
 ls_01_006_ssr,LS-01-006 SSR,Acolyte of the End,Purple,Deck,2,Character,Fanatic,"Dawn of the Celestial Shadow, Structure Deck: Beginning of the End",1,2,heal,FALSE,1,FALSE,"FRAZZLE, discard 1 card: [HEAL 1] target card.",ls_01_006_ssr
 ls_01_007_ssr,LS-01-007 SSR,"Shenlou, Palace of the Prophet",Purple,Deck,2,Scenography,Building,Dawn of the Celestial Shadow,,4,,FALSE,1,FALSE,"Whenever a card you control is obliviated, look at the top card of your deck. You may put it at the bottom of your deck.
 PAY 4: Draw 1 card, then discard 1 card.",ls_01_007_ssr
 gf_01_001_pr,GF-01-001 PR,Fragment,,,,Fragment,,Gamefound Promos,,,,FALSE,1,FALSE,,gf_01_001_pr
-ks_01_001_pr,KS-01-001 PR,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,Kickstarter Promos,0,20,"buff, quest, put into play",FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
+ks_01_001_pr,KS-01-001 PR,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,Kickstarter Promos,0,20,,FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
 Remove X Quest counters: Put target Relic that costs X from your Persona Deck into play. Activate this ability only during your main phase and only once per turn.",ks_01_001_pr
-ks_01_002_pr,KS-01-002 PR,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,Kickstarter Promos,0,20,"flip, turn end, add",TRUE,1,TRUE,"[TURN END]: Add a Blood Tithe from your Persona Deck to your hand. Otherwise, if your Persona Deck is empty, flip this card.",ks_01_002_f_pr
-ks_01_002_pr,KS-01-002 PR,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,Kickstarter Promos,3,20,"alter ego, breakthrough, enter, deal, heal",TRUE,2,TRUE,"[ALTER EGO 5] [BREAKTHROUGH]
+ks_01_002_pr,KS-01-002 PR,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,Kickstarter Promos,0,20,turn end,TRUE,1,TRUE,"[TURN END]: Add a Blood Tithe from your Persona Deck to your hand. Otherwise, if your Persona Deck is empty, flip this card.",ks_01_002_f_pr
+ks_01_002_pr,KS-01-002 PR,"Lucrezia, Progenitor of Vampires",Red,Protagonist,8,Protagonist,Vampire,Kickstarter Promos,3,20,"alter ego, breakthrough, enter, heal",TRUE,2,TRUE,"[ALTER EGO 5] [BREAKTHROUGH]
 [ENTER]: Deal 2 damage to target Character, then [HEAL 2] target Vampire.",ks_01_002_r_pr
-ks_01_003_pr,KS-01-003 PR,"Morgan Takehashi, Blue Bolt",Blue,Protagonist,7,Protagonist,Pilot,Kickstarter Promos,,20,"pilot, pay, put into play",FALSE,1,TRUE,"[PILOT]: Piloted Mecha can attack the turn it comes into play.
+ks_01_003_pr,KS-01-003 PR,"Morgan Takehashi, Blue Bolt",Blue,Protagonist,7,Protagonist,Pilot,Kickstarter Promos,,20,pilot,FALSE,1,TRUE,"[PILOT]: Piloted Mecha can attack the turn it comes into play.
 Whenever the Mecha assigned to this card is obliviated or retired, this card takes damage equal to its cost.
 PAY X: Put target Mecha that costs X from your Persona Deck into play.",ks_01_003_pr
-ks_01_004_pr,KS-01-004 PR,"Satsuki, Ordinary Student",Pink,Protagonist,2,Protagonist,Student,Kickstarter Promos,,10,turn_start,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
+ks_01_004_pr,KS-01-004 PR,"Satsuki, Ordinary Student",Pink,Protagonist,2,Protagonist,Student,Kickstarter Promos,,10,turn start,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
 [TURN START]: Look at the top 3 cards of your deck. Put any number of them on the top of your deck in any order, then put the rest on the bottom of your deck.",ks_01_004_pr
 ks_01_005_pr,KS-01-005 PR,"Jianyi, Prophet of the End",Purple,Protagonist,3,Protagonist,Herald,Kickstarter Promos,,18,,FALSE,1,FALSE,"Whenever you discard a card to pay a cost or as part of the effect of a card you control, place 1 Omen counter on this card.
 Remove 5 Omen counters: Put target Herald from your Persona Deck into play, then replace this card with it.",ks_01_005_pr
-ks_01_006_pr,KS-01-006 PR,"Eleanor, Guildmaster",Green,Protagonist,8,Protagonist,Adventurer,Kickstarter Promos,,18,"quest, cost reduction, put into play",FALSE,1,TRUE,"Remove 1 Quest counter: The next card you play this turn costs 1 less. Activate this ability only once per turn.
+ks_01_006_pr,KS-01-006 PR,"Eleanor, Guildmaster",Green,Protagonist,8,Protagonist,Adventurer,Kickstarter Promos,,18,,FALSE,1,TRUE,"Remove 1 Quest counter: The next card you play this turn costs 1 less. Activate this ability only once per turn.
 Remove X Quest counters: Put target Relic that costs X from your Persona Deck into play. Activate this ability only during your main phase and only once per turn.",ks_01_006_pr
-ks_01_007_pr,KS-01-007 PR,"Ivo, Head of the Secret Police",Red,Protagonist,6,Protagonist,Supporter,Kickstarter Promos,,18,"frazzle, blood tithe",FALSE,1,TRUE,"FRAZZLE: Play a Blood Tithe from your Persona Deck. Activate this ability only during your main phase and only once per turn.
+ks_01_007_pr,KS-01-007 PR,"Ivo, Head of the Secret Police",Red,Protagonist,6,Protagonist,Supporter,Kickstarter Promos,,18,blood tithe,FALSE,1,TRUE,"FRAZZLE: Play a Blood Tithe from your Persona Deck. Activate this ability only during your main phase and only once per turn.
 Whenever a Character you control would take damage to pay a [BLOOD TITHE], put that many cards from the top of your deck into your graveyard instead.",ks_01_007_pr
-ks_01_008_pr,KS-01-008 PR,"Meika, Mecha Engineer",Blue,Protagonist,4,Protagonist,Engineer,Kickstarter Promos,,18,"game start, search, graveyard, put into play, obliviate",FALSE,1,TRUE,"[GAME START]: Search your deck for a Pilot that costs 2, reveal it, and add it to your hand.
+ks_01_008_pr,KS-01-008 PR,"Meika, Mecha Engineer",Blue,Protagonist,4,Protagonist,Engineer,Kickstarter Promos,,18,,FALSE,1,TRUE,"[GAME START]: Search your deck for a Pilot that costs 2, reveal it, and add it to your hand.
 Obliviate X Drone from your graveyard: Put target Mecha that costs equal or less than the sum of the costs of the Drones obliviated this way from your Persona Deck into play, then assign it to target Pilot you control. Activate this ability only during your main phase. The opponent cannot Respond.",ks_01_008_pr
 ks_01_009_pr,KS-01-009 PR,"Rin, Gloomy Hikikomori",Pink,Protagonist,5,Protagonist,Student,Kickstarter Promos,,11,shield,FALSE,1,FALSE,"You cannot play Spells and/or Enchantments.
 If you don’t control a Character, this card gets [SHIELD 1].
@@ -932,7 +932,7 @@ PAY X: Put target Ritual that costs X from your Persona Deck into play.",ks_01_0
 ks_01_011_pr,KS-01-011 PR,Fragment,,,,Fragment,,Kickstarter Promos,,,,FALSE,1,FALSE,,ks_01_011_pr
 ks_02_001_pr,KS-02-001 PR,"Hamza, Marshal of Al-Shamal",Green,Protagonist,5,Protagonist,Soldier,Kickstarter Promos,0,18,turn start,TRUE,1,TRUE,"Other Soldiers you control get +1 ATK.
 [TURN START]: If there is 10 or more damage on this card or if the Turn Count is 5 or more, flip this card.",ks_02_001_f_pr
-ks_02_001_pr,KS-02-001 PR,"Hamza, Relentless Occultist",Green,Protagonist,5,Protagonist,Soldier Warlock,Kickstarter Promos,0,18,alter ego,TRUE,2,TRUE,"[ALTER EGO 4]
+ks_02_001_pr,KS-02-001 PR,"Hamza, Relentless Occultist",Green,Protagonist,5,Protagonist,"Soldier, Warlock",Kickstarter Promos,0,18,alter ego,TRUE,2,TRUE,"[ALTER EGO 4]
 Other Soldiers you control get +1 ATK.
 FRAZZLE: If you don’t control a Scroll, put target Scroll from your Persona Deck into play.",ks_02_001_r_pr
 ks_02_002_pr,KS-02-002 PR,"Daryl, Vampire Hunter",Red,Protagonist,7,Protagonist,Exorcist,Kickstarter Promos,0,20,assault,FALSE,1,TRUE,"[ASSAULT]
@@ -960,18 +960,18 @@ Remove 20 Renown counters: You win the game.",ks_02_008_pr
 ks_02_010_pr,KS-02-010 PR,"Tianxiao, Genius Inventor",Purple,Protagonist,2,Protagonist,Engineer,Kickstarter Promos,,18,,FALSE,1,TRUE,"Whenever you activate a Recollection’s ability, you may spend additional Fragments equal to the cost of that card. If you do, copy that ability for every legal target.
 PAY 2: Put target Reflection from your Persona Deck into play. Its ATK and HP become 1.",ks_02_010_pr
 sd_06_014_n,SD-06-014 N,Capital Duelist,Green,Deck,3,Character,Soldier,Structure Deck: Army of Al-Shamal,3,2,"preemptive strike, preemptive defense",FALSE,1,FALSE,[PREEMPTIVE STRIKE] [PREEMPTIVE DEFENSE],sd_06_014_n
-sd_07_020_n,SD-07-020 N,Curse of the Occult Arts,Red,Deck,2,Action,Action,Structure Deck: Holy Verdict,,,"deal, debuff",FALSE,1,FALSE,"Deal 2 damage to target Character. If it didn’t shatter, it gets -1 ATK until end of turn.",sd_07_020_n
-sd_08_009_n,SD-08-009 N,Holographic Projection Unit,Blue,Deck,2,Character,Drone,Structure Deck: Ghost in the Machine,0,2,"frazzle, redirect",FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card must be chosen as target of the next opposing Action or ability.",sd_08_009_n
+sd_07_020_n,SD-07-020 N,Curse of the Occult Arts,Red,Deck,2,Action,Action,Structure Deck: Holy Verdict,,,,FALSE,1,FALSE,"Deal 2 damage to target Character. If it didn’t shatter, it gets -1 ATK until end of turn.",sd_07_020_n
+sd_08_009_n,SD-08-009 N,Holographic Projection Unit,Blue,Deck,2,Character,Drone,Structure Deck: Ghost in the Machine,0,2,,FALSE,1,FALSE,"FRAZZLE, FRAZZLE: This card must be chosen as target of the next opposing Action or ability.",sd_08_009_n
 sd_09_018_n,SD-09-018 N,Light Saber,Pink,Deck,2,Scenography,Enchantment,Structure Deck: Streets of Honor,,3,worn,FALSE,1,FALSE,[WORN Mage or Rebel]: The wearer of this card gets +1 ATK.,sd_09_018_n
 sd_10_022_n,SD-10-022 N,Shattering the Moment,Purple,Deck,1,Action,,Structure Deck: Echoes of Time,,,,FALSE,1,FALSE,Remove up to 2 counters from your Protagonist: Deal 2 damage to target opposing Character for every counter removed this way.,sd_10_022_n
-sg_01_001_ssr,SG-01-001 SSR,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,Stained Glass,0,20,"buff, quest, put into play",FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
+sg_01_001_ssr,SG-01-001 SSR,"Athrias, the Chosen One",Green,Protagonist,7,Protagonist,Hero,Stained Glass,0,20,,FALSE,1,TRUE,"This card gets +1 ATK for each Relic you control.
 Remove X Quest counters: Put target Relic that costs X from your Persona Deck into play. Activate this ability only during your main phase and only once per turn.",sg_01_001_ssr
-sg_01_002_ssr,SG-01-002 SSR,Villager in Peril,Green,Deck,1,Character,Commoner,Stained Glass,1,1,"quest, enter, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
+sg_01_002_ssr,SG-01-002 SSR,Villager in Peril,Green,Deck,1,Character,Commoner,Stained Glass,1,1,"enter, quest, shatter",FALSE,1,FALSE,"[ENTER]: [QUEST 1]
 [SHATTER]: [QUEST 1]",sg_01_002_ssr
-sg_01_003_ssr,SG-01-003 SSR,"Julia, Flame Paladin",Green,Deck,7,Character,Adventurer,Stained Glass,4,4,"assault, buff, quest",FALSE,1,TRUE,"[ASSAULT]
+sg_01_003_ssr,SG-01-003 SSR,"Julia, Flame Paladin",Green,Deck,7,Character,Adventurer,Stained Glass,4,4,"assault, quest",FALSE,1,TRUE,"[ASSAULT]
 This card gets +1 ATK and +1 HP for each Relic you control.
 Whenever this card shatters an opposing Character while attacking, [QUEST 1], then remove 1 Frazzle counter from this card.",sg_01_003_ssr
-sg_01_004_ssr,SG-01-004 SSR,"Seraph Azalea, Magical Girl",Pink,Persona,2,Protagonist,Mage,Stained Glass,0,13,"alter_ego, barrier, enter, heal",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER]
+sg_01_004_ssr,SG-01-004 SSR,"Seraph Azalea, Magical Girl",Pink,Persona,2,Protagonist,Mage,Stained Glass,0,13,"alter ego, barrier, enter, heal",FALSE,1,FALSE,"[ALTER EGO 3] [BARRIER]
 [ENTER]: [HEAL 3] target card, then draw 1 card.
 Whenever you play a Spell, increase each numeric instance in its effect by 1.",sg_01_004_ssr
 sg_01_005_ssr,SG-01-005 SSR,Enchanted Arrow,Pink,Deck,1,Action,Spell,Stained Glass,,,,FALSE,1,FALSE,Deal 1 damage to target Character.,sg_01_005_ssr
@@ -980,13 +980,13 @@ sp_01_001_pr,SP-01-001 PR,Seeking Refuge in the Distortion,Purple,Deck,3,Action,
 If your opponent declares a move, turn it face up. It does not trigger its [ENTER] ability.",sp_01_001_pr
 sp_01_002_pr,SP-01-002 PR,"Seraph Iris, Magical Girl",Pink,Deck,5,Character,Mage,Seasonal Promos,4,4,"barrier, shield, enter",FALSE,1,FALSE,"[BARRIER] [SHIELD 1]
 [ENTER]: Look at the top 2 cards of your deck. Add one to your hand, then put the other on the top or bottom of your deck.",sp_01_002_pr
-sp_01_003_pr,SP-01-003 PR,"Julia, Scarlet Swordwoman",Green,Deck,2,Character,Adventurer,Seasonal Promos,1,1,"quest, enter, assault, buff",FALSE,1,TRUE,"[ASSAULT]
+sp_01_003_pr,SP-01-003 PR,"Julia, Scarlet Swordwoman",Green,Deck,2,Character,Adventurer,Seasonal Promos,1,1,"assault, enter, quest",FALSE,1,TRUE,"[ASSAULT]
 [ENTER]: [QUEST 1]
 This card gets +1 ATK and +1 HP for each Quest counter on your Protagonist, up to a maximum of +3.",sp_01_003_pr
-sp_01_004_pr,SP-01-004 PR,Young Vampire,Red,Deck,1,Character,Vampire,Seasonal Promos,1,1,"preemptive strike, buff, blood tithe, graveyard",FALSE,1,FALSE,"If there is a Blood Tithe in your graveyard, this card gets +1 ATK and [PREEMPTIVE STRIKE].",sp_01_004_pr
+sp_01_004_pr,SP-01-004 PR,Young Vampire,Red,Deck,1,Character,Vampire,Seasonal Promos,1,1,preemptive strike,FALSE,1,FALSE,"If there is a Blood Tithe in your graveyard, this card gets +1 ATK and [PREEMPTIVE STRIKE].",sp_01_004_pr
 sp_01_005_pr,SP-01-005 PR,Rapid Response Sentinel,Blue,Deck,1,Character,Drone,Seasonal Promos,2,1,assault,FALSE,1,FALSE,[ASSAULT],sp_01_005_pr
-sp_01_006_pr,SP-01-006 PR,Rest by Campfire,Green,Deck,7,Action,Action,Seasonal Promos,,,"heal, frazzle",FALSE,1,FALSE,"Remove X Frazzle counters from any number of target cards, then [HEAL X] divided as you choose among any number of target cards, where X is the number of Relic you control.",sp_01_006_pr
-sp_01_007_pr,SP-01-007 PR,First Aid Team,Blue,Deck,2,Character,Medic,Seasonal Promos,1,3,"enter, heal, graveyard",FALSE,1,FALSE,"[ENTER]: Choose 1:
+sp_01_006_pr,SP-01-006 PR,Rest by Campfire,Green,Deck,7,Action,Action,Seasonal Promos,,,heal,FALSE,1,FALSE,"Remove X Frazzle counters from any number of target cards, then [HEAL X] divided as you choose among any number of target cards, where X is the number of Relic you control.",sp_01_006_pr
+sp_01_007_pr,SP-01-007 PR,First Aid Team,Blue,Deck,2,Character,Medic,Seasonal Promos,1,3,"enter, heal",FALSE,1,FALSE,"[ENTER]: Choose 1:
 • [HEAL 2] target non-Drone non-Mecha card.
 • Return target Pilot from your graveyard to your hand.",sp_01_007_pr
 sp_01_008_pr,SP-01-008 PR,Vision of Catastrophe,Purple,Deck,1,Action,,Seasonal Promos,,,advent,FALSE,1,FALSE,"[ADVENT]

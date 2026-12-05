@@ -1,3 +1,4 @@
+import { getCardSubtypes } from "./cardSubtypes.ts";
 import { getCardIdentity, getCardPrintingGroup, getCardRarity } from "../data/cardDataReader.ts";
 import type { AugCard } from "../types/AugCard";
 import type { Card } from "../types/Card";
@@ -246,7 +247,7 @@ export function filterCards(
     }
     if (
       filters.selectedSubtypes.length > 0 &&
-      !filters.selectedSubtypes.includes(card.subtype)
+      !getCardSubtypes(card.mergedSubtypes ?? card.subtype).some(subtype => filters.selectedSubtypes.includes(subtype))
     ) {
       return false;
     }
