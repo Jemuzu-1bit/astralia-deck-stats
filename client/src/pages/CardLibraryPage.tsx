@@ -6,7 +6,6 @@ import { useCardFilters } from "../hooks/useCardFilters";
 import { FACTIONS, SECTION_LABELS, getCardDeckSection } from "../domain/deckBuilder";
 import { CHRONICLES } from "../data/chronicles";
 import CardBrowser from "../components/CardBrowser";
-import CardDetailsModal from "../components/CardDetailsModal";
 import styles from "./CardLibraryPage.module.scss";
 
 const deckSections = ["protagonist", "persona", "deck"] as const;
@@ -18,7 +17,6 @@ export default function CardLibraryPage() {
   const [deckSection, setDeckSection] = useState<LibraryDeckSection | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [detail, setDetail] = useState<Card | null>(null);
   const filters = useCardFilters();
   const options = useMemo(() => cards.filter(card =>
     (!faction || card.faction.toLowerCase() === faction) &&
@@ -56,7 +54,6 @@ export default function CardLibraryPage() {
         </button>
       ))}
     </div>
-    <CardBrowser options={options} filters={filters} loading={loading} error={error} onOpenCard={setDetail} autoLoadMore />
-    {detail && <CardDetailsModal card={detail} onClose={() => setDetail(null)} />}
+    <CardBrowser options={options} filters={filters} loading={loading} error={error} autoLoadMore />
   </div>;
 }

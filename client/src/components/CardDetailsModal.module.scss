@@ -88,6 +88,63 @@
   transition: opacity 0.3s ease-out;
 }
 
+.previewEdge {
+  position: absolute;
+  inset-block: 0;
+  width: clamp(44px, 22%, 72px);
+  display: flex;
+  align-items: center;
+}
+
+.previousEdge {
+  inset-inline-start: 0;
+  --arrow-offset: -12px;
+}
+
+.nextEdge {
+  inset-inline-end: 0;
+  justify-content: flex-end;
+  --arrow-offset: 12px;
+}
+
+.previewArrow {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 48px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 8px;
+  background: rgba(15, 16, 20, 0.65);
+  color: #fff;
+  font-size: 2rem;
+  line-height: 1;
+  cursor: pointer;
+  transition: opacity 180ms ease-out, transform 180ms ease-out;
+
+  &:hover { background: rgba(15, 16, 20, 0.85); }
+  &:focus-visible { outline: 2px solid #fff; outline-offset: -4px; }
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .previewArrow {
+    opacity: 0;
+    transform: translateX(var(--arrow-offset));
+    pointer-events: none;
+  }
+
+  .previewEdge:hover .previewArrow,
+  .previewArrow:focus-visible {
+    opacity: 1;
+    transform: translateX(0);
+    pointer-events: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .previewArrow { transition: none; }
+}
+
 .info {
   color: var(--color-text-primary);
   max-width: 280px;

@@ -6,6 +6,7 @@ import type { CardFiltersState } from "../hooks/useCardFilters";
 import { CARD_SETS, filterCards, type DeckSection } from "../domain/deckBuilder";
 import { getCardRarity } from "../data/cardDataReader";
 import { getCardFilterValues } from "./cardFilterValues";
+import CardDetailsModal from "./CardDetailsModal";
 import CardDisplay from "./CardDisplay";
 import type { CardViewMode } from "./CardViewToggle";
 import ArchiveIcon from "./ArchiveIcon";
@@ -25,7 +26,7 @@ interface Props {
   showFilters?: boolean;
   getPrintings?: (card: Card) => readonly Card[];
   getDisplayCard?: (card: Card) => Card;
-  onOpenCard: (card: Card) => void;
+  onOpenCard?: (card: Card) => void;
   destinations?: (card: Card) => CardDestination[];
   onAdd?: (section: DeckSection, card: Card) => void;
   onRemove?: (section: DeckSection, card: Card) => void;
@@ -112,7 +113,7 @@ function CollectionCardArt({ card, destinations, viewMode, hasPrintings, assigne
   viewMode: CardViewMode;
   hasPrintings: boolean;
   assignedLabels?: string[];
-  onOpenCard: Props["onOpenCard"];
+  onOpenCard: NonNullable<Props["onOpenCard"]>;
 }) {
   const draggable = destinations.length > 0;
   const collectionCard: CollectionCardDrag = { card, destinations };
@@ -144,6 +145,7 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
   const [sort, setSort] = useState("cost");
   const [pageSize, setPageSize] = useState(CARD_PAGE_SIZE);
   const [advanced, setAdvanced] = useState(false);
+  const [preview, setPreview] = useState<{ card: Card; resultId: string } | null>(null);
   const filterBar = useRef<HTMLDivElement>(null);
   const loadMoreTrigger = useRef<HTMLDivElement>(null);
   const gridStyle = viewMode === "grid" && gridZoom !== undefined
@@ -152,6 +154,13 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
   const resultsLayout = viewMode === "list" ? styles.list : styles.grid;
   const values = getCardFilterValues(options);
   const filtered = filterCards(options, filters, getPrintings).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name));
+  const previewIndex = preview ? filtered.findIndex(card => card.id === preview.resultId) : -1;
+  const previous = previewIndex > 0 ? filtered[previewIndex - 1] : undefined;
+  const next = previewIndex >= 0 ? filtered[previewIndex + 1] : undefined;
+  const previewResult = (result: Card) => setPreview({
+    card: getDisplayCard?.(result) ?? result,
+    resultId: result.id,
+  });
   const filterGroups = [
     { label: "Type", values: values.types, selected: filters.selectedTypes, set: filters.setSelectedTypes },
     { label: "Cost", values: [...costValues, ...values.costs], selected: filters.selectedCosts, set: filters.setSelectedCosts, optionsClassName: styles.costOptions },
@@ -248,6 +257,7 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
     </div>
     {error ? <div className={styles.empty} role="alert">{error}</div> : !loading && filtered.length === 0 ? <div className={styles.empty}><ArchiveIcon name="search" size={30} /><h3>No cards found</h3>{showFilters && <button onClick={filters.clearFilters}>Reset filters</button>}</div> : <div className={gridStyle ? `${resultsLayout} ${styles.zoomGrid}` : resultsLayout} style={gridStyle}>{filtered.slice(0, pageSize).map(option => {
       const card = getDisplayCard?.(option) ?? option;
+      const openCard = onOpenCard ?? ((face: Card) => setPreview({ card: face, resultId: option.id }));
       const hasPrintings = (getPrintings?.(card).length ?? 0) > 1;
       const cardDestinations = destinations?.(card) ?? [];
       const assigned = cardDestinations.filter(target => target.quantity > 0);
@@ -262,8 +272,8 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
         onDragStartCapture={onAdd ? event => event.preventDefault() : undefined}
       >
         <CollectionCardArt card={card} destinations={addable.map(target => target.section)} viewMode={viewMode}
-          hasPrintings={hasPrintings} assignedLabels={viewMode === "grid" ? assignedLabels : undefined} onOpenCard={onOpenCard} />
-        <button className={styles.cardName} onClick={() => onOpenCard(card)} title={card.name} aria-label={hasPrintings ? `Choose printing for ${card.name}` : undefined}>{card.name}</button>
+          hasPrintings={hasPrintings} assignedLabels={viewMode === "grid" ? assignedLabels : undefined} onOpenCard={openCard} />
+        <button className={styles.cardName} onClick={() => openCard(card)} title={card.name} aria-label={hasPrintings ? `Choose printing for ${card.name}` : undefined}>{card.name}</button>
         <div className={styles.cardMeta}><span>{onAdd && cardDestinations[0]?.section === "persona" ? `${card.type} · Persona` : card.type}</span>{(showFilters || card.setId.startsWith("APX-")) && <span>{card.setId}</span>}<span>{card.cost || "—"} cost</span></div>
         {onAdd && cardDestinations.length > 0 && <div className={styles.cardActions}>
           <div className={styles.quantity}>
@@ -281,5 +291,8 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
     })}</div>}
     {showLoadTrigger && <div ref={loadMoreTrigger} className={styles.loadMoreTrigger} aria-hidden="true" />}
     {hasMore && !canAutoLoad && <button className={styles.loadMore} onClick={() => setPageSize(size => size + CARD_PAGE_SIZE)}>Show more cards ({filtered.length - pageSize} remaining)</button>}
+    {preview && <CardDetailsModal card={preview.card} onClose={() => setPreview(null)}
+      onPrevious={previous && (() => previewResult(previous))}
+      onNext={next && (() => previewResult(next))} />}
   </div>;
 }

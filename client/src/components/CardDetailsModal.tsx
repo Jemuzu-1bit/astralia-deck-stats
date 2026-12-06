@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { getCardRarity } from "../data/cardDataReader";
 import { useModalFocus } from "../hooks/useModalFocus";
 import type { Card } from "../types/Card";
@@ -8,6 +8,8 @@ import styles from "./CardDetailsModal.module.scss";
 interface Props {
   card: Card;
   onClose: () => void;
+  onPrevious?: () => void;
+  onNext?: () => void;
   printings?: readonly Card[];
   onChoosePrinting?: (card: Card) => void;
 }
@@ -23,19 +25,24 @@ const printingSetLabels: Readonly<Record<string, string>> = {
 function CardArtwork({ source, name }: { source: string; name: string }) {
   const [imageLoaded, setImageLoaded] = useState(false);
   const [imageError, setImageError] = useState(false);
-  return <div className={styles.artwork}>
+  return <>
     {!imageLoaded && !imageError && <p className={styles.loading} role="status">Loading…</p>}
     {imageError && <p className={styles.loading} role="status">Card artwork is unavailable.</p>}
     <img src={source} alt={name} className={styles.image}
       onLoad={() => setImageLoaded(true)}
       onError={() => setImageError(true)}
       style={{ opacity: imageLoaded ? 1 : 0 }} />
-  </div>;
+  </>;
 }
 
-export default function CardDetailsModal({ card, onClose, printings = [], onChoosePrinting }: Props) {
+export default function CardDetailsModal({ card, onClose, onPrevious, onNext, printings = [], onChoosePrinting }: Props) {
   const modal = useRef<HTMLDivElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
   useModalFocus(modal);
+  useEffect(() => {
+    // At the end of the list, the focused navigation button can disappear.
+    if (document.activeElement === document.body) closeButton.current?.focus();
+  }, [card]);
   const source = getCardImagePath(card, "full");
 
   return (
@@ -49,20 +56,38 @@ export default function CardDetailsModal({ card, onClose, printings = [], onChoo
         className={`${styles.modal} ${styles.loaded}`}
         onKeyDown={(event) => {
           if (event.key === "Escape") { event.stopPropagation(); onClose(); }
+          const navigate = event.key === "ArrowLeft" ? onPrevious : event.key === "ArrowRight" ? onNext : undefined;
+          if (navigate) {
+            event.preventDefault();
+            event.stopPropagation();
+            navigate();
+          }
         }}
         onClick={(e) => {
           e.stopPropagation();
         }}
       >
-        <button className={styles.close} onClick={onClose} aria-label="Close">
+        <button ref={closeButton} type="button" className={styles.close} onClick={onClose} aria-label="Close">
           ✕
         </button>
 
         <div className={styles.content}>
-          <CardArtwork key={source} source={source} name={card.name} />
+          <div className={styles.artwork}>
+            <CardArtwork key={source} source={source} name={card.name} />
+            {onPrevious && <div className={`${styles.previewEdge} ${styles.previousEdge}`}>
+              <button type="button" className={styles.previewArrow} aria-label="Previous card" onClick={onPrevious}>
+                <span aria-hidden="true">‹</span>
+              </button>
+            </div>}
+            {onNext && <div className={`${styles.previewEdge} ${styles.nextEdge}`}>
+              <button type="button" className={styles.previewArrow} aria-label="Next card" onClick={onNext}>
+                <span aria-hidden="true">›</span>
+              </button>
+            </div>}
+          </div>
 
           <div className={styles.info}>
-            <h2 className={styles.name}>{card.name}</h2>
+            <h2 className={styles.name} aria-live={onPrevious || onNext ? "polite" : undefined}>{card.name}</h2>
             {onChoosePrinting && printings.length > 1 ? (
               <fieldset className={styles.printings}>
                 <legend>Card printing</legend>
