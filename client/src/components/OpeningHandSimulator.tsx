@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
+import type { OpenCardPreview } from "../hooks/useCardPreview";
 import type { Card } from "../types/Card";
 import { countSelectedCards, shuffleCards, type CardSelection } from "../domain/deckBuilder";
 import CardDisplay from "./CardDisplay";
 import styles from "./DeckCreationModal.module.scss";
 
-export default function OpeningHandSimulator({ deckSelectionMap, onOpenCard }: { deckSelectionMap: CardSelection; onOpenCard: (card: Card) => void }) {
+export default function OpeningHandSimulator({ deckSelectionMap, onOpenCard }: { deckSelectionMap: CardSelection; onOpenCard: OpenCardPreview }) {
   const deckContentsKey = JSON.stringify(
     Object.values(deckSelectionMap)
       .map(({ card, qty }) => [card.id, qty])
@@ -72,7 +73,6 @@ export default function OpeningHandSimulator({ deckSelectionMap, onOpenCard }: {
   };
 
 
-  const openCardDetails = onOpenCard;
   return (
             <section className={`${styles.section} ${styles.handSimulator}`}>
               <div className={styles.sectionHeader}>
@@ -111,7 +111,7 @@ export default function OpeningHandSimulator({ deckSelectionMap, onOpenCard }: {
                           : ""
                       }`}
                     >
-                      <CardDisplay card={card} onClick={openCardDetails} />
+                      <CardDisplay card={card} onClick={face => onOpenCard(face, initialHand, index)} />
                       <button
                         type="button"
                         className={styles.mulliganToggle}

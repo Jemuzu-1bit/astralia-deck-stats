@@ -72,7 +72,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const dragging = activeDrag !== null;
   const [horizontalCoverAspect, setHorizontalCoverAspect] = useState<number | null>(null);
   const editor = useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, saveDeck, suppressEscape: dragging || horizontalCoverAspect !== null });
-  const { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError } = editor;
+  const { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError } = editor;
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(initialDeck ? "deck" : "protagonist");
   const collectionFilters = { protagonist: useCardFilters(), persona: useCardFilters(), deck: useCardFilters() };
   const [view, setView] = useState<"overview" | "cards" | "stats" | "hand">("overview");
@@ -170,13 +170,20 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
     setCollectionZoom(nextZoom);
     try { localStorage.setItem(COLLECTION_ZOOM_KEY, String(nextZoom)); } catch { /* Keep the in-memory preference. */ }
   };
+  const openDeckCard = (section: DeckSection, card: Card) => {
+    const entries = deckSections.flatMap(target => Object.values(selections[target])
+      .map(item => ({ section: target, card: item.card })));
+    const index = entries.findIndex(entry => entry.section === section && entry.card.id === card.id);
+    if (index >= 0) openCardDetails(card, entries.map(entry => entry.card), index);
+  };
+
   const renderDeckSections = (overview = false) => <div className={`${styles.deckSections} ${overview ? styles.overviewSections : ""}`}>
     {deckSections.map(target => <div key={target} className={styles.deckSection} data-collection-destination={collectionDrag?.destinations.includes(target) || undefined}>
       <SortableDeckSection section={target} title={SECTION_LABELS[target]}
         selection={selections[target]} viewMode={overview ? "grid" : deckView} overview={overview} readOnly={isOverview}
         acceptsCollectionDrop={!overview && view === "cards"}
         disabled={!canEdit} onBrowse={() => browseCards(target)} hasPrintings={hasPrintings}
-        onOpenCard={openCardDetails} onAddCard={card => addCard(target, card)}
+        onOpenCard={card => openDeckCard(target, card)} onAddCard={card => addCard(target, card)}
         onRemoveCard={card => removeCard(target, card)} canAdd={card => canEdit && canAddCard(target, card)}
         moveDestinations={moveDestinations} />
     </div>)}
@@ -383,6 +390,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
         </DndContext>
       </>}
       {detailCard && <CardDetailsModal card={detailCard} onClose={closeCardDetails}
+        onPrevious={onPrevious} onNext={onNext}
         printings={canEdit ? getPrintings(detailCard) : undefined}
         onChoosePrinting={canEdit ? choosePrinting : undefined} />}
       {horizontalCoverAspect !== null && <DeckCoverCropper cards={coverCards} image={backgroundImage} cover={cover} fallback={chronicle?.image}

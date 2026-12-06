@@ -7,6 +7,7 @@ import { saveLocalDeck } from "../services/deckService";
 import { addDeckCard, buildDeckPayload, canAddDeckCard, changeSelectionPrinting, getCardDeckSection, getDeckCardCopyLimit, moveSelectedCard, otherDeckSection, removeFromSelection, transferDeckCard, type CardSelection, type DeckCardSection, type DeckCardSelections, type DeckSection, type SelectedCard } from "../domain/deckBuilder";
 import { readDeckCover } from "../domain/deckCover";
 import { useDeckCardOptions } from "../hooks/useDeckCardOptions";
+import { useCardPreview } from "./useCardPreview";
 
 function loadSelection(section: DeckCardSection, entries: DeckEntry[], faces: { front?: Card }[], copiesByIdentity: Map<string, number>): CardSelection {
   const selection: CardSelection = {};
@@ -60,14 +61,12 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     setCover(settings);
   };
 
-  const [detailCard, setDetailCard] = useState<Card | null>(null);
+  const { detailCard, openCardDetails, closeCardDetails, updatePreviewCard, onPrevious, onNext } = useCardPreview();
   const [preferredPrintings, setPreferredPrintings] = useState<Record<string, Card>>({});
-  const openCardDetails = (card: Card) => setDetailCard(card);
-  const closeCardDetails = () => setDetailCard(null);
   const choosePrinting = (card: Card) => {
     const groupId = getCardPrintingGroup(card);
     setPreferredPrintings(current => ({ ...current, [groupId]: card }));
-    setDetailCard(card);
+    updatePreviewCard(card);
     if (cover && coverCard && getCardPrintingGroup(coverCard) === groupId) {
       setCover({ ...cover, cardId: card.id });
     }
@@ -91,7 +90,7 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
 
     document.addEventListener("keydown", handleEscape);
     return () => document.removeEventListener("keydown", handleEscape);
-  }, [onClose, detailCard, suppressEscape]);
+  }, [onClose, detailCard, closeCardDetails, suppressEscape]);
 
   useEffect(() => {
     let active = true;
@@ -225,5 +224,5 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     }
   };
 
-  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
+  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
 }
