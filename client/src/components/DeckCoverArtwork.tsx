@@ -23,21 +23,21 @@ export default function DeckCoverArtwork({ cover, image, fallback, card, hero }:
     let active = true;
     void getCardFaces(cardId).then(({ front }) => {
       if (active) setCatalogCard(front);
-    }).catch(() => { /* Keep the fallback visible if the catalog is unavailable. */ });
+    }).catch(() => { /* The artwork stays empty if the catalog is unavailable. */ });
     return () => { active = false; };
   }, [cardId, card]);
 
   const selectedCard = card ?? catalogCard;
   const source = cardId
     ? selectedCard?.id.toLowerCase() === cardId.toLowerCase() ? getCardImagePath(selectedCard, "full") : undefined
-    : image || (cover ? fallback : undefined);
+    : image || fallback;
   const { zoom, x, y } = cover ?? DEFAULT_DECK_COVER;
   const portraitThumbnail = !hero && cover?.orientation === "vertical";
   const variant = hero ? styles.hero : portraitThumbnail ? styles.portraitThumbnail : "";
 
   return <span aria-hidden="true" className={`${styles.artwork} ${variant}`}
     style={portraitThumbnail ? { "--portrait-aspect": VERTICAL_DECK_COVER_ASPECT } as CSSProperties : undefined}>
-    <span className={styles.frame} style={fallback ? { backgroundImage: `url(${JSON.stringify(fallback)})` } : undefined}>
+    <span className={styles.frame}>
       {source && <img key={source} src={source} alt="" draggable={false} loading={hero ? "eager" : "lazy"}
         style={{
           width: `${zoom}%`,
