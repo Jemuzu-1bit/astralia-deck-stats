@@ -3,7 +3,7 @@ import { access, readFile } from "node:fs/promises";
 import { test } from "node:test";
 import { dealOpeningHand } from "../../server/gameTable.js";
 import { getCardFilterValues } from "../src/components/cardFilterValues.ts";
-import { getCardIdentity, getCardPrintingGroup } from "../src/data/cardDataReader.ts";
+import { getCardIdentity, getCardPrintingGroup, getCardRarity } from "../src/data/cardDataReader.ts";
 import { officialPrintingBaseIds } from "../src/data/officialCardPrintings.ts";
 import { CARD_SETS, addDeckCard, buildDeckPayload, changeSelectionPrinting, filterCards } from "../src/domain/deckBuilder.ts";
 import { getAllCards, getCardFaces } from "../src/services/cardDataService.ts";
@@ -114,6 +114,23 @@ test("the collection finds a printing by rarity and set and the builder can sear
   assert.deepEqual(filterCards([standard], {
     ...filters, searchText: "KS-02-009", selectedSets: [], selectedRarities: [],
   }, () => [standard, promo]), [standard]);
+});
+
+test("the builder combines set, rarity, type and cost filters on grouped printings", async () => {
+  const { front: alternate } = await getCardFaces("ls_01_005_ssr");
+  const { front: standard } = await getCardFaces(getCardPrintingGroup(alternate));
+  const getPrintings = () => [standard, alternate];
+  const filters = {
+    searchText: "", selectedSets: ["LS"], selectedRarities: ["SSR"], selectedCosts: ["7"],
+    selectedTypes: ["Scenography"], selectedSubtypes: [], selectedKeywords: [], selectedAtks: [], selectedHps: [],
+  };
+
+  assert.deepEqual(filterCards([standard], filters, getPrintings), [standard]);
+  assert.deepEqual(filterCards([standard], { ...filters, selectedCosts: ["8"] }, getPrintings), []);
+  assert.deepEqual(filterCards([standard], { ...filters, selectedTypes: ["Protagonist"] }, getPrintings), []);
+  assert.deepEqual(filterCards([standard], {
+    ...filters, selectedRarities: [getCardRarity(standard)],
+  }, getPrintings), []);
 });
 
 test("the collection can filter by an official keyword on the back of a card", async () => {

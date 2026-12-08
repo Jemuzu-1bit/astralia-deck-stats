@@ -347,7 +347,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
                   gridZoom={collectionZoom}
                   options={cardOptions[collectionTab]}
                   filters={collectionFilters[collectionTab]}
-                  showFilters={false}
+                  showRarityFilter={false}
                   getPrintings={getPrintings}
                   getDisplayCard={getDisplayCard}
                   onOpenCard={openCardDetails}

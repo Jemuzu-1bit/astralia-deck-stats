@@ -215,15 +215,10 @@ function getCardSet(setId: string): CardSet | undefined {
   }
 }
 
-export function filterCards(
-  cards: AugCard[],
-  filters: CardFilterValues,
-  getPrintings?: (card: Card) => readonly Card[]
-): AugCard[] {
+export function getCardPrintingFilter(filters: CardFilterValues): (card: Card) => boolean {
   const query = filters.searchText.trim().toLowerCase();
-  const matchesQuery = (card: Card) => [card.name, card.id, card.setId].some(value => value.toLowerCase().includes(query));
 
-  return cards.filter((card) => {
+  return card => {
     if (filters.selectedSets.length > 0) {
       const cardSet = getCardSet(card.setId);
       const appendixInDcs = cardSet === "APX" && filters.selectedSets.includes("DCS");
@@ -231,7 +226,19 @@ export function filterCards(
     }
 
     if (filters.selectedRarities.length > 0 && !filters.selectedRarities.includes(getCardRarity(card))) return false;
-    if (query && !matchesQuery(card) && !getPrintings?.(card).some(matchesQuery)) return false;
+    return !query || [card.name, card.id, card.setId].some(value => value.toLowerCase().includes(query));
+  };
+}
+
+export function filterCards(
+  cards: AugCard[],
+  filters: CardFilterValues,
+  getPrintings?: (card: Card) => readonly Card[]
+): AugCard[] {
+  const matchesPrinting = getCardPrintingFilter(filters);
+
+  return cards.filter((card) => {
+    if (!matchesPrinting(card) && !getPrintings?.(card).some(matchesPrinting)) return false;
 
     if (
       filters.selectedCosts.length > 0 &&

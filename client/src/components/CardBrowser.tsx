@@ -1,10 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties, type RefObject } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type RefObject } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import type { AugCard } from "../types/AugCard";
 import type { Card } from "../types/Card";
 import type { CardFiltersState } from "../hooks/useCardFilters";
 import { useCardPreview, type OpenCardPreview } from "../hooks/useCardPreview";
-import { CARD_SETS, filterCards, type DeckSection } from "../domain/deckBuilder";
+import { CARD_SETS, filterCards, getCardPrintingFilter, type DeckSection } from "../domain/deckBuilder";
 import { getCardRarity } from "../data/cardDataReader";
 import { getCardFilterValues } from "./cardFilterValues";
 import CardDetailsModal from "./CardDetailsModal";
@@ -25,6 +25,7 @@ interface Props {
   options: AugCard[];
   filters: CardFiltersState;
   showFilters?: boolean;
+  showRarityFilter?: boolean;
   getPrintings?: (card: Card) => readonly Card[];
   getDisplayCard?: (card: Card) => Card;
   onOpenCard?: OpenCardPreview;
@@ -55,6 +56,10 @@ interface FilterDropdownProps<Value extends string> {
 }
 
 function FilterDropdown<Value extends string>({ label, options, selected, selectionLabel, optionsClassName, onToggle, onClear }: FilterDropdownProps<Value>) {
+  const [open, setOpen] = useState(false);
+  const dropdown = useRef<HTMLDivElement>(null);
+  const trigger = useRef<HTMLButtonElement>(null);
+  const optionsId = useId();
   const allSelected = selected.length === 0;
   const filterName = label.toLowerCase();
   const plural = label === "Rarity" ? "rarities" : `${filterName}s`;
@@ -62,49 +67,55 @@ function FilterDropdown<Value extends string>({ label, options, selected, select
   const selectedLabel = selectionLabel ?? (selected.length === 1 ? selected[0] : `${selected.length} ${plural}`);
   const summary = allSelected ? allLabel : selectedLabel;
 
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = (event: PointerEvent) => {
+      if (event.target instanceof Node && !dropdown.current?.contains(event.target)) setOpen(false);
+    };
+    document.addEventListener("pointerdown", dismiss);
+    return () => document.removeEventListener("pointerdown", dismiss);
+  }, [open]);
+
   return <div className={styles.dropdownField}>
     <span className={styles.dropdownLabel} aria-hidden="true">{label}</span>
-    <details
+    <div
+      ref={dropdown}
       className={styles.filterDropdown}
+      data-open={open || undefined}
       onBlur={event => {
         if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) {
-          event.currentTarget.open = false;
+          setOpen(false);
         }
       }}
       onKeyDown={event => {
-        const menu = event.currentTarget;
-        if (event.key !== "Escape" || !menu.open) return;
+        if (event.key !== "Escape" || !open) return;
         event.preventDefault();
         event.stopPropagation();
-        menu.open = false;
-        menu.querySelector("summary")?.focus();
+        setOpen(false);
+        trigger.current?.focus();
       }}
     >
-      <summary
+      <button
+        ref={trigger}
+        type="button"
         className={`${styles.dropdownControl} ${styles.filterTrigger}`}
         data-filtered={!allSelected || undefined}
         aria-label={`Filter by ${filterName} (${summary})`}
+        aria-expanded={open}
+        aria-controls={open ? optionsId : undefined}
+        onClick={() => setOpen(current => !current)}
       >
         {summary}
-      </summary>
-      <div className={optionsClassName ? `${styles.filterOptions} ${optionsClassName}` : styles.filterOptions} role="group" aria-label={`Card ${plural}`}>
-        <label>
-          <input
-            type="checkbox"
-            checked={allSelected}
-            aria-disabled={allSelected || undefined}
-            onChange={event => {
-              if (event.currentTarget.checked) onClear();
-            }}
-          />
+      </button>
+      {open && <div id={optionsId} className={optionsClassName ? `${styles.filterOptions} ${optionsClassName}` : styles.filterOptions} role="group" aria-label={`Card ${plural}`}>
+        <button type="button" role="checkbox" aria-checked={allSelected} aria-disabled={allSelected || undefined} onClick={() => { if (!allSelected) onClear(); }}>
           {allLabel}
-        </label>
-        {options.map(option => <label key={option.value}>
-          <input type="checkbox" value={option.value} checked={selected.includes(option.value)} onChange={() => onToggle(option.value)} />
+        </button>
+        {options.map(option => <button key={option.value} type="button" role="checkbox" aria-checked={selected.includes(option.value)} onClick={() => onToggle(option.value)}>
           {option.label}
-        </label>)}
-      </div>
-    </details>
+        </button>)}
+      </div>}
+    </div>
   </div>;
 }
 
@@ -142,12 +153,11 @@ function CollectionCardArt({ card, destinations, viewMode, hasPrintings, assigne
   </div>;
 }
 
-export default function CardBrowser({ options, filters, showFilters = true, getPrintings, getDisplayCard, onOpenCard, destinations, onAdd, onRemove, loading, error, viewMode = "grid", gridZoom, autoLoadMore = false, scrollRootRef }: Props) {
+export default function CardBrowser({ options, filters, showFilters = true, showRarityFilter = true, getPrintings, getDisplayCard, onOpenCard, destinations, onAdd, onRemove, loading, error, viewMode = "grid", gridZoom, autoLoadMore = false, scrollRootRef }: Props) {
   const [sort, setSort] = useState("cost");
   const [pageSize, setPageSize] = useState(CARD_PAGE_SIZE);
   const [advanced, setAdvanced] = useState(false);
   const { detailCard, openCardDetails, closeCardDetails, onPrevious, onNext } = useCardPreview();
-  const filterBar = useRef<HTMLDivElement>(null);
   const loadMoreTrigger = useRef<HTMLDivElement>(null);
   const gridStyle = viewMode === "grid" && gridZoom !== undefined
     ? { "--card-grid-scale": gridZoom / 100 } as CSSProperties
@@ -155,16 +165,31 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
   const resultsLayout = viewMode === "list" ? styles.list : styles.grid;
   const values = getCardFilterValues(options);
   const filtered = filterCards(options, filters, getPrintings).sort((a, b) => sort === "name" ? a.name.localeCompare(b.name) : (Number(a.cost) || 0) - (Number(b.cost) || 0) || a.name.localeCompare(b.name));
+  const filterPrintings = filters.selectedSets.length > 0 || filters.selectedRarities.length > 0;
+  const matchesPrinting = getCardPrintingFilter(filters);
+  const displayCard = (option: Card) => {
+    const preferred = getDisplayCard?.(option) ?? option;
+    if (!filterPrintings || matchesPrinting(preferred)) return preferred;
+    return getPrintings?.(option).find(matchesPrinting) ?? option;
+  };
   const openPreview = onOpenCard ?? openCardDetails;
-  const filterGroups = [
+  const dropdownFilters = [
     { label: "Type", values: values.types, selected: filters.selectedTypes, set: filters.setSelectedTypes },
     { label: "Cost", values: [...costValues, ...values.costs], selected: filters.selectedCosts, set: filters.setSelectedCosts, optionsClassName: styles.costOptions },
-    { label: "Rarity", values: options.map(getCardRarity).filter(Boolean), selected: filters.selectedRarities, set: filters.setSelectedRarities },
+  ];
+  if (showRarityFilter) dropdownFilters.push({
+    label: "Rarity",
+    values: options.flatMap(card => [card, ...(getPrintings?.(card) ?? [])].map(getCardRarity)).filter(Boolean),
+    selected: filters.selectedRarities,
+    set: filters.setSelectedRarities,
+  });
+  const advancedFilters = [
     { label: "Subtype", values: values.subtypes, selected: filters.selectedSubtypes, set: filters.setSelectedSubtypes },
     { label: "Keyword", values: values.keywords, selected: filters.selectedKeywords, set: filters.setSelectedKeywords },
     { label: "ATK", values: values.atks, selected: filters.selectedAtks, set: filters.setSelectedAtks },
     { label: "HP", values: values.hps, selected: filters.selectedHps, set: filters.setSelectedHps },
   ];
+  const filterGroups = [...dropdownFilters, ...advancedFilters];
   const filterCount = filterGroups.reduce((sum, group) => sum + group.selected.length, filters.selectedSets.length);
   const query = autoLoadMore ? JSON.stringify([filters.searchText, filters.selectedSets, sort, ...filterGroups.map(group => group.selected)]) : null;
   const [paginationResults, setPaginationResults] = useState({ options, query });
@@ -172,20 +197,6 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
     setPaginationResults({ options, query });
     setPageSize(CARD_PAGE_SIZE);
   }
-
-  useEffect(() => {
-    if (!showFilters) return;
-    const dismissFilterMenus = (event: PointerEvent) => {
-      const target = event.target;
-      if (!(target instanceof Node)) return;
-      const openMenus = filterBar.current?.querySelectorAll<HTMLDetailsElement>("details[open]");
-      openMenus?.forEach(menu => {
-        if (!menu.contains(target)) menu.open = false;
-      });
-    };
-    document.addEventListener("pointerdown", dismissFilterMenus);
-    return () => document.removeEventListener("pointerdown", dismissFilterMenus);
-  }, [showFilters]);
 
   const hasMore = filtered.length > pageSize;
   const canAutoLoad = autoLoadMore && typeof IntersectionObserver !== "undefined";
@@ -205,7 +216,7 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
 
   return <div className={styles.browser}>
     <div className={styles.searchRow}><label className={styles.search}><ArchiveIcon name="search" size={18} /><input aria-label="Search cards" placeholder="Search cards by name or ID…" value={filters.searchText} onChange={event => { filters.setSearchText(event.target.value); setPageSize(CARD_PAGE_SIZE); }} />{filters.searchText && <button aria-label="Clear card search" onClick={() => filters.setSearchText("")}><ArchiveIcon name="close" size={15} /></button>}</label>{showFilters && <button className={styles.filterToggle} aria-expanded={advanced} onClick={() => setAdvanced(!advanced)}>Filters{filterCount > 0 ? ` (${filterCount})` : ""}</button>}</div>
-    {showFilters && <div className={styles.filters} ref={filterBar}>
+    {showFilters && <div className={styles.filters}>
       <FilterDropdown
         label="Set"
         options={setOptions}
@@ -220,7 +231,7 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
           setPageSize(CARD_PAGE_SIZE);
         }}
       />
-      {filterGroups.slice(0, 3).map(group => <FilterDropdown
+      {dropdownFilters.map(group => <FilterDropdown
         key={group.label}
         label={group.label}
         options={[...new Set([...group.values, ...group.selected])].map(value => ({ value, label: value }))}
@@ -237,7 +248,7 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
       />)}
       <button className={styles.reset} onClick={() => { filters.clearFilters(); setPageSize(CARD_PAGE_SIZE); }}>Reset filters</button>
     </div>}
-    {showFilters && advanced && <div className={styles.advanced}>{filterGroups.slice(3).map(group => <div key={group.label}><span>{group.label}</span><div>{group.values.length === 0 ? <small>No options</small> : group.values.map(value => <button key={value} aria-pressed={group.selected.includes(value)} className={group.selected.includes(value) ? styles.activeChip : ""} onClick={() => group.set(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])}>{value}</button>)}</div></div>)}</div>}
+    {showFilters && advanced && <div className={styles.advanced}>{advancedFilters.map(group => <div key={group.label}><span>{group.label}</span><div>{group.values.length === 0 ? <small>No options</small> : group.values.map(value => <button key={value} aria-pressed={group.selected.includes(value)} className={group.selected.includes(value) ? styles.activeChip : ""} onClick={() => group.set(current => current.includes(value) ? current.filter(item => item !== value) : [...current, value])}>{value}</button>)}</div></div>)}</div>}
     <div className={styles.results}>
       <span aria-live="polite">{loading ? "Loading cards…" : `${filtered.length} cards`}</span>
       <label className={styles.dropdownField}>
@@ -251,8 +262,8 @@ export default function CardBrowser({ options, filters, showFilters = true, getP
       </label>
     </div>
     {error ? <div className={styles.empty} role="alert">{error}</div> : !loading && filtered.length === 0 ? <div className={styles.empty}><ArchiveIcon name="search" size={30} /><h3>No cards found</h3>{showFilters && <button onClick={filters.clearFilters}>Reset filters</button>}</div> : <div className={gridStyle ? `${resultsLayout} ${styles.zoomGrid}` : resultsLayout} style={gridStyle}>{filtered.slice(0, pageSize).map((option, index) => {
-      const card = getDisplayCard?.(option) ?? option;
-      const openCard = (face: Card) => openPreview(face, getDisplayCard ? filtered.map(getDisplayCard) : filtered, index);
+      const card = displayCard(option);
+      const openCard = (face: Card) => openPreview(face, getDisplayCard || getPrintings ? filtered.map(displayCard) : filtered, index);
       const hasPrintings = (getPrintings?.(card).length ?? 0) > 1;
       const cardDestinations = destinations?.(card) ?? [];
       const assigned = cardDestinations.filter(target => target.quantity > 0);
