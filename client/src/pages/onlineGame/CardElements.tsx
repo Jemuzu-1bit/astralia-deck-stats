@@ -1,4 +1,4 @@
-import { useContext, useId, type CSSProperties, type MouseEvent } from "react";
+import { useContext, useId, useRef, type CSSProperties, type MouseEvent } from "react";
 import { useDraggable } from "@dnd-kit/core";
 import type { GameCard } from "../../services/gameConnection";
 import { getCardImagePath } from "../../services/cardImageService";
@@ -6,9 +6,10 @@ import normalCardBack from "../../assets/N_Back.png";
 import { ZONE_NAMES, type CardMenu, type CombatAction, type InspectCard, type ResolvedCard, type ZoneName } from "./model";
 import { DraggedCardContext, useGameDrop, type GameDrop } from "./cardDrag";
 import { useResolvedCards } from "./useResolvedCards";
+import { isTouchInput } from "./touchInput";
 import styles from "../OnlineGamePage.module.scss";
 
-export function CardThumb({ entry, hidden = false, movable = false, canAttack = false, canBlock = false, combatSelected = null, onInspect, onMenu, onActivate, className = "", style }: {
+export function CardThumb({ entry, hidden = false, movable = false, touchActions = true, canAttack = false, canBlock = false, combatSelected = null, onInspect, onMenu, onActivate, className = "", style }: {
   entry: ResolvedCard;
   hidden?: boolean;
   canAttack?: boolean;
@@ -16,13 +17,16 @@ export function CardThumb({ entry, hidden = false, movable = false, canAttack = 
   combatSelected?: CombatAction | null;
   onInspect: InspectCard;
   movable?: boolean;
+  touchActions?: boolean;
   onMenu?: CardMenu;
   onActivate?: (card: GameCard) => void;
   className?: string;
   style?: CSSProperties;
 }) {
   const id = useId();
+  const focusInspection = useRef(false);
   const uid = entry.gameCard.uid;
+  const inspectableCard = hidden || entry.gameCard.faceDown ? null : entry.card;
   const image = hidden || entry.gameCard.faceDown || !entry.card ? normalCardBack : getCardImagePath(entry.card, "thumb");
   const draggedUid = useContext(DraggedCardContext);
   const { attributes, listeners, setNodeRef } = useDraggable({ id, disabled: !movable, data: { uid, image } });
@@ -39,12 +43,22 @@ export function CardThumb({ entry, hidden = false, movable = false, canAttack = 
     data-is-action={entry.card?.type.toLowerCase() === "action" ? "true" : undefined}
     aria-label={`${hidden || entry.gameCard.faceDown ? "Face-down card" : `Inspect ${entry.card?.name ?? "card"}${entry.gameCard.revealed ? ", revealed" : ""}`}${combatSelected ? `. Selected to ${combatSelected}; choose an opponent card or click the same section to cancel` : `${canAttack ? ". Click the top quarter to declare attacker" : ""}${canBlock ? ". Click the bottom quarter to declare blocker" : ""}`}${entry.gameCard.ownerRole ? ", controlled by another player" : ""}`}
     aria-pressed={canAttack || canBlock ? Boolean(combatSelected) : undefined}
-    onContextMenu={(event) => onMenu?.(event, entry.gameCard, entry.card, entry.canFlip)}
-    onMouseEnter={() => onInspect(hidden || entry.gameCard.faceDown ? null : entry.card)}
-    onMouseLeave={() => onInspect(null)}
-    onFocus={() => onInspect(hidden || entry.gameCard.faceDown ? null : entry.card)}
-    onBlur={() => onInspect(null)}
-    onClick={() => { if (onActivate) onActivate(entry.gameCard); else onInspect(hidden || entry.gameCard.faceDown ? null : entry.card); }}
+    onContextMenu={(event) => {
+      if (isTouchInput(event.nativeEvent)) event.preventDefault();
+      else onMenu?.(event, entry.gameCard, hidden ? null : entry.card, !hidden && entry.canFlip);
+    }}
+    onPointerEnter={(event) => { if (event.pointerType === "mouse") onInspect(inspectableCard); }}
+    onPointerLeave={(event) => { if (event.pointerType === "mouse") onInspect(null); }}
+    onFocus={(event) => {
+      focusInspection.current = event.currentTarget.matches(":focus-visible");
+      if (focusInspection.current) onInspect(inspectableCard);
+    }}
+    onBlur={() => { if (focusInspection.current) onInspect(null); }}
+    onClick={(event) => {
+      if (onActivate) onActivate(entry.gameCard);
+      else if (touchActions && onMenu && isTouchInput(event.nativeEvent)) onMenu(event, entry.gameCard, hidden ? null : entry.card, !hidden && entry.canFlip);
+      else onInspect(inspectableCard);
+    }}
   >
     <img
       src={image}
@@ -68,6 +82,7 @@ export function DeckStack({ count }: { count: number }) {
       key={offset}
       src={normalCardBack}
       alt="Card back"
+      draggable={false}
       style={{ transform: `translate(${offset * 3}px, ${offset * -3}px)` }}
     />)}
     <b>{count}</b>
@@ -79,7 +94,7 @@ export function DeckZone({ count, local, owner, onDraw, onMenu }: {
   local: boolean;
   owner: "self" | "opponent";
   onDraw: () => void;
-  onMenu: (event: MouseEvent<HTMLDivElement>) => void;
+  onMenu?: (event: MouseEvent<HTMLDivElement>) => void;
 }) {
   const drop = useGameDrop(local ? { zone: "deck" } : undefined);
   return <div
@@ -89,11 +104,17 @@ export function DeckZone({ count, local, owner, onDraw, onMenu }: {
     role={local ? "button" : undefined}
     tabIndex={local ? 0 : undefined}
     aria-label={local ? `Main deck, ${count} cards. Click to draw one card.` : `Main deck, ${count} cards`}
-    onClick={local && count > 0 ? onDraw : undefined}
+    onClick={(event) => {
+      if (isTouchInput(event.nativeEvent)) onMenu?.(event);
+      else if (local && count > 0) onDraw();
+    }}
     onKeyDown={local && count > 0 ? (event) => {
       if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onDraw(); }
     } : undefined}
-    onContextMenu={onMenu}
+    onContextMenu={(event) => {
+      if (isTouchInput(event.nativeEvent)) event.preventDefault();
+      else onMenu?.(event);
+    }}
   >
     <span className={styles.zoneLabel}>Main deck</span>
     <div className={styles.zoneContent}><DeckStack count={count} /></div>
@@ -117,6 +138,7 @@ export function CardStack({ items, spread = false, movable, onInspect, onMenu }:
         entry={entry}
         onInspect={onInspect}
         movable={movable}
+        touchActions={false}
         onMenu={onMenu}
         className={styles.stackCard}
         style={spread
@@ -184,7 +206,6 @@ export function CardZone({ name, items, movable, onInspect, onOpen, onMenu }: {
         event.preventDefault(); onOpen();
       }
     }}
-    onMouseLeave={() => onInspect(null)}
   >
     <span className={styles.zoneLabel}>{ZONE_NAMES[name]}</span>
     <div className={styles.zoneContent}>

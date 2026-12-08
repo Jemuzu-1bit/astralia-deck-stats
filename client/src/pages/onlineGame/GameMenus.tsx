@@ -3,7 +3,7 @@ import type { DeckAction, GameCounter, GameZone } from "../../services/gameConne
 import { getCardImagePath } from "../../services/cardImageService";
 import type { Card } from "../../types/Card";
 import { normalizeShortcut, useGameShortcuts } from "../gameShortcuts";
-import { COUNTER_PRESETS, STATUS_COUNTERS, KEYWORD_EMOJIS, COUNTED_DECK_ACTIONS, isSingleEmoji, type CardStat, type CardMenuPanel, type CountedDeckAction, type CounterChoice } from "./model";
+import { COUNTER_PRESETS, STATUS_COUNTERS, KEYWORD_EMOJIS, COUNTED_DECK_ACTIONS, isSingleEmoji, type CardStat, type CardMenuPanel, type CombatAction, type CountedDeckAction, type CounterChoice } from "./model";
 import styles from "../OnlineGamePage.module.scss";
 
 export function Inspector({ card, onClose }: { card: Card | null; onClose: () => void }) {
@@ -27,10 +27,14 @@ export function Inspector({ card, onClose }: { card: Card | null; onClose: () =>
   </aside>;
 }
 
-export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statValues, counters, controlLabel, onPlayAction, onAdjustFrazzle, onSetStat, onRemoveStat, onCounterAdjust, onCounterRemove, onSwapWithMain, onStartAttach, onChooseTarget, onClearTarget, onFlip, onToggleFaceDown, onGiveControl, onMove, onToggleReveal, onClose }: {
+export function ContextMenu({ x, y, initialPanel, touch = false, onInspect, onChooseCombat, placement, revealState, faceDown, statValues, counters, controlLabel, onPlayAction, onAdjustFrazzle, onSetStat, onRemoveStat, onCounterAdjust, onCounterRemove, onSwapWithMain, onStartAttach, onChooseTarget, onClearTarget, onFlip, onToggleFaceDown, onGiveControl, onMove, onToggleReveal, onClose }: {
   x: number;
   y: number;
   initialPanel?: CardMenuPanel;
+  touch?: boolean;
+  onInspect?: () => void;
+  onChooseCombat?: (action: CombatAction) => void;
+  placement?: { battleSlotCount: number; onPlace: (zone: "battle" | "protagonist", slot?: number) => void };
   revealState?: boolean;
   faceDown?: boolean;
   statValues?: Partial<Record<CardStat, number>>;
@@ -57,6 +61,7 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
   const { card: CARD_KEYS, counter: COUNTER_KEYS } = useGameShortcuts();
   const [selectedStat, setSelectedStat] = useState<CardStat | null>(initialPanel === "atk" || initialPanel === "hp" ? initialPanel : null);
   const [showCounters, setShowCounters] = useState(initialPanel === "counters");
+  const [showPlacement, setShowPlacement] = useState(false);
   const [counterName, setCounterName] = useState("");
   const [selectedEmoji, setSelectedEmoji] = useState("");
   const [amount, setAmount] = useState(String(initialPanel === "atk" || initialPanel === "hp" ? statValues?.[initialPanel] ?? 0 : 0));
@@ -79,7 +84,7 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
     return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", closeOnEscape); };
   }, [onClose]);
 
-  return <div ref={menuRef} tabIndex={showCounters ? -1 : undefined} className={`${styles.contextMenu} ${selectedStat || showCounters ? styles.deckMenu : ""}`} role="menu" style={{ left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedStat ? 175 : showCounters ? 340 : onMove ? 410 : 150))) }} onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => {
+  return <div ref={menuRef} tabIndex={showCounters ? -1 : undefined} className={`${styles.contextMenu} ${selectedStat || showCounters ? styles.deckMenu : ""} ${touch ? styles.touchMenu : ""}`} role="menu" aria-label="Card actions" style={touch ? undefined : { left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedStat ? 175 : showCounters ? 340 : onMove ? 410 : 150))) }} onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => {
     if (!showCounters || event.target instanceof HTMLElement && event.target.closest("input, textarea")) return;
     const key = normalizeShortcut(event.nativeEvent);
     const index = Array.from({ length: 7 }, (_, i) => COUNTER_KEYS[`preset${i + 1}` as keyof typeof COUNTER_KEYS]).indexOf(key || "");
@@ -87,9 +92,16 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
     event.preventDefault();
     onCounterAdjust?.(COUNTER_PRESETS[index], 1);
   }}>
-    {selectedStat ? <form onSubmit={(event) => { event.preventDefault(); if (validStatValue) onSetStat?.(selectedStat, statValue); }}>
+    {touch && <button className={styles.touchMenuClose} type="button" onClick={onClose}>Close</button>}
+    {showPlacement && placement ? <>
+      <button type="button" onClick={() => setShowPlacement(false)}>← Actions</button>
+      {Array.from({ length: placement.battleSlotCount }, (_, slot) => <button key={slot} type="button" role="menuitem" onClick={() => placement.onPlace("battle", slot)}>Battle slot {slot + 1}</button>)}
+      <button type="button" role="menuitem" onClick={() => placement.onPlace("protagonist")}>Protagonist slot</button>
+    </> : selectedStat ? <form onSubmit={(event) => { event.preventDefault(); if (validStatValue) onSetStat?.(selectedStat, statValue); }}>
       <button type="button" onClick={() => setSelectedStat(null)}>← Actions</button>
       <label htmlFor="card-stat-value">Set {selectedStat.toUpperCase()}</label>
+      <div className={touch ? styles.statStepper : undefined}>
+      {touch && <button type="button" aria-label={`Decrease ${selectedStat.toUpperCase()}`} disabled={!validStatValue || statValue === 0} onClick={() => setAmount(String(statValue - 1))}>−</button>}
       <input
         id="card-stat-value"
         type="number"
@@ -98,12 +110,16 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
         step={1}
         value={amount}
         onChange={(event) => setAmount(event.target.value)}
-        autoFocus
+        inputMode="numeric"
+        autoFocus={!touch}
       />
+      {touch && <button type="button" aria-label={`Increase ${selectedStat.toUpperCase()}`} disabled={!validStatValue || statValue === 999} onClick={() => setAmount(String(statValue + 1))}>+</button>}
+      </div>
       <button type="submit" disabled={!validStatValue}>Confirm</button>
+      {touch && statValues?.[selectedStat] !== undefined && <button type="button" onClick={() => onRemoveStat?.(selectedStat)}>Remove {selectedStat.toUpperCase()}</button>}
     </form> : showCounters ? <div className={styles.counterMenu}>
       <button type="button" onClick={() => setShowCounters(false)}>← Actions</button>
-      <small>Use the key shown to increase number counters. Each status marker can appear once; right click it to remove it.</small>
+      {!touch && <small>Use the key shown to increase number counters. Each status marker can appear once; right click it to remove it.</small>}
       {Boolean(counters?.length) && <div className={styles.counterMenuCurrent}>
         <strong>On this card</strong>
         {counters?.map((counter) => <div key={`${counter.kind}:${counter.label.toLocaleLowerCase()}:${counter.emoji || ""}`} tabIndex={0} role="group" aria-label={counter.kind === "status" ? `${counter.label}: ${COUNTER_KEYS.remove} removes it` : `${counter.label}: ${COUNTER_KEYS.increase} adds one, ${COUNTER_KEYS.decrease} removes one, ${COUNTER_KEYS.remove} removes all`} title={counter.kind === "status" ? `Focus this marker, then use ${COUNTER_KEYS.remove} to remove it` : `Focus this counter, then use ${COUNTER_KEYS.increase}, ${COUNTER_KEYS.decrease} or ${COUNTER_KEYS.remove}`} onKeyDown={(event) => {
@@ -163,14 +179,20 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
         <button type="submit" disabled={!validKeywordCounter}>Add counter</button>
       </form>
     </div> : <>
+    {onInspect && <button type="button" role="menuitem" onClick={onInspect}>Inspect card</button>}
+    {onChooseCombat && <>
+      <button type="button" role="menuitem" onClick={() => onChooseCombat("attack")}>Declare attacker</button>
+      <button type="button" role="menuitem" onClick={() => onChooseCombat("block")}>Declare blocker</button>
+    </>}
+    {placement && <button type="button" role="menuitem" onClick={() => { menuRef.current?.scrollTo(0, 0); setShowPlacement(true); }}>Place in a slot…</button>}
     {onAdjustFrazzle && <>
       <button type="button" role="menuitem" onClick={() => onAdjustFrazzle(1)}>Add Frazzle <kbd>{CARD_KEYS.frazzleAdd}</kbd></button>
       <button type="button" role="menuitem" onClick={() => onAdjustFrazzle(-1)}>Remove Frazzle <kbd>{CARD_KEYS.frazzleRemove}</kbd></button>
     </>}
-    {onSetStat && <>
-      <button type="button" role="menuitem" onClick={() => statValues?.atk !== undefined ? onRemoveStat?.("atk") : selectStat("atk")}>{statValues?.atk !== undefined ? "Remove ATK" : "Set ATK"} <kbd>{CARD_KEYS.atk}</kbd></button>
-      <button type="button" role="menuitem" onClick={() => statValues?.hp !== undefined ? onRemoveStat?.("hp") : selectStat("hp")}>{statValues?.hp !== undefined ? "Remove HP" : "Set HP"} <kbd>{CARD_KEYS.hp}</kbd></button>
-    </>}
+    {onSetStat && (["atk", "hp"] as const).map((stat) => {
+      const remove = !touch && statValues?.[stat] !== undefined;
+      return <button key={stat} type="button" role="menuitem" onClick={() => remove ? onRemoveStat?.(stat) : selectStat(stat)}>{remove ? "Remove" : "Set"} {stat.toUpperCase()} <kbd>{CARD_KEYS[stat]}</kbd></button>;
+    })}
     {onCounterAdjust && <button type="button" role="menuitem" onClick={() => setShowCounters(true)}>Counters & markers{counters?.length ? ` · ${counters.length}` : ""}… <kbd>{CARD_KEYS.counters}</kbd></button>}
     {onPlayAction && <button type="button" role="menuitem" onClick={onPlayAction}>Play action <kbd>{CARD_KEYS.play}</kbd></button>}
     {onSwapWithMain && <button type="button" role="menuitem" onClick={onSwapWithMain}>Swap with main card <kbd>{CARD_KEYS.swap}</kbd></button>}
@@ -194,10 +216,11 @@ export function ContextMenu({ x, y, initialPanel, revealState, faceDown, statVal
   </div>;
 }
 
-export function DeckContextMenu({ x, y, initialAction, deckCount, requestMode, requestPending, onAction, onLook, onSearch, onClose }: {
+export function DeckContextMenu({ x, y, initialAction, touch = false, deckCount, requestMode, requestPending, onAction, onLook, onSearch, onClose }: {
   x: number;
   y: number;
   initialAction?: CountedDeckAction | null;
+  touch?: boolean;
   deckCount: number;
   requestMode: boolean;
   requestPending: boolean;
@@ -226,11 +249,13 @@ export function DeckContextMenu({ x, y, initialAction, deckCount, requestMode, r
   }, [onClose]);
 
   return <div
-    className={`${styles.contextMenu} ${styles.deckMenu}`}
+    className={`${styles.contextMenu} ${styles.deckMenu} ${touch ? styles.touchMenu : ""}`}
     role="menu"
-    style={{ left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedAction ? 175 : 325))) }}
+    aria-label={requestMode ? "Opponent deck actions" : "Deck actions"}
+    style={touch ? undefined : { left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedAction ? 175 : 325))) }}
     onPointerDown={(event) => event.stopPropagation()}
   >
+    {touch && <button className={styles.touchMenuClose} type="button" onClick={onClose}>Close</button>}
     {selectedAction ? <form onSubmit={(event) => { event.preventDefault(); submitSelected(); }}>
       <button type="button" onClick={() => setSelectedAction(null)}>← Actions</button>
       <label htmlFor="deck-action-count">{requestMode ? "Ask opponent to " : ""}{COUNTED_DECK_ACTIONS.find(({ action }) => action === selectedAction)?.label.toLowerCase()}</label>
@@ -242,7 +267,8 @@ export function DeckContextMenu({ x, y, initialAction, deckCount, requestMode, r
         step={1}
         value={amount}
         onChange={(event) => setAmount(event.target.value)}
-        autoFocus
+        inputMode="numeric"
+        autoFocus={!touch}
       />
       <button type="submit" disabled={!validCount}>Confirm</button>
     </form> : <>

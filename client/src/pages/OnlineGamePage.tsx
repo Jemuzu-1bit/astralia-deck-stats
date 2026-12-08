@@ -12,7 +12,7 @@ import { TURN_BUTTON_POSITION_CHANGE_EVENT, savedTurnButtonPosition, type TurnBu
 import { TURN_GLOW_CHANGE_EVENT, savedTurnGlowPreferences, type TurnGlowPreferences } from "../services/turnGlowPreferences";
 import { useGameShortcuts } from "./gameShortcuts";
 import { useGameKeyboardShortcuts } from "./onlineGame/useGameKeyboardShortcuts";
-import { EMPTY_TABLE, ZONE_NAMES, describeDeckRequest, findSlottedCard, playerTable, tableCards, type CardMenu, type CardMenuPanel, type CombatSelection, type CountedDeckAction, type OpenSlot, type OpenZone } from "./onlineGame/model";
+import { EMPTY_TABLE, ZONE_NAMES, describeDeckRequest, findSlottedCard, playerTable, tableCards, type CardMenu, type CardMenuPanel, type CombatAction, type CombatSelection, type CountedDeckAction, type OpenSlot, type OpenZone } from "./onlineGame/model";
 import { DraggedCardContext, gameDropCollision, useGameDrop, type GameDrop } from "./onlineGame/cardDrag";
 import { useGameCardDrag } from "./onlineGame/useGameCardDrag";
 import { GameCardDataProvider } from "./onlineGame/useResolvedCards";
@@ -23,6 +23,7 @@ import { FragmentDock } from "./onlineGame/CardIndicators";
 import { PlayerTable } from "./onlineGame/PlayerTable";
 import { ContextMenu, DeckContextMenu, Inspector } from "./onlineGame/GameMenus";
 import { ActivityLog } from "./onlineGame/ActivityLog";
+import { isTouchInput } from "./onlineGame/touchInput";
 import styles from "./OnlineGamePage.module.scss";
 
 const TURN_COLORS: Record<string, string> = {
@@ -66,8 +67,8 @@ export default function OnlineGamePage() {
   const [openSlot, setOpenSlot] = useState<OpenSlot | null>(null);
   const [peekedUids, setPeekedUids] = useState<string[] | null>(null);
   const [deckSearchQuery, setDeckSearchQuery] = useState<string | null>(null);
-  const [menu, setMenu] = useState<{ uid: string; x: number; y: number; isAction: boolean; canFlip: boolean; panel?: CardMenuPanel } | null>(null);
-  const [deckMenu, setDeckMenu] = useState<{ x: number; y: number; owner: "self" | "opponent"; action?: CountedDeckAction | null } | null>(null);
+  const [menu, setMenu] = useState<{ uid: string; x: number; y: number; isAction: boolean; canFlip: boolean; panel?: CardMenuPanel; touch?: boolean; preview?: Card | null } | null>(null);
+  const [deckMenu, setDeckMenu] = useState<{ x: number; y: number; owner: "self" | "opponent"; action?: CountedDeckAction | null; touch?: boolean } | null>(null);
   const [dismissedDeckResultId, setDismissedDeckResultId] = useState<string | null>(null);
   const [attachingUid, setAttachingUid] = useState<string | null>(null);
   const [targetingUid, setTargetingUid] = useState<string | null>(null);
@@ -270,16 +271,25 @@ export default function OnlineGamePage() {
     setCombatSelection(null);
     setInspectedCard(null);
   };
-  const showMenu: CardMenu = (event, card, resolvedCard, canFlip) => {
-    if (isSpectator) return;
+  const selectCombat = (uid: string, action: CombatAction) => {
+    setCombatSelection(current => current?.uid === uid && current.action === action ? null : { uid, action });
+    setTargetingUid(null);
+    setMenu(null);
+  };
+  const showMenu: CardMenu = (event, card, resolvedCard, canFlip, panel) => {
     event.preventDefault(); event.stopPropagation();
-    setMenu({ uid: card.uid, x: event.clientX, y: event.clientY, isAction: resolvedCard?.type.toLowerCase() === "action", canFlip });
+    if (isSpectator || dragging) return;
+    const touch = isTouchInput(event.nativeEvent);
+    if (touch) inspectOtherCard(null);
+    setMenu({ uid: card.uid, x: event.clientX, y: event.clientY, isAction: resolvedCard?.type.toLowerCase() === "action", canFlip, panel, touch, preview: card.faceDown ? null : resolvedCard });
     setDeckMenu(null);
   };
   const showDeckMenu = (event: MouseEvent<HTMLDivElement>, owner: "self" | "opponent") => {
     event.preventDefault(); event.stopPropagation();
-    if (isSpectator) return;
-    setDeckMenu({ x: event.clientX, y: event.clientY, owner });
+    if (isSpectator || dragging) return;
+    const touch = isTouchInput(event.nativeEvent);
+    if (touch) inspectOtherCard(null);
+    setDeckMenu({ x: event.clientX, y: event.clientY, owner, touch });
     setMenu(null);
   };
   const deckAction = (action: DeckAction, count?: number) => {
@@ -334,6 +344,7 @@ export default function OnlineGamePage() {
     onPointerMove={(event) => { pointerPosition.current = { x: event.clientX, y: event.clientY }; }}
     className={`${styles.root} ${dragging ? styles.dragging : ""} ${targetingUid || combatSelection ? styles.targeting : ""}`}
     onClickCapture={(event) => {
+      if (dragging || (event.target as HTMLElement).closest('[role="menu"]')) return;
       const target = (event.target as HTMLElement).closest<HTMLElement>("[data-card-uid]");
       if (!target?.dataset.cardUid) {
         if (combatSelection) setCombatSelection(null);
@@ -344,7 +355,7 @@ export default function OnlineGamePage() {
         selectCardTarget(target.dataset.cardUid);
         return;
       }
-      if (isSpectator || attachingUid || dragging || (event.target as HTMLElement).closest("[data-game-counter]")) return;
+      if (isSpectator || attachingUid || (event.target as HTMLElement).closest("[data-game-counter]")) return;
       const uid = target.dataset.cardUid;
       if (combatSelection && target.closest(`.${styles.opponentHalf}`) && findSlottedCard(opponentTable, uid)) {
         event.preventDefault(); event.stopPropagation();
@@ -356,15 +367,13 @@ export default function OnlineGamePage() {
       }
       const source = findSlottedCard(myTable, uid);
       if (!source || source.card.faceDown || !target.closest(`.${styles.playerHalf}`)) return;
-      if (event.detail === 0) return;
+      if (event.detail === 0 || isTouchInput(event.nativeEvent)) return;
       const rect = target.getBoundingClientRect();
       const position = (event.clientY - rect.top) / rect.height;
       const action = position < .25 ? "attack" : position >= .75 ? "block" : null;
       if (!action || (source.card.frazzle || 0) >= 1) return;
       event.preventDefault(); event.stopPropagation();
-      setCombatSelection(combatSelection?.uid === uid && combatSelection.action === action ? null : { uid, action });
-      setTargetingUid(null);
-      setMenu(null);
+      selectCombat(uid, action);
     }}
   >
     <header className={styles.toolbar}>
@@ -413,6 +422,7 @@ export default function OnlineGamePage() {
         player={opponent}
         table={opponentTable}
         opponentSide
+        readOnly={isSpectator}
         attachingUid={null}
         combatSelection={null}
         onInspect={inspectOtherCard}
@@ -486,6 +496,7 @@ export default function OnlineGamePage() {
             <span>{railTitle}</span>
             <span className={styles.handDockAction}>{ownHandExpanded ? "Collapse" : "Expand"}</span>
           </button>
+          {!isSpectator && ownHandExpanded && <span className={styles.touchHint}>Tap for actions · Hold to drag</span>}
         </div>
         <div id="own-hand-panel" className={styles.handDockPanel} aria-hidden={!ownHandExpanded} inert={!ownHandExpanded}>
           <div className={styles.handDockPanelInner}>
@@ -541,7 +552,7 @@ export default function OnlineGamePage() {
       <button type="button" onClick={() => setTargetingUid(null)}>Cancel</button>
     </div>}
     {combatSelection && <div className={styles.attachHint} role="status">
-      {combatSelection.action === "attack" ? "Choose an opponent's card to attack" : "Choose an opponent's card to block"} · Click the same section or outside a card to cancel
+      {combatSelection.action === "attack" ? "Choose an opponent's card to attack" : "Choose an opponent's card to block"}
       <button type="button" onClick={() => setCombatSelection(null)}>Cancel</button>
     </div>}
     <TargetArrows links={targetLinks} containerRef={rootRef} />
@@ -553,11 +564,22 @@ export default function OnlineGamePage() {
         <FeedbackLink onOpen={() => setGameMenuOpen(false)} />
     </SettingsMenu>}
     {shortcutSettingsOpen && <ShortcutSettings onClose={() => setShortcutSettingsOpen(false)} />}
-    {menu && <ContextMenu
-      key={`${menu.uid}:${menu.x}:${menu.y}:${menu.panel ?? "actions"}`}
+    {menu && menuCard && <ContextMenu
+      key={`${menu.uid}:${menu.x}:${menu.y}:${menu.panel ?? "actions"}:${Boolean(menu.touch)}`}
       x={menu.x}
       y={menu.y}
       initialPanel={menu.panel}
+      touch={menu.touch}
+      onInspect={menu.touch && menu.preview && !menuCard.faceDown
+        ? () => { inspectOtherCard(menu.preview ?? null); setMenu(null); }
+        : undefined}
+      onChooseCombat={menu.touch && menuSlottedCard && !menuCard.faceDown && !menuCard.frazzle && !attachingUid
+        ? (action) => selectCombat(menu.uid, action)
+        : undefined}
+      placement={menu.touch ? {
+        battleSlotCount: myTable.battle.length,
+        onPlace: (zone, slot) => { gameConnection.moveCard(menu.uid, zone, { slot }); setMenu(null); },
+      } : undefined}
       revealState={menuHandCard ? Boolean(menuHandCard.revealed) : undefined}
       faceDown={Boolean(menuCard?.faceDown)}
       statValues={menuSlottedCard ? { atk: menuSlottedCard.card.atk, hp: menuSlottedCard.card.hp } : undefined}
@@ -600,10 +622,11 @@ export default function OnlineGamePage() {
       onClose={() => setMenu(null)}
     />}
     {deckMenu && <DeckContextMenu
-      key={`${deckMenu.owner}:${deckMenu.x}:${deckMenu.y}:${deckMenu.action ?? "actions"}`}
+      key={`${deckMenu.owner}:${deckMenu.x}:${deckMenu.y}:${deckMenu.action ?? "actions"}:${Boolean(deckMenu.touch)}`}
       x={deckMenu.x}
       y={deckMenu.y}
       initialAction={deckMenu.action}
+      touch={deckMenu.touch}
       deckCount={deckMenu.owner === "self" ? myTable.deck.length : opponent?.deckCount ?? 0}
       requestMode={deckMenu.owner === "opponent"}
       requestPending={deckMenu.owner === "opponent" && (Boolean(deckRequest) || !opponent?.connected)}

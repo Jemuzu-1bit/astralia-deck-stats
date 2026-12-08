@@ -12,6 +12,10 @@
 }
 
 .targeting [data-card-uid] { cursor: crosshair; }
+.root [data-card-uid], .root [data-deck-owner], .root [data-game-counter] {
+  -webkit-touch-callout: none;
+  user-select: none;
+}
 
 .activityLog {
   display: flex;
@@ -311,6 +315,7 @@
 .handDockCollapsed .handDockChevron { transform: rotate(0); }
 .handDockAction { color: rgba(245, 239, 215, .68); font-size: .65rem; font-weight: 500; letter-spacing: 0; }
 .handDockSummary { color: rgba(245, 239, 215, .7); font-size: .7rem; white-space: nowrap; }
+.touchHint { display: none; }
 
 .handDockPanel {
   display: grid;
@@ -510,7 +515,7 @@
   padding: .25rem 0;
   scrollbar-color: rgba(228, 198, 95, .72) rgba(255, 255, 255, .08);
   scrollbar-width: thin;
-  touch-action: pan-x;
+  touch-action: manipulation;
   -webkit-overflow-scrolling: touch;
 
   &::-webkit-scrollbar { height: 8px; }
@@ -1287,6 +1292,41 @@
   button:disabled, button:disabled:hover { color: rgba(245, 239, 215, .4); background: none; cursor: not-allowed; }
 }
 
+.touchMenu {
+  inset: auto 0 0;
+  width: min(100%, 520px);
+  max-height: 68dvh;
+  margin-inline: auto;
+  padding: .5rem .75rem max(.75rem, env(safe-area-inset-bottom));
+  border-radius: 12px 12px 0 0;
+  overscroll-behavior: contain;
+
+  button { min-height: 44px; touch-action: manipulation; }
+  kbd { display: none; }
+  input { min-height: 44px; font-size: max(16px, 1rem); }
+
+  .touchMenuClose {
+    position: sticky;
+    z-index: 1;
+    top: 0;
+    width: auto;
+    margin-left: auto;
+    background: #242b3d;
+  }
+
+  .counterMenuCurrent button { flex-basis: 44px; min-width: 44px; }
+}
+
+.statStepper {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: center;
+  gap: .35rem;
+
+  button { text-align: center; background: #242b3d; }
+  input { width: 100%; margin: 0; text-align: center; }
+}
+
 .divider {
   position: relative;
   z-index: 5;
@@ -1534,6 +1574,21 @@
   .opponentHandDock .handDockHeader { flex-wrap: wrap; }
   .opponentHandDock .handDockSummary { padding-left: 1.35rem; }
   .fragmentRail { justify-content: flex-start; overflow-x: auto; }
+}
+
+@media (any-pointer: coarse) {
+  .touchHint { display: inline; flex-shrink: 0; color: rgba(245, 239, 215, .7); font-size: .65rem; }
+  .toolbar button, .handDockToggle, .handDockBack, .turnButton, .starterChoices button,
+  .fragmentControls button, .attachHint button, .deckRequestNotice button, .inspectorHeader button {
+    min-height: 44px;
+    touch-action: manipulation;
+  }
+  .fragmentControls { flex-wrap: wrap; transform: none; }
+  .fragmentControls button { min-width: 44px; font-size: .7rem; }
+  .fragmentRail { justify-content: flex-start; overflow-x: auto; }
+  .fragmentRail button:not(:last-of-type) { margin-right: .25rem; }
+  .slotViewButton { min-width: 44px; min-height: 24px; }
+  .inspectorHeader button { display: inline-flex; align-items: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {

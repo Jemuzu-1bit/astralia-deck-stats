@@ -5,6 +5,7 @@ import { previewSlot, useGameDrop, type CardDragPreview, type GameDrop } from ".
 import { CardZone, DeckZone, Zone, CardThumb } from "./CardElements";
 import { FrazzleCounter, StatCounter, CustomCounter } from "./CardIndicators";
 import { useResolvedCards } from "./useResolvedCards";
+import { isTouchInput } from "./touchInput";
 import styles from "../OnlineGamePage.module.scss";
 
 export function PlayerTable({ player, table, opponentSide, readOnly, attachingUid, combatSelection, dragPreview, onInspect, onOpenZone, onOpenSlot, onDrawDeck, onDeckMenu, onCardFrazzleAdjust, onCardStatAdjust, onAttachTarget, onMenu }: {
@@ -100,14 +101,14 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
     <div className={`${styles.sideZones} ${styles.rightZones}`}>
       {opponentSide ? <>
         {sideZone("graveyard")}
-        <DeckZone count={player?.deckCount ?? table.deck.length} local={false} owner="opponent" onDraw={onDrawDeck} onMenu={(event) => onDeckMenu(event, "opponent")} />
+        <DeckZone count={player?.deckCount ?? table.deck.length} local={false} owner="opponent" onDraw={onDrawDeck} onMenu={readOnly ? undefined : (event) => onDeckMenu(event, "opponent")} />
       </> : <>
         <DeckZone
           count={player?.deckCount ?? table.deck.length}
           local={movable}
           owner="self"
           onDraw={onDrawDeck}
-          onMenu={(event) => onDeckMenu(event, "self")}
+          onMenu={movable ? (event) => onDeckMenu(event, "self") : undefined}
         />
         {sideZone("graveyard")}
       </>}
@@ -237,13 +238,26 @@ export function BattleCard({ item, movable, combatSelected = null, menuEnabled =
   const items = useMemo(() => [item], [item]);
   const cards = useResolvedCards(items);
   const drop = useGameDrop(target);
-  return cards[0] && <div
+  const entry = cards[0];
+  return entry && <div
     {...drop}
     className={`${styles.battleCardWrap} ${attachTargetEnabled ? styles.attachTarget : ""} ${combatSelected === "attack" ? styles.attackSelected : combatSelected === "block" ? styles.blockSelected : ""} ${className}`}
     style={style}
+    onClickCapture={menuEnabled && frazzleEditable && !attachTargetEnabled ? (event) => {
+      if (!isTouchInput(event.nativeEvent) || !(event.target instanceof Element)) return;
+      const counter = event.target.closest<HTMLElement>("[data-game-counter]")?.dataset.gameCounter;
+      if (!counter) return;
+      const panel = counter === "atk" || counter === "hp" ? counter : counter === "custom" ? "counters" : undefined;
+      onMenu(event, item, entry.card, entry.canFlip, panel);
+    } : undefined}
+    onContextMenuCapture={(event) => {
+      if (isTouchInput(event.nativeEvent) && event.target instanceof Element && event.target.closest("[data-game-counter]")) {
+        event.preventDefault(); event.stopPropagation();
+      }
+    }}
   >
     <CardThumb
-      entry={cards[0]}
+      entry={entry}
       canAttack={movable && !item.faceDown && !attachTargetEnabled && (item.frazzle || 0) === 0}
       canBlock={movable && !item.faceDown && !attachTargetEnabled && (item.frazzle || 0) === 0}
       combatSelected={combatSelected}

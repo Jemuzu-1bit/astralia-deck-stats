@@ -7,7 +7,7 @@ export type ZoneName = "persona" | "graveyard" | "oblivion" | "hand";
 export type OpenZone = { owner: "self" | "opponent"; name: ZoneName };
 export type OpenSlot = { owner: "self" | "opponent"; zone: "battle" | "protagonist"; slot?: number };
 export type ResolvedCard = { gameCard: GameCard; card: Card | null; canFlip: boolean };
-export type CardMenu = (event: MouseEvent<HTMLButtonElement>, card: GameCard, resolvedCard: Card | null, canFlip: boolean) => void;
+export type CardMenu = (event: MouseEvent<HTMLElement>, card: GameCard, resolvedCard: Card | null, canFlip: boolean, panel?: CardMenuPanel) => void;
 export type CombatAction = "attack" | "block";
 export type CombatSelection = { uid: string; action: CombatAction };
 export type SlotRailControls = {

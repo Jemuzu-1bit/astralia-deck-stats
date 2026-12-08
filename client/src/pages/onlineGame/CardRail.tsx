@@ -66,7 +66,7 @@ export function CardRail({ items, label, searchQuery, sortByName = false, faceUp
       frazzleEditable={slotControls.movable}
       attachTargetEnabled={slotControls.movable && slotControls.attachingUid !== null && slotControls.attachingUid !== entry.gameCard.uid}
       onInspect={onInspect}
-      onMenu={(event, card, resolved, canFlip) => onMenu?.(event, card, resolved, canFlip)}
+      onMenu={(event, card, resolved, canFlip, panel) => onMenu?.(event, card, resolved, canFlip, panel)}
       onFrazzleAdjust={slotControls.onFrazzleAdjust}
       onStatAdjust={slotControls.onStatAdjust}
       onAttachTarget={slotControls.onAttachTarget}
