@@ -2,7 +2,7 @@ import { getCardSubtypes } from "./cardSubtypes.ts";
 import { getCardIdentity, getCardPrintingGroup, getCardRarity } from "../data/cardDataReader.ts";
 import type { AugCard } from "../types/AugCard";
 import type { Card } from "../types/Card";
-import type { Deck } from "../types/Deck";
+import type { Deck, DeckEntry } from "../types/Deck";
 import { readDeckCover } from "./deckCover.ts";
 
 export const FACTIONS = ["green", "red", "blue", "pink", "purple"] as const;
@@ -27,6 +27,11 @@ export function withoutSideboard(deck: Deck): Omit<Deck, "sideboard"> {
   delete copy.sideboard;
   if (copy.cover?.cardId && !readDeckCover(copy.cover, copy)) delete copy.cover;
   return copy;
+}
+
+export function nonEmptySideboard(entries?: DeckEntry[]): DeckEntry[] | undefined {
+  const cards = Array.isArray(entries) ? entries.filter(entry => entry?.qty > 0) : undefined;
+  return cards?.length ? cards : undefined;
 }
 
 export type DeckCardSection = "persona" | "deck" | "sideboard";
@@ -144,7 +149,7 @@ export function addDeckCard(
 export function transferDeckCard(selections: DeckCardSelections, from: DeckCardSection, card: Card, insertionIndex?: number): DeckCardSelections {
   const to = otherDeckSection(from, card);
   if (!to || !selections[from][card.id]?.qty) return selections;
-  const removed = { ...selections, [from]: removeFromSelection(selections[from], card, from === "sideboard") };
+  const removed = { ...selections, [from]: removeFromSelection(selections[from], card) };
   const moved = addDeckCard(removed, to, card, insertionIndex);
   return moved === removed ? selections : moved;
 }
@@ -152,13 +157,11 @@ export function transferDeckCard(selections: DeckCardSelections, from: DeckCardS
 export function removeFromSelection(
   selection: CardSelection,
   card: Card,
-  keepEmpty = false,
 ): CardSelection {
   const existing = selection[card.id];
   if (!existing) return selection;
 
-  if (keepEmpty && existing.qty === 0) return selection;
-  if (existing.qty > 1 || keepEmpty) {
+  if (existing.qty > 1) {
     return {
       ...selection,
       [card.id]: { ...existing, qty: existing.qty - 1 },
@@ -303,16 +306,16 @@ export function buildDeckPayload({
   backgroundImage: string | null;
 }): Omit<Deck, "id" | "updatedAt"> {
   const remainingByIdentity = new Map(Object.values(persona).map(({ card }) => [getCardIdentity(card), 0]));
-  const toEntries = (selection: CardSelection, keepEmpty = false) => Object.values(selection).flatMap((item) => {
-    if (keepEmpty && item.qty === 0) return [{ id: item.card.id, qty: 0 }];
+  const toEntries = (selection: CardSelection) => Object.values(selection).flatMap((item) => {
     const identity = getCardIdentity(item.card);
     const remaining = remainingByIdentity.get(identity) ?? getDeckCardCopyLimit(item.card);
     const qty = Math.min(item.qty, remaining);
+    if (qty <= 0) return [];
     remainingByIdentity.set(identity, remaining - qty);
-    return qty > 0 ? [{ id: item.card.id, qty }] : [];
+    return [{ id: item.card.id, qty }];
   });
   const deckEntries = toEntries(deck);
-  const sideboardEntries = toEntries(sideboard, true);
+  const sideboardEntries = toEntries(sideboard);
 
   return {
     name: name.trim() || "New Deck",

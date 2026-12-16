@@ -1,5 +1,5 @@
 import type { User } from "@supabase/supabase-js";
-import { withoutSideboard } from "../domain/deckBuilder";
+import { nonEmptySideboard, withoutSideboard } from "../domain/deckBuilder";
 import { readDeckCover } from "../domain/deckCover";
 import type { Deck } from "../types/Deck";
 import { supabase } from "./supabaseClient";
@@ -54,7 +54,7 @@ async function mapRow(row: DeckRow): Promise<Deck> {
     protagonist: row.protagonist_id,
     persona: row.content.persona,
     deck: row.content.deck,
-    sideboard: row.content.sideboard,
+    sideboard: nonEmptySideboard(row.content.sideboard),
     backgroundImage,
     cover: readDeckCover(row.content.cover, { ...row.content, protagonist: row.protagonist_id }),
     updatedAt: Date.parse(row.updated_at),
@@ -101,7 +101,7 @@ export async function createCloudDeck(input: DeckInput, importKey?: string): Pro
     description: input.description ?? "",
     faction: input.faction,
     protagonist_id: input.protagonist ?? null,
-    content: { persona: input.persona, deck: input.deck, sideboard: input.sideboard, cover: readDeckCover(input.cover, input) },
+    content: { persona: input.persona, deck: input.deck, sideboard: nonEmptySideboard(input.sideboard), cover: readDeckCover(input.cover, input) },
     background_image_path: path,
   }).select("id, owner_id, name, description, faction, protagonist_id, content, background_image_path, updated_at, revision, visibility, published_at").single();
   if (error) {
@@ -147,7 +147,7 @@ export async function updateCloudDeck(deck: Deck): Promise<Deck> {
     description: deck.description ?? "",
     faction: deck.faction,
     protagonist_id: deck.protagonist ?? null,
-    content: { persona: deck.persona, deck: deck.deck, sideboard: deck.sideboard, cover: readDeckCover(deck.cover, deck) },
+    content: { persona: deck.persona, deck: deck.deck, sideboard: nonEmptySideboard(deck.sideboard), cover: readDeckCover(deck.cover, deck) },
     background_image_path: newPath,
   }).eq("id", deck.id).eq("owner_id", user.id).eq("revision", deck.revision!)
     .select("id, owner_id, name, description, faction, protagonist_id, content, background_image_path, updated_at, revision, visibility, published_at").single();

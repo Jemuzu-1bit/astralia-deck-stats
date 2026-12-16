@@ -51,10 +51,6 @@ function dropSectionName(over: Over): string {
   return target ? SECTION_LABELS[target.section] : "the selected section";
 }
 
-function isEmptySideboardDrag(drag: DeckCardDrag | undefined): drag is DeckCardDrag {
-  return drag?.section === "sideboard" && drag.item.qty === 0;
-}
-
 function getSavedCollectionZoom() {
   try {
     const zoom = Number(localStorage.getItem(COLLECTION_ZOOM_KEY));
@@ -72,7 +68,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const dragging = activeDrag !== null;
   const [horizontalCoverAspect, setHorizontalCoverAspect] = useState<number | null>(null);
   const editor = useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, saveDeck, suppressEscape: dragging || horizontalCoverAspect !== null });
-  const { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError } = editor;
+  const { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError } = editor;
   const [collectionTab, setCollectionTab] = useState<CollectionTab>(initialDeck ? "deck" : "protagonist");
   const collectionFilters = { protagonist: useCardFilters(), persona: useCardFilters(), deck: useCardFilters() };
   const [view, setView] = useState<"overview" | "cards" | "stats" | "hand">("overview");
@@ -113,10 +109,10 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const getDisplayCard = (card: Card) => {
     const groupId = getCardPrintingGroup(card);
     const home = getCardDeckSection(card);
-    const selected = (selection: CardSelection, includeEmpty = false) => Object.values(selection)
-      .find(item => (includeEmpty || item.qty > 0) && getCardPrintingGroup(item.card) === groupId)?.card;
+    const selected = (selection: CardSelection) => Object.values(selection)
+      .find(item => getCardPrintingGroup(item.card) === groupId)?.card;
     return preferredPrintings[groupId] ?? (home && selected(selections[home]))
-      ?? selected(selections.sideboard) ?? selected(selections.sideboard, true) ?? card;
+      ?? selected(selections.sideboard) ?? card;
   };
   const getDestinations = (card: Card): CardDestination[] => {
     const home = getCardDeckSection(card);
@@ -147,12 +143,10 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
     const collectionCard = getCollectionCardDrag(active);
     const deckCard = getDeckCardDrag(active);
     const drop = getDeckDrop(collisions);
-    if (canEdit) {
-      if (!drop && isEmptySideboardDrag(deckCard)) {
-        discardEmptySideboardCard(deckCard.item.card);
-      } else if (drop && collectionCard && canAddCard(drop.section, collectionCard.card)) {
+    if (canEdit && drop) {
+      if (collectionCard && canAddCard(drop.section, collectionCard.card)) {
         addCard(drop.section, collectionCard.card, drop.insertionIndex);
-      } else if (drop && deckCard && drop.section !== "protagonist" && drop.insertionIndex !== undefined) {
+      } else if (deckCard && drop.section !== "protagonist" && drop.insertionIndex !== undefined) {
         moveCard(deckCard.section, drop.section, deckCard.item.card, drop.insertionIndex);
       }
     }
@@ -253,7 +247,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
               onDragOver: ({ active, over }) => over ? `${draggedCardName(active)} is over ${dropSectionName(over)}.` : "Move over a valid section.",
               onDragEnd: ({ active, over }) => {
                 if (over) return `${draggedCardName(active)} dropped in ${dropSectionName(over)}.`;
-                return isEmptySideboardDrag(getDeckCardDrag(active)) ? `${draggedCardName(active)} removed from Sideboard.` : "Move cancelled.";
+                return "Move cancelled.";
               },
               onDragCancel: () => "Move cancelled.",
             },

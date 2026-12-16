@@ -120,7 +120,17 @@ test("saving and reopening a browser deck preserves its sideboard, and transfers
   assert.deepEqual(getDeck(created.id).sideboard, deck.sideboard);
   const edited = await saveLocalDeck({ ...created, sideboard: [{ id: "side-card", qty: 0 }] }, created);
   assert.equal(edited.id, created.id);
-  assert.deepEqual(getDeck(created.id).sideboard, [{ id: "side-card", qty: 0 }]);
+  assert.equal(getDeck(created.id).sideboard, undefined);
+  assert.equal(JSON.parse(storage.get("astralia.decks"))[0].sideboard, undefined);
   assert.equal(mergeLocalDecks([deck]), 1);
   assert.deepEqual(getDeck(deck.id), oldDeck);
+});
+
+test("browser decks with legacy zero-copy sideboard rows only load their remaining cards", t => {
+  const original = globalThis.localStorage;
+  const legacy = { ...oldDeck, sideboard: [{ id: "used-up", qty: 0 }, { id: "reserve", qty: 2 }] };
+  globalThis.localStorage = { getItem: () => JSON.stringify([legacy]) };
+  t.after(() => { globalThis.localStorage = original; });
+
+  assert.deepEqual(getDeck(legacy.id).sideboard, [{ id: "reserve", qty: 2 }]);
 });

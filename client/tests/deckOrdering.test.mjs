@@ -79,7 +79,8 @@ test("a full main deck can send cards to the sideboard without losing a blocked 
   const payload = buildDeckPayload({ name: "Full deck", faction: "red", persona: {}, protagonist: null, ...cards, backgroundImage: null });
   assert.deepEqual(payload.deck.at(-1), { id: "card-45", qty: 1 });
   assert.deepEqual(payload.sideboard[0], { id: "card-0", qty: 2 });
-  assert.deepEqual(payload.sideboard.at(-1), { id: extraCard.id, qty: 0 });
+  assert.equal(cards.sideboard[extraCard.id], undefined);
+  assert.ok(!payload.sideboard.some(({ id }) => id === extraCard.id));
 });
 
 test("a Persona can be placed once and moved between Persona Deck and Sideboard", () => {
@@ -93,7 +94,7 @@ test("a Persona can be placed once and moved between Persona Deck and Sideboard"
 
   const moved = transferDeckCard(cards, "sideboard", persona);
   assert.equal(moved.persona[persona.id].qty, 1);
-  assert.equal(moved.sideboard[persona.id].qty, 0);
+  assert.deepEqual(moved.sideboard, {});
   assert.equal(addDeckCard(moved, "sideboard", persona), moved);
   assert.deepEqual(transferDeckCard(moved, "persona", persona), cards);
 
@@ -101,20 +102,21 @@ test("a Persona can be placed once and moved between Persona Deck and Sideboard"
   assert.equal(transferDeckCard(cards, "sideboard", persona), cards);
 });
 
-test("empty sideboard entries keep their place and can be restored or discarded", () => {
+test("removing the last copy deletes its row and preserves the remaining order", () => {
   const original = selection("first", "last");
   const { card } = original.first;
-  const sideboard = removeFromSelection(original, card, true);
-  assert.deepEqual(Object.keys(sideboard), ["first", "last"]);
-  assert.equal(sideboard.first.qty, 0);
+  const sideboard = removeFromSelection(original, card);
+  assert.deepEqual(sideboard, { last: original.last });
   assert.equal(countSelectedCards(sideboard), 2);
-  assert.equal(removeFromSelection(sideboard, card, true), sideboard);
-  assert.deepEqual(addToSelection(sideboard, card, Infinity, 4), original);
-  assert.deepEqual(removeFromSelection(sideboard, card), { last: original.last });
+  assert.equal(removeFromSelection(sideboard, card), sideboard);
+  assert.equal(removeFromSelection(sideboard, original.last.card).last.qty, 1);
+});
 
-  const deckCard = { ...card, mainDeck: "Deck" };
+test("legacy zero-copy rows cannot be moved or included in a saved sideboard", () => {
+  const deckCard = { id: "first", mainDeck: "Deck" };
   const cards = { persona: {}, deck: {}, sideboard: { first: { card: deckCard, qty: 0 } } };
   assert.equal(transferDeckCard(cards, "sideboard", deckCard), cards);
+  assert.equal(buildDeckPayload({ name: "Deck", faction: "red", protagonist: null, ...cards, backgroundImage: null }).sideboard, undefined);
 });
 
 test("moving a copy between sections inserts it at the previewed position", () => {

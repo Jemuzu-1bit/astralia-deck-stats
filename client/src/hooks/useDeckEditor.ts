@@ -4,7 +4,7 @@ import { getCardFaces } from "../services/cardDataService";
 import type { Card } from "../types/Card";
 import type { Deck, DeckCover, DeckEntry } from "../types/Deck";
 import { saveLocalDeck } from "../services/deckService";
-import { addDeckCard, buildDeckPayload, canAddDeckCard, changeSelectionPrinting, getCardDeckSection, getDeckCardCopyLimit, moveSelectedCard, otherDeckSection, removeFromSelection, transferDeckCard, type CardSelection, type DeckCardSection, type DeckCardSelections, type DeckSection, type SelectedCard } from "../domain/deckBuilder";
+import { addDeckCard, buildDeckPayload, canAddDeckCard, changeSelectionPrinting, getCardDeckSection, getDeckCardCopyLimit, moveSelectedCard, nonEmptySideboard, otherDeckSection, removeFromSelection, transferDeckCard, type CardSelection, type DeckCardSection, type DeckCardSelections, type DeckSection, type SelectedCard } from "../domain/deckBuilder";
 import { readDeckCover } from "../domain/deckCover";
 import { useDeckCardOptions } from "../hooks/useDeckCardOptions";
 import { useCardPreview } from "./useCardPreview";
@@ -18,7 +18,7 @@ function loadSelection(section: DeckCardSection, entries: DeckEntry[], faces: { 
     const identity = getCardIdentity(front);
     const copies = copiesByIdentity.get(identity) ?? 0;
     const qty = Math.min(getDeckCardCopyLimit(front) - copies, entries[index].qty);
-    if (qty <= 0 && (section !== "sideboard" || entries[index].qty !== 0)) return;
+    if (qty <= 0) return;
     selection[front.id] = { card: front, qty: (selection[front.id]?.qty ?? 0) + qty };
     copiesByIdentity.set(identity, copies + qty);
   });
@@ -108,7 +108,7 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
       };
 
     const tryPrefill = async () => {
-      const sideboard = initialDeck.sideboard ?? [];
+      const sideboard = nonEmptySideboard(initialDeck.sideboard) ?? [];
       const [protagonistFaces, personaFaces, deckFaces, sideboardFaces] = await Promise.all([
         initialDeck.protagonist
           ? getCardFaces(initialDeck.protagonist)
@@ -171,15 +171,9 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
       const printing = entries[card.id]?.qty ? card : Object.values(entries)
         .find(item => item.qty > 0 && getCardPrintingGroup(item.card) === groupId)?.card;
       if (!printing) return current;
-      const selection = removeFromSelection(entries, printing, section === "sideboard");
+      const selection = removeFromSelection(entries, printing);
       return selection === current[section] ? current : { ...current, [section]: selection };
     });
-  };
-
-  const discardEmptySideboardCard = (card: Card) => {
-    setDeckSelections(current => current.sideboard[card.id]?.qty === 0
-      ? { ...current, sideboard: removeFromSelection(current.sideboard, card) }
-      : current);
   };
 
   const moveCard = (from: DeckCardSection, to: DeckCardSection, card: Card, insertionIndex: number) => {
@@ -224,5 +218,5 @@ export function useDeckEditor({ initialDeck, initialFaction, onSaved, onClose, s
     }
   };
 
-  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, discardEmptySideboardCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
+  return { selectedFaction, setSelectedFaction, deckName, setDeckName, description, setDescription, backgroundImage, cover: activeCover, coverCard, coverCards, changeCover, cardOptions, protagonistSelection, deckSelections, detailCard, openCardDetails, closeCardDetails, onPrevious, onNext, preferredPrintings, choosePrinting, canAddCard, addCard, removeCard, moveCard, handleSave, saving, saveError, loadingDeck, loadError };
 }

@@ -1,16 +1,26 @@
 import type { Deck, DeckEntry } from "../types/Deck";
 import { getCardPrintingGroup, readCardData } from "../data/cardDataReader.ts";
-import { withoutSideboard } from "../domain/deckBuilder.ts";
+import { nonEmptySideboard, withoutSideboard } from "../domain/deckBuilder.ts";
 import { deflateToBase64Url, inflateBase64Url, parseLocalSharePayload, type LocalSharePayloadV2 } from "./deckShareCodec.ts";
 
 const STORAGE_KEY = "astralia.decks";
+
+function cleanSideboard(deck: Deck): Deck {
+  if (!deck.sideboard) return deck;
+  const sideboard = nonEmptySideboard(deck.sideboard);
+  if (sideboard?.length === deck.sideboard.length) return deck;
+  const cleaned = { ...deck };
+  if (sideboard) cleaned.sideboard = sideboard;
+  else delete cleaned.sideboard;
+  return cleaned;
+}
 
 function loadAll(): Deck[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return [];
     const parsed = JSON.parse(raw) as Deck[];
-    return Array.isArray(parsed) ? parsed : [];
+    return Array.isArray(parsed) ? parsed.map(cleanSideboard) : [];
   } catch {
     return [];
   }
@@ -59,7 +69,7 @@ export function getDeck(id: string): Deck | undefined {
 
 export function createDeck(input: Omit<Deck, "id" | "updatedAt">): Deck {
   const decks = loadAll();
-  const deck: Deck = { ...input, id: genId(), updatedAt: Date.now() };
+  const deck = cleanSideboard({ ...input, id: genId(), updatedAt: Date.now() });
   decks.push(deck);
   saveAll(decks);
   return deck;
@@ -68,7 +78,7 @@ export function createDeck(input: Omit<Deck, "id" | "updatedAt">): Deck {
 export function updateDeck(deck: Deck): Deck {
   const decks = loadAll();
   const idx = decks.findIndex((d) => d.id === deck.id);
-  const next = { ...deck, updatedAt: Date.now() };
+  const next = cleanSideboard({ ...deck, updatedAt: Date.now() });
   if (idx >= 0) decks[idx] = next; else decks.push(next);
   saveAll(decks);
   return next;
