@@ -27,11 +27,12 @@ export function Inspector({ card, onClose }: { card: Card | null; onClose: () =>
   </aside>;
 }
 
-export function ContextMenu({ x, y, initialPanel, touch = false, onInspect, onChooseCombat, placement, revealState, faceDown, statValues, counters, controlLabel, onPlayAction, onAdjustFrazzle, onSetStat, onRemoveStat, onCounterAdjust, onCounterRemove, onSwapWithMain, onStartAttach, onChooseTarget, onClearTarget, onFlip, onToggleFaceDown, onGiveControl, onMove, onToggleReveal, onClose }: {
+export function ContextMenu({ x, y, initialPanel, touch = false, deckOnly = false, onInspect, onChooseCombat, placement, revealState, faceDown, statValues, counters, controlLabel, onPlayAction, onAdjustFrazzle, onSetStat, onRemoveStat, onCounterAdjust, onCounterRemove, onSwapWithMain, onStartAttach, onChooseTarget, onClearTarget, onFlip, onToggleFaceDown, onGiveControl, onMove, onToggleReveal, onClose }: {
   x: number;
   y: number;
   initialPanel?: CardMenuPanel;
   touch?: boolean;
+  deckOnly?: boolean;
   onInspect?: () => void;
   onChooseCombat?: (action: CombatAction) => void;
   placement?: { battleSlotCount: number; onPlace: (zone: "battle" | "protagonist", slot?: number) => void };
@@ -84,7 +85,7 @@ export function ContextMenu({ x, y, initialPanel, touch = false, onInspect, onCh
     return () => { window.removeEventListener("pointerdown", close); window.removeEventListener("keydown", closeOnEscape); };
   }, [onClose]);
 
-  return <div ref={menuRef} tabIndex={showCounters ? -1 : undefined} className={`${styles.contextMenu} ${selectedStat || showCounters ? styles.deckMenu : ""} ${touch ? styles.touchMenu : ""}`} role="menu" aria-label="Card actions" style={touch ? undefined : { left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedStat ? 175 : showCounters ? 340 : onMove ? 410 : 150))) }} onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => {
+  return <div ref={menuRef} tabIndex={showCounters ? -1 : undefined} className={`${styles.contextMenu} ${selectedStat || showCounters ? styles.deckMenu : ""} ${touch ? styles.touchMenu : ""}`} role="menu" aria-label="Card actions" style={touch ? undefined : { left: Math.max(8, Math.min(x, window.innerWidth - 235)), top: Math.max(8, Math.min(y, window.innerHeight - (selectedStat ? 175 : showCounters ? 340 : onMove && !deckOnly ? 410 : 150))) }} onPointerDown={(event) => event.stopPropagation()} onKeyDown={(event) => {
     if (!showCounters || event.target instanceof HTMLElement && event.target.closest("input, textarea")) return;
     const key = normalizeShortcut(event.nativeEvent);
     const index = Array.from({ length: 7 }, (_, i) => COUNTER_KEYS[`preset${i + 1}` as keyof typeof COUNTER_KEYS]).indexOf(key || "");
@@ -204,13 +205,15 @@ export function ContextMenu({ x, y, initialPanel, touch = false, onInspect, onCh
     {onGiveControl && <button type="button" role="menuitem" onClick={onGiveControl}>{controlLabel} <kbd>{CARD_KEYS.control}</kbd></button>}
     {revealState !== undefined && <button type="button" role="menuitem" onClick={onToggleReveal}>{revealState ? "Hide card" : "Reveal card"} <kbd>{CARD_KEYS.reveal}</kbd></button>}
     {onMove && <>
-      <hr />
+      {!deckOnly && <hr />}
       <button type="button" role="menuitem" onClick={() => onMove("deck", "top")}>Top of deck <kbd>{CARD_KEYS.deckTop}</kbd></button>
       <button type="button" role="menuitem" onClick={() => onMove("deck", "bottom")}>Bottom of deck <kbd>{CARD_KEYS.deckBottom}</kbd></button>
+      {!deckOnly && <>
       <button type="button" role="menuitem" onClick={() => onMove("oblivion")}>Oblivion <kbd>{CARD_KEYS.oblivion}</kbd></button>
       <button type="button" role="menuitem" onClick={() => onMove("persona")}>Persona <kbd>{CARD_KEYS.persona}</kbd></button>
       <button type="button" role="menuitem" onClick={() => onMove("hand")}>Hand <kbd>{CARD_KEYS.hand}</kbd></button>
       <button type="button" role="menuitem" onClick={() => onMove("graveyard")}>Graveyard <kbd>{CARD_KEYS.graveyard}</kbd></button>
+      </>}
     </>}
     </>}
   </div>;

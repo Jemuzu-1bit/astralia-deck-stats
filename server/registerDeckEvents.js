@@ -1,4 +1,14 @@
-import { REQUESTABLE_DECK_ACTIONS, performDeckAction, makeId } from "./gameTable.js";
+import { REQUESTABLE_DECK_ACTIONS, performDeckAction, makeId, syncCardLists } from "./gameTable.js";
+
+export function pruneDeckInspection(room) {
+  const result = room?.deckRequestResult;
+  if (!result?.inspectedUids) return;
+  const owner = result.fromRole === "host" ? room.guest : room.host;
+  const present = new Set(owner?.table?.deck.map(({ uid }) => uid));
+  // Keep the remaining references at their original indices. A card that left the deck
+  // needs a new inspection even if it is later put back.
+  result.inspectedUids = result.inspectedUids.map((uid) => present.has(uid) ? uid : null);
+}
 
 export function registerDeckEvents(socket, { currentRoom, currentPlayer, emitState }) {
   socket.on("game:deckAction", (payload) => {
@@ -9,6 +19,9 @@ export function registerDeckEvents(socket, { currentRoom, currentPlayer, emitSta
       if (!player.table.deck.length) return;
       if (action === "look" && (!Number.isInteger(payload?.count) || payload.count < 1 || payload.count > player.table.deck.length)) return;
     } else if (!performDeckAction(player, action, Number(payload?.count))) return;
+    if (action === "shuffle" && room.deckRequestResult?.inspectedUids && room.deckRequestResult.fromRole !== player.role) {
+      room.deckRequestResult = null;
+    }
     room.lastActivity = Date.now(); emitState(room);
   });
   socket.on("game:requestDeckAction", (payload) => {
@@ -36,16 +49,37 @@ export function registerDeckEvents(socket, { currentRoom, currentPlayer, emitSta
     if (!requester?.table) return;
     if (payload.accepted && (player.table.deck.length === 0
       || (request.count !== null && request.count > player.table.deck.length))) return;
-    let cards;
+    const result = { ...request, accepted: payload.accepted };
     if (payload.accepted) {
       if (request.action === "look" || request.action === "search") {
         const deck = player.table.deck;
         const inspected = request.action === "look" ? deck.slice(0, request.count) : deck;
-        cards = inspected.map(({ id, flipped }) => ({ id, flipped }));
+        if (payload.allowReorder === true) result.inspectedUids = inspected.map(({ uid }) => uid);
+        else result.cards = inspected.map(({ id, flipped }) => ({ id, flipped }));
       } else if (!performDeckAction(player, request.action, request.count, requester)) return;
     }
     room.deckRequest = null;
-    room.deckRequestResult = { ...request, accepted: payload.accepted, ...(cards ? { cards } : {}) };
+    room.deckRequestResult = result;
+    room.lastActivity = Date.now(); emitState(room);
+  });
+  socket.on("game:moveInspectedDeckCard", (payload) => {
+    const room = currentRoom(socket); const requester = currentPlayer(socket, room);
+    const result = room?.deckRequestResult;
+    const { requestId, cardIndex, position } = payload ?? {};
+    if (!room?.started || !requester?.table || !result?.accepted || result.fromRole !== requester.role
+      || result.id !== requestId || !Number.isInteger(cardIndex) || cardIndex < 0
+      || (position !== "top" && position !== "bottom")) return;
+    const uid = result.inspectedUids?.[cardIndex];
+    if (!uid) return;
+    const owner = requester.role === "host" ? room.guest : room.host;
+    if (!owner?.table) return;
+    const deck = owner.table.deck;
+    const index = deck.findIndex((card) => card.uid === uid);
+    if (index < 0 || index === (position === "top" ? 0 : deck.length - 1)) return;
+    const [card] = deck.splice(index, 1);
+    if (position === "top") deck.unshift(card);
+    else deck.push(card);
+    syncCardLists(owner);
     room.lastActivity = Date.now(); emitState(room);
   });
   socket.on("game:cancelDeckAction", (payload) => {

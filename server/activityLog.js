@@ -5,7 +5,7 @@ export const MAX_ACTIVITY_ENTRIES = 1000;
 const zones = { hand: "hand", deck: "deck", persona: "Persona", graveyard: "Graveyard", oblivion: "Oblivion", action: "Action area", battle: "Battle", protagonist: "Protagonist" };
 const events = new Set([
   "lobby:startRequest", "game:chooseStarter", "game:endTurn", "game:deckAction",
-  "game:requestDeckAction", "game:respondDeckAction", "game:cancelDeckAction",
+  "game:requestDeckAction", "game:respondDeckAction", "game:cancelDeckAction", "game:moveInspectedDeckCard",
   "game:setFrazzle", "game:setStat", "game:adjustCounter", "game:updateFragments",
   "game:playAction", "game:moveCard", "game:giveCardControl", "game:swapSlotCard",
   "game:attachCard", "game:revealCard", "game:flipCard", "game:setFaceDown",
@@ -59,7 +59,7 @@ export function appendActivity(room, before, actorId, event, payload, now) {
   const after = activityContext(room, actorId, event, payload);
   if (!after) return;
   // Some handlers accept an unchanged value; these are not new actions.
-  if (event !== "game:deckAction" && JSON.stringify(before) === JSON.stringify(after)) return;
+  if (event !== "game:deckAction" && event !== "game:moveInspectedDeckCard" && JSON.stringify(before) === JSON.stringify(after)) return;
   const source = cardLabel(before.source);
   const target = cardLabel(before.target);
   const visibleSource = cardLabel(after.source);
@@ -75,6 +75,7 @@ export function appendActivity(room, before, actorId, event, payload, now) {
     case "game:requestDeckAction": text = `requested to ${deckAction(after.request.action, after.request.count, "the opponent's deck")}`; break;
     case "game:respondDeckAction": text = `${payload.accepted ? "accepted" : "declined"} ${request.fromName}'s request to ${deckAction(request.action, request.count, "their deck")}`; break;
     case "game:cancelDeckAction": text = `cancelled the request to ${deckAction(request.action, request.count, "the opponent's deck")}`; break;
+    case "game:moveInspectedDeckCard": text = `moved a viewed card to the ${payload.position} of the opponent's deck`; break;
     case "game:moveCard": {
       const label = before.source.zone === "hand" || before.source.zone === "deck" ? visibleSource : source;
       const destination = payload.slotPosition ? `the ${payload.slotPosition} slot in ${location(after.source)}` : location(after.source);

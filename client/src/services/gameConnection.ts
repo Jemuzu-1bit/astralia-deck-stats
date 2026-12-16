@@ -27,6 +27,7 @@ export interface GameCard {
 }
 
 export type GameZone = "hand" | "deck" | "persona" | "graveyard" | "oblivion" | "action" | "battle" | "protagonist";
+export type DeckPosition = "top" | "bottom";
 export type DeckAction = "shuffle" | "draw" | "discard" | "oblivion";
 export type RequestedDeckAction = DeckAction | "look" | "search";
 export interface DeckRequest {
@@ -36,7 +37,7 @@ export interface DeckRequest {
   action: RequestedDeckAction;
   count: number | null;
 }
-export type DeckRequestResult = DeckRequest & { accepted: boolean; cards?: Array<Pick<GameCard, "id" | "flipped">> };
+export type DeckRequestResult = DeckRequest & { accepted: boolean; cards?: Array<Pick<GameCard, "id" | "flipped"> & { moveIndex?: number }> };
 
 export interface GameTable {
   hand: GameCard[];
@@ -556,7 +557,10 @@ export class GameConnection {
   swapSlotCard(uid: string, targetUid?: string) { this.sendAction("game:swapSlotCard", { uid, targetUid }); }
   deckAction(action: RequestedDeckAction, count?: number) { this.sendAction("game:deckAction", { action, count }); }
   requestDeckAction(action: RequestedDeckAction, count?: number) { this.sendAction("game:requestDeckAction", { action, count }); }
-  respondDeckAction(id: string, accepted: boolean) { this.sendAction("game:respondDeckAction", { id, accepted }); }
+  respondDeckAction(id: string, accepted: boolean, allowReorder: boolean) { this.sendAction("game:respondDeckAction", { id, accepted, allowReorder }); }
+  moveInspectedDeckCard(requestId: string, cardIndex: number, position: DeckPosition) {
+    this.sendAction("game:moveInspectedDeckCard", { requestId, cardIndex, position });
+  }
   cancelDeckAction(id: string) { this.sendAction("game:cancelDeckAction", { id }); }
   setCardRevealed(uid: string, revealed: boolean) { this.sendAction("game:revealCard", { uid, revealed }); }
   flipCard(uid: string) { this.sendAction("game:flipCard", { uid }); }

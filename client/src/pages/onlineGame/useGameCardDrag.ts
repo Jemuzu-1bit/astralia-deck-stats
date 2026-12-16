@@ -1,11 +1,17 @@
 import { KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { gameConnection, type GameTable } from "../../services/gameConnection";
+import { gameConnection, type DeckPosition, type GameTable } from "../../services/gameConnection";
 import { getSlotPreview, isSameSlotPreview, type CardDragPreview, type DraggedGameCard, type GameDrop } from "./cardDrag";
 import { findSlottedCard, tableCards } from "./model";
 import { useCardMotion, type DropOrigin } from "./useCardMotion";
 
-export function useGameCardDrag(rootRef: RefObject<HTMLDivElement | null>, table: GameTable, enabled: boolean, onPickup: () => void) {
+export function useGameCardDrag(
+  rootRef: RefObject<HTMLDivElement | null>,
+  table: GameTable,
+  enabled: boolean,
+  onPickup: () => void,
+  moveInspectedCard: (uid: string, position: DeckPosition, requestId: string) => boolean,
+) {
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { distance: 6 } }),
     useSensor(TouchSensor, { activationConstraint: { delay: 200, tolerance: 6 } }),
@@ -45,7 +51,7 @@ export function useGameCardDrag(rootRef: RefObject<HTMLDivElement | null>, table
   };
 
   const onDragOver = ({ over }: DragOverEvent) => {
-    if (!source.current) return;
+    if (!source.current || source.current.surface === "deck-inspection") return;
     const next = getSlotPreview(table, source.current.uid, over?.data.current?.target as GameDrop | undefined);
     if (isSameSlotPreview(next, preview)) return;
     captureCards();
@@ -57,6 +63,16 @@ export function useGameCardDrag(rootRef: RefObject<HTMLDivElement | null>, table
     if (!card) return;
     const rect = overlayRef.current?.getBoundingClientRect();
     const origin = rect ? { uid: card.uid, surface: card.surface, rect } : undefined;
+    if (card.surface === "deck-inspection" || target?.inspectionId) {
+      captureCards(origin);
+      if (enabled && card.surface === "deck-inspection" && target?.inspectionId && target.position) {
+        moveInspectedCard(card.uid, target.position, target.inspectionId);
+      }
+      setPreview(null);
+      source.current = null;
+      setActive(null);
+      return;
+    }
     const slotted = findSlottedCard(table, card.uid);
     const sameSlot = slotted && slotted.zone === target?.zone && slotted.slot === target.slot;
     const slotPreview = getSlotPreview(table, card.uid, target);

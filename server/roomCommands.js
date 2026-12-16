@@ -2,7 +2,7 @@ import { publicState } from "./roomState.js";
 import { cardInstance, dealOpeningHand, makeId } from "./gameTable.js";
 import { isFragmentImage } from "./cardStats.js";
 import { registerCardEvents } from "./registerCardEvents.js";
-import { registerDeckEvents } from "./registerDeckEvents.js";
+import { pruneDeckInspection, registerDeckEvents } from "./registerDeckEvents.js";
 import { startingPlayer } from "./turnOrder.js";
 import { maintainRoom, renewPresence, memberIds } from "./roomLifecycle.js";
 import { activityContext, appendActivity } from "./activityLog.js";
@@ -354,7 +354,10 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
     const before = activityContext(current, socket.id, event, payload);
     commandChanged = false;
     handlers.get(event)?.(payload);
-    if (commandChanged) appendActivity(current, before, socket.id, event, payload, now);
+    if (commandChanged) {
+      pruneDeckInspection(current);
+      appendActivity(current, before, socket.id, event, payload, now);
+    }
   }
   if (current) {
     if (event !== "disconnect" && event !== "maintenance") renewPresence(current, socket.id, now);

@@ -391,6 +391,8 @@ test("approved deck inspections show the requester a private snapshot of the agr
   room = await f.read();
   const requesterState = publicState(room, f.actors.host.id);
   assert.deepEqual(requesterState.deckRequestResult.cards, expected.slice(0, 2));
+  await f.command("host", "game:moveInspectedDeckCard", { requestId: id, cardIndex: 1, position: "top" });
+  assert.deepEqual((await f.read()).guest.table.deck, guest.table.deck, "an inspection without reorder approval is read-only");
   assert.deepEqual(requesterState.guest.table.deck, []);
   assert.deepEqual(room.guest.table.deck, guest.table.deck);
   assert.deepEqual(room.host.table, before.host.table);
@@ -408,6 +410,68 @@ test("approved deck inspections show the requester a private snapshot of the agr
   room = await f.read();
   assert.deepEqual(publicState(room, f.actors.host.id).deckRequestResult.cards, expected.slice(1));
   assert.equal(publicState(room, f.actors.viewer.id).deckRequestResult, null);
+});
+
+test("the requester can reorder only cards covered by the current deck inspection approval", async () => {
+  const f = await fixture();
+  const before = await f.read();
+  const ownerDeck = before.guest.table.deck;
+  await f.command("host", "game:requestDeckAction", { action: "look", count: 2 });
+  let room = await f.read();
+  const requestId = room.deckRequest.id;
+  const move = (role, cardIndex, position, id = requestId) =>
+    f.command(role, "game:moveInspectedDeckCard", { requestId: id, cardIndex, position });
+  await move("host", 0, "bottom");
+  assert.deepEqual((await f.read()).guest.table.deck, ownerDeck);
+
+  await f.command("guest", "game:respondDeckAction", { id: requestId, accepted: true, allowReorder: true });
+  room = await f.read();
+  const hostResult = (current) => publicState(current, f.actors.host.id).deckRequestResult;
+  assert.deepEqual(hostResult(room).cards, ownerDeck.slice(0, 2).map(({ id, flipped }, moveIndex) => ({ id, flipped, moveIndex })));
+  assert.equal(hostResult(room).inspectedUids, undefined);
+  for (const role of ["guest", "viewer"]) assert.equal(publicState(room, f.actors[role].id).deckRequestResult, null);
+  const activityCount = room.activityLog.length;
+  await move("guest", 0, "bottom");
+  await move("viewer", 0, "bottom");
+  await move("host", 2, "top");
+  await move("host", 0, "bottom", "invalid-request");
+  await move("host", 0, "hand");
+  await move("host", 0, "top");
+  room = await f.read();
+  assert.deepEqual(room.guest.table.deck, ownerDeck);
+  assert.equal(room.activityLog.length, activityCount);
+
+  await move("host", 0, "bottom");
+  room = await f.read();
+  assert.deepEqual(room.guest.table.deck, [...ownerDeck.slice(1), ownerDeck[0]]);
+  assert.deepEqual(room.host.table, before.host.table);
+  assert.deepEqual(hostResult(room).cards.map(({ moveIndex }) => moveIndex), [1, 0]);
+  assert.match(room.activityLog.at(-1).text, /viewed card to the bottom/);
+  assert.ok(!JSON.stringify(room.activityLog).includes(ownerDeck[0].id));
+  await move("host", 0, "top");
+  assert.deepEqual((await f.read()).guest.table.deck, ownerDeck);
+
+  await f.command("guest", "game:deckAction", { action: "draw", count: 1 });
+  await f.command("guest", "game:moveCard", { uid: ownerDeck[0].uid, to: "deck", position: "top" });
+  await move("host", 0, "bottom");
+  room = await f.read();
+  assert.deepEqual(room.guest.table.deck.map(({ uid }) => uid), ownerDeck.map(({ uid }) => uid));
+  assert.deepEqual(hostResult(room).cards.map(({ moveIndex }) => moveIndex), [1]);
+
+  await f.command("guest", "game:deckAction", { action: "shuffle" });
+  room = await f.read();
+  assert.equal(hostResult(room), null);
+  await move("host", 1, "bottom");
+  assert.deepEqual((await f.read()).guest.table.deck, room.guest.table.deck);
+
+  await f.command("host", "game:requestDeckAction", { action: "search" });
+  room = await f.read();
+  const searchId = room.deckRequest.id;
+  await f.command("guest", "game:respondDeckAction", { id: searchId, accepted: true, allowReorder: true });
+  await move("host", room.guest.table.deck.length - 1, "top", searchId);
+  const searched = await f.read();
+  assert.equal(searched.guest.table.deck[0].uid, room.guest.table.deck.at(-1).uid);
+  assert.equal(publicState(searched, f.actors.viewer.id).deckRequestResult, null);
 });
 
 test("approved discards and Oblivion requests use the deck owner's zones", async () => {

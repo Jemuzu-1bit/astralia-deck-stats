@@ -1,10 +1,10 @@
 import { createContext, useId } from "react";
 import { useDroppable, type CollisionDetection } from "@dnd-kit/core";
-import type { GameCard, GameTable, GameZone } from "../../services/gameConnection";
+import type { DeckPosition, GameCard, GameTable, GameZone } from "../../services/gameConnection";
 import { findSlottedCard } from "./model";
 
 type SlotPosition = "main" | "sub";
-export type GameDrop = { zone: GameZone; slot?: number; position?: "top" | "bottom"; targetUid?: string; slotPosition?: SlotPosition };
+export type GameDrop = { zone: GameZone; slot?: number; position?: DeckPosition; inspectionId?: string; targetUid?: string; slotPosition?: SlotPosition };
 export type CardDragPreview =
   | { kind: "reorder"; uid: string; targetUid: string }
   | { kind: "placement"; uid: string; zone: "battle" | "protagonist"; slot?: number; slotPosition: SlotPosition };

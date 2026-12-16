@@ -2,7 +2,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, typ
 import { createPortal } from "react-dom";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
-import { gameConnection, type DeckAction, type GameConnectionStatus, type LobbyState, type RequestedDeckAction } from "../services/gameConnection";
+import { gameConnection, type DeckAction, type DeckPosition, type GameConnectionStatus, type LobbyState, type RequestedDeckAction } from "../services/gameConnection";
 import type { Card } from "../types/Card";
 import ArchiveIcon from "../components/ArchiveIcon";
 import ShortcutSettings from "../components/ShortcutSettings";
@@ -36,8 +36,8 @@ function HandDock({ target, ...props }: ComponentPropsWithoutRef<"section"> & { 
   return <section {...drop} {...props} />;
 }
 
-function DeckDropTarget({ position }: { position: "top" | "bottom" }) {
-  const drop = useGameDrop({ zone: "deck", position });
+function DeckDropTarget({ position, inspectionId }: { position: DeckPosition; inspectionId?: string }) {
+  const drop = useGameDrop({ zone: "deck", position, inspectionId });
   return <div {...drop}>Drop on {position}</div>;
 }
 
@@ -152,6 +152,17 @@ export default function OnlineGamePage() {
   const opponentVote = !isSpectator && opponent ? state.startVotes?.[opponent.role] : null;
   const myTable = useMemo(() => playerTable(me), [me]);
   const opponentTable = useMemo(() => playerTable(opponent), [opponent]);
+  const approval = state.deckRequestResult;
+  const opponentDeckResult = !isSpectator && openDeck?.kind === "opponent" && approval?.id === openDeck.requestId ? approval : null;
+  const opponentDeckCards = useMemo(() => opponentDeckResult?.cards?.map((card, index) => ({
+    ...card, uid: `deck-preview:${opponentDeckResult.id}:${card.moveIndex ?? index}`, frazzle: 0,
+  })), [opponentDeckResult]);
+  const moveInspectedCard = useCallback((uid: string, position: DeckPosition, requestId = opponentDeckResult?.id) => {
+    const moveIndex = opponentDeckCards?.find((card) => card.uid === uid)?.moveIndex;
+    if (!requestId || requestId !== opponentDeckResult?.id || moveIndex === undefined) return false;
+    gameConnection.moveInspectedDeckCard(requestId, moveIndex, position);
+    return true;
+  }, [opponentDeckCards, opponentDeckResult?.id]);
   const cardDrag = useGameCardDrag(rootRef, myTable, !isSpectator && Boolean(me?.table), () => {
     setAttachingUid(null);
     setTargetingUid(null);
@@ -159,14 +170,14 @@ export default function OnlineGamePage() {
     setMenu(null);
     setDeckMenu(null);
     setInspectedCard(null);
-  });
+  }, moveInspectedCard);
   const dragging = Boolean(cardDrag.active);
   const { captureUpdate } = cardDrag;
   useEffect(() => {
     const offState = gameConnection.onState((next) => {
       const previous = displayedState.current;
-      if (JSON.stringify([previous.host?.table, previous.guest?.table])
-        !== JSON.stringify([next.host?.table, next.guest?.table])) captureUpdate();
+      if (JSON.stringify([previous.host?.table, previous.guest?.table, previous.deckRequestResult?.cards])
+        !== JSON.stringify([next.host?.table, next.guest?.table, next.deckRequestResult?.cards])) captureUpdate();
       const approval = next.deckRequestResult;
       if (!isSpectator && approval?.accepted && approval.id !== previous.deckRequestResult?.id) {
         if (approval.cards) {
@@ -212,11 +223,7 @@ export default function OnlineGamePage() {
     : EMPTY_TABLE.hand;
   const ownerLabel = (owner: "self" | "opponent") => isSpectator ? (owner === "self" ? me?.name || "Host" : opponent?.name || "Guest") : owner === "self" ? "Your" : "Opponent";
   const slotLabel = openSlot ? `${ownerLabel(openSlot.owner)} ${openSlot.zone === "protagonist" ? "Protagonist" : `Battle slot ${(openSlot.slot ?? 0) + 1}`}` : "";
-  const approval = state.deckRequestResult;
-  const opponentDeckResult = !isSpectator && openDeck?.kind === "opponent" && approval?.id === openDeck.requestId ? approval : null;
-  const opponentDeckCards = useMemo(() => opponentDeckResult?.cards?.map((card, index) => ({
-    ...card, uid: `deck-preview:${opponentDeckResult.id}:${index}`, frazzle: 0,
-  })), [opponentDeckResult]);
+  const opponentDeckMovable = Boolean(opponentDeckCards?.some(({ moveIndex }) => moveIndex !== undefined));
   const peekedUids = openDeck?.kind === "look" ? openDeck.uids : null;
   const peekedUidSet = useMemo(() => peekedUids === null ? undefined : new Set(peekedUids), [peekedUids]);
   const searchingOpponentDeck = opponentDeckResult?.action === "search" && openDeck?.kind === "opponent";
@@ -224,7 +231,8 @@ export default function OnlineGamePage() {
   const viewingOwnDeck = openDeck?.kind === "look" || openDeck?.kind === "search";
   const railCards = opponentDeckCards ?? (viewingOwnDeck ? myTable.deck : openSlot ? slotCards : openZone ? openCards : myTable.hand);
   const railMovable = !opponentDeckCards && !isSpectator && Boolean(me?.table) && (!openZone || openZone.owner === "self") && (!openSlot || openSlot.owner === "self");
-  useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded });
+  useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded });
+  const inspectedMenuCard = menu && opponentDeckCards?.find((card) => card.uid === menu.uid && card.moveIndex !== undefined);
   const menuCard = menu ? tableCards(myTable).find((card) => card.uid === menu.uid) : undefined;
   const menuHandCard = menu ? myTable.hand.find((card) => card.uid === menu.uid) : undefined;
   const menuDeckCard = menu ? myTable.deck.find((card) => card.uid === menu.uid) : undefined;
@@ -235,7 +243,7 @@ export default function OnlineGamePage() {
     && (!menuSlottedCard || (menuSlottedCard.index === 0 && !menuSlottedCard.card.isProtagonist));
   const opponentDeckTitle = opponentDeckCards && (searchingOpponentDeck
     ? `Opponent deck search · ${opponentDeckCards.length} cards`
-    : `Opponent deck · Top ${opponentDeckCards.length} ${opponentDeckCards.length === 1 ? "card" : "cards"}`);
+    : `Opponent deck · ${opponentDeckCards.length} viewed`);
   const railTitle = opponentDeckTitle || (peekedUids !== null ? `Deck · ${myTable.deck.length} cards · ${myTable.deck.filter((card) => peekedUidSet?.has(card.uid)).length} viewed`
     : deckSearchQuery !== null ? `Deck search · ${myTable.deck.length} cards`
       : openSlot ? `${slotLabel} · ${slotCards.length}`
@@ -352,9 +360,10 @@ export default function OnlineGamePage() {
   const deckRequestResult = !isSpectator && state.deckRequestResult?.id !== dismissedDeckResultId ? state.deckRequestResult : null;
   const canAcceptDeckRequest = Boolean(incomingDeckRequest && myTable.deck.length > 0
     && (incomingDeckRequest.count === null || incomingDeckRequest.count <= myTable.deck.length));
+  const canApproveReorder = incomingDeckRequest?.action === "look" || incomingDeckRequest?.action === "search";
   const respondToDeckRequest = (accepted: boolean) => {
     if (!incomingDeckRequest) return;
-    gameConnection.respondDeckAction(incomingDeckRequest.id, accepted);
+    gameConnection.respondDeckAction(incomingDeckRequest.id, accepted, accepted && canApproveReorder);
   };
 
   return <DndContext
@@ -423,7 +432,7 @@ export default function OnlineGamePage() {
     {showReconnectNotice && <div className={styles.deckRequestNotice} role="status">Reconnecting to game… Your actions will resume automatically.</div>}
     {error && <div className={styles.deckRequestNotice} role="alert">{error}</div>}
     {incomingDeckRequest && <div className={styles.deckRequestNotice} role="dialog" aria-label="Opponent deck request">
-      <span><strong>{incomingDeckRequest.fromName}</strong> asks for permission to {describeDeckRequest(incomingDeckRequest, "your")}.</span>
+      <span><strong>{incomingDeckRequest.fromName}</strong> asks for permission to {describeDeckRequest(incomingDeckRequest, "your")}{canApproveReorder ? " and move viewed cards to the top or bottom" : ""}.</span>
       <button type="button" onClick={() => respondToDeckRequest(true)} disabled={!canAcceptDeckRequest}>Accept</button>
       <button type="button" onClick={() => respondToDeckRequest(false)}>Decline</button>
     </div>}
@@ -530,7 +539,7 @@ export default function OnlineGamePage() {
         onMenu={showMenu}
       />
       <HandDock
-        data-card-surface="rail"
+        data-card-surface={opponentDeckCards ? "deck-inspection" : "rail"}
         data-deck-inspection={opponentDeckCards ? "" : undefined}
         className={`${styles.handDock} ${ownHandExpanded ? "" : styles.handDockCollapsed}`}
         aria-label={opponentDeckTitle || (viewingOwnDeck ? "Your deck" : openSlot ? `${slotLabel} cards` : openZone ? `${ZONE_NAMES[openZone.name]} cards` : isSpectator ? `${me?.name || "Host"} hand` : "Your hand")}
@@ -542,15 +551,15 @@ export default function OnlineGamePage() {
             <span>{railTitle}</span>
             <span className={styles.handDockAction}>{ownHandExpanded ? "Collapse" : "Expand"}</span>
           </button>
-          {railMovable && ownHandExpanded && <span className={styles.touchHint}>Tap for actions · Hold to drag</span>}
+          {(railMovable || opponentDeckMovable) && ownHandExpanded && <span className={styles.touchHint}>Tap for actions · Hold to drag</span>}
         </div>
         <div id="own-hand-panel" className={styles.handDockPanel} aria-hidden={!ownHandExpanded} inert={!ownHandExpanded}>
           <div className={styles.handDockPanelInner}>
             <div className={styles.handDockContent}>
         {(openZone || openSlot || viewingOwnDeck || opponentDeckCards) && <button className={styles.handDockBack} type="button" onClick={showHand}>← {isSpectator ? `${me?.name || "Host"} hand` : "Hand"} · {myTable.hand.length}</button>}
-        {peekedUids !== null && <div className={styles.deckDropTargets} aria-label="Deck order controls">
-          <DeckDropTarget position="top" />
-          <DeckDropTarget position="bottom" />
+        {(peekedUids !== null || opponentDeckMovable) && <div className={styles.deckDropTargets} aria-label={opponentDeckMovable ? "Opponent deck order controls" : "Deck order controls"}>
+          <DeckDropTarget position="top" inspectionId={opponentDeckResult?.id} />
+          <DeckDropTarget position="bottom" inspectionId={opponentDeckResult?.id} />
         </div>}
         {deckSearchQuery !== null && <label className={styles.deckSearchControl}>
           <span>Search Card</span>
@@ -583,8 +592,8 @@ export default function OnlineGamePage() {
           } : undefined}
           dragPreview={openSlot?.owner === "self" ? cardDrag.preview : null}
           onInspect={inspectOtherCard}
-          movable={railMovable}
-          onMenu={railMovable ? showMenu : undefined}
+          movable={railMovable || opponentDeckMovable}
+          onMenu={railMovable || opponentDeckMovable ? showMenu : undefined}
         />
         {!viewingOwnDeck && !opponentDeckCards && <FragmentDock fragments={myTable.fragments} imageId={me?.fragmentImageId} readOnly={isSpectator} />}
             </div>
@@ -613,6 +622,19 @@ export default function OnlineGamePage() {
         <FeedbackLink onOpen={() => setGameMenuOpen(false)} />
     </SettingsMenu>}
     {shortcutSettingsOpen && <ShortcutSettings onClose={() => setShortcutSettingsOpen(false)} />}
+    {menu && inspectedMenuCard && <ContextMenu
+      x={menu.x}
+      y={menu.y}
+      touch={menu.touch}
+      deckOnly
+      onInspect={menu.touch && menu.preview ? () => { inspectOtherCard(menu.preview ?? null); setMenu(null); } : undefined}
+      onMove={(_zone, position) => {
+        if (position) moveInspectedCard(inspectedMenuCard.uid, position);
+        setMenu(null);
+        setInspectedCard(null);
+      }}
+      onClose={() => setMenu(null)}
+    />}
     {menu && menuCard && <ContextMenu
       key={`${menu.uid}:${menu.x}:${menu.y}:${menu.panel ?? "actions"}:${Boolean(menu.touch)}`}
       x={menu.x}

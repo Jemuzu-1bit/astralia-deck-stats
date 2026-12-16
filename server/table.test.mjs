@@ -216,6 +216,23 @@ test("slot stacks, counters, and swaps remain synchronized and cannot modify the
     host.emit("game:cancelDeckAction", { id: lookRequest.id });
     await cancelledLook;
 
+    const inspectionRequested = waitForState(guest, (next) => next.deckRequest?.action === "look" && next.deckRequest.count === 1);
+    host.emit("game:requestDeckAction", { action: "look", count: 1 });
+    const inspection = await inspectionRequested;
+    const requestId = inspection.deckRequest.id;
+    const firstCard = inspection.guest.table.deck[0];
+    const inspectionApproved = waitForState(host, (next) => next.deckRequestResult?.id === requestId);
+    guest.emit("game:respondDeckAction", { id: requestId, accepted: true, allowReorder: true });
+    const approval = await inspectionApproved;
+    assert.deepEqual(approval.deckRequestResult.cards, [{ id: firstCard.id, flipped: firstCard.flipped, moveIndex: 0 }]);
+    assert.deepEqual(approval.guest.table.deck, []);
+    const movedToBottom = waitForState(guest, (next) => next.guest?.table?.deck.at(-1)?.uid === firstCard.uid);
+    host.emit("game:moveInspectedDeckCard", { requestId, cardIndex: 0, position: "bottom" });
+    assert.equal((await movedToBottom).deckRequestResult, null);
+    const movedBackToTop = waitForState(guest, (next) => next.guest?.table?.deck[0]?.uid === firstCard.uid);
+    host.emit("game:moveInspectedDeckCard", { requestId, cardIndex: 0, position: "top" });
+    await movedBackToTop;
+
     const tenFragments = waitForState(host, (next) => next.host?.table?.fragments?.length === 10);
     const opponentSeesFragments = waitForState(guest, (next) => next.host?.table?.fragments?.length === 10);
     for (let index = 0; index < 11; index += 1) host.emit("game:updateFragments", { action: "add" });

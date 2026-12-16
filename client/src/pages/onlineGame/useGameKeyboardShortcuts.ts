@@ -1,5 +1,5 @@
 import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "react";
-import { gameConnection, type GameTable, type LobbyPlayerState, type LobbyState } from "../../services/gameConnection";
+import { gameConnection, type DeckPosition, type GameTable, type LobbyPlayerState, type LobbyState } from "../../services/gameConnection";
 import type { Card } from "../../types/Card";
 import { normalizeShortcut, type ShortcutBindings } from "../gameShortcuts";
 import { findSlottedCard, tableCards, type CardMenuPanel, type CombatSelection, type CountedDeckAction, type OpenDeck, type OpenSlot, type OpenZone } from "./model";
@@ -24,6 +24,7 @@ type KeyboardOptions = {
   shortcutSettingsOpen: boolean;
   gameMenuOpen: boolean;
   dragging: boolean;
+  moveInspectedCard: (uid: string, position: DeckPosition) => boolean;
   setMenu: Dispatch<SetStateAction<CardMenuState | null>>;
   setDeckMenu: Dispatch<SetStateAction<DeckMenuState | null>>;
   setOpenZone: Dispatch<SetStateAction<OpenZone | null>>;
@@ -36,7 +37,7 @@ type KeyboardOptions = {
   setOwnHandExpanded: Dispatch<SetStateAction<boolean>>;
 };
 
-export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
+export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
   useEffect(() => {
     if (isSpectator || !state.started || !me?.table || shortcutSettingsOpen || gameMenuOpen || dragging) return;
     const onGameKeyDown = (event: KeyboardEvent) => {
@@ -157,7 +158,15 @@ export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator
       if (!element || !rootRef.current?.contains(element)) return;
       const uid = element.dataset.cardUid;
       const card = tableCards(myTable).find((item) => item.uid === uid);
-      if (!card) return;
+      if (!card) {
+        const position = shortcut === CARD_KEYS.deckTop ? "top" : shortcut === CARD_KEYS.deckBottom ? "bottom" : null;
+        if (uid && position && moveInspectedCard(uid, position)) {
+          event.preventDefault();
+          setMenu(null);
+          setInspectedCard(null);
+        }
+        return;
+      }
       const slotted = findSlottedCard(myTable, card.uid);
       const inHand = myTable.hand.some((item) => item.uid === card.uid);
       const inDeck = myTable.deck.some((item) => item.uid === card.uid);
@@ -245,5 +254,5 @@ export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator
     };
     window.addEventListener("keydown", onGameKeyDown);
     return () => window.removeEventListener("keydown", onGameKeyDown);
-  }, [isSpectator, state.started, me?.table, myTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setInspectedCard, setMenu, setOpenDeck, setOpenSlot, setOpenZone, setTargetingUid, setOwnHandExpanded]);
+  }, [isSpectator, state.started, me?.table, myTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setInspectedCard, setMenu, setOpenDeck, setOpenSlot, setOpenZone, setTargetingUid, setOwnHandExpanded]);
 }

@@ -32,6 +32,20 @@ function publicPlayer(player, viewerId, isSpectator, showProfile) {
     deckCount,
   };
 }
+function publicDeckResult(room, viewer) {
+  const result = room.deckRequestResult;
+  if (!viewer || result?.fromRole !== viewer.role) return null;
+  const { inspectedUids, ...publicResult } = result;
+  if (!inspectedUids) return publicResult;
+  const indices = new Map(inspectedUids.map((uid, index) => [uid, index]));
+  const owner = viewer.role === "host" ? room.guest : room.host;
+  const cards = owner?.table?.deck.flatMap(({ uid, id, flipped }) => {
+    const moveIndex = indices.get(uid);
+    return moveIndex === undefined ? [] : [{ id, flipped, moveIndex }];
+  }) ?? [];
+  return { ...publicResult, cards };
+}
+
 export function publicState(room, viewerId) {
   const viewer = [room.host, room.guest].find((player) => player?.socketId === viewerId);
   const isSpectator = !viewer && room.spectators.has(viewerId);
@@ -51,6 +65,6 @@ export function publicState(room, viewerId) {
     spectatorCount: room.spectators.size,
     activityLog: room.activityLog || [],
     deckRequest: viewer ? room.deckRequest || null : null,
-    deckRequestResult: viewer && room.deckRequestResult?.fromRole === viewer.role ? room.deckRequestResult : null,
+    deckRequestResult: publicDeckResult(room, viewer),
   };
 }
