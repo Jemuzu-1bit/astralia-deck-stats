@@ -32,13 +32,20 @@ export function registerDeckEvents(socket, { currentRoom, currentPlayer, emitSta
     const request = room?.deckRequest;
     if (!room?.started || !player?.table || !request || player.role === request.fromRole
       || request.id !== String(payload?.id || "") || typeof payload?.accepted !== "boolean") return;
+    const requester = room[request.fromRole];
+    if (!requester?.table) return;
     if (payload.accepted && (player.table.deck.length === 0
       || (request.count !== null && request.count > player.table.deck.length))) return;
-    room.deckRequest = null;
-    room.deckRequestResult = { ...request, accepted: payload.accepted };
-    if (payload.accepted && !["look", "search"].includes(request.action)) {
-      performDeckAction(player, request.action, request.count);
+    let cards;
+    if (payload.accepted) {
+      if (request.action === "look" || request.action === "search") {
+        const deck = player.table.deck;
+        const inspected = request.action === "look" ? deck.slice(0, request.count) : deck;
+        cards = inspected.map(({ id, flipped }) => ({ id, flipped }));
+      } else if (!performDeckAction(player, request.action, request.count, requester)) return;
     }
+    room.deckRequest = null;
+    room.deckRequestResult = { ...request, accepted: payload.accepted, ...(cards ? { cards } : {}) };
     room.lastActivity = Date.now(); emitState(room);
   });
   socket.on("game:cancelDeckAction", (payload) => {

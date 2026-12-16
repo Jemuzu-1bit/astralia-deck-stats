@@ -12,7 +12,7 @@ export function shuffle(cards) {
 }
 
 export const REQUESTABLE_DECK_ACTIONS = ["shuffle", "draw", "discard", "oblivion", "look", "search"];
-export function performDeckAction(player, action, count) {
+export function performDeckAction(player, action, count, drawer = player) {
   const { deck } = player.table;
   if (action === "shuffle") {
     shuffle(deck);
@@ -21,9 +21,20 @@ export function performDeckAction(player, action, count) {
     if (!Number.isInteger(count) || count < 1 || deck.length === 0) return false;
     const cards = deck.splice(0, Math.min(count, deck.length));
     cards.forEach((card) => { card.revealed = false; });
-    const destination = action === "draw" ? player.table.hand
-      : action === "discard" ? player.table.graveyard : player.table.oblivion;
-    destination.push(...cards);
+    if (action === "draw") {
+      if (drawer !== player) {
+        for (const card of cards) {
+          const owner = card.ownerRole ?? player.role;
+          if (owner === drawer.role) delete card.ownerRole;
+          else card.ownerRole = owner;
+        }
+      }
+      drawer.table.hand.push(...cards);
+      if (drawer !== player) syncCardLists(drawer);
+    } else {
+      const destination = action === "discard" ? player.table.graveyard : player.table.oblivion;
+      destination.push(...cards);
+    }
   }
   syncCardLists(player);
   return true;

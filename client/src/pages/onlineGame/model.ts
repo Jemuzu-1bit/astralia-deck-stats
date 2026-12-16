@@ -6,6 +6,10 @@ export type InspectCard = (card: Card | null) => void;
 export type ZoneName = "persona" | "graveyard" | "oblivion" | "hand";
 export type OpenZone = { owner: "self" | "opponent"; name: ZoneName };
 export type OpenSlot = { owner: "self" | "opponent"; zone: "battle" | "protagonist"; slot?: number };
+export type OpenDeck =
+  | { kind: "look"; uids: string[] }
+  | { kind: "search"; query: string }
+  | { kind: "opponent"; requestId: string; query: string };
 export type ResolvedCard = { gameCard: GameCard; card: Card | null; canFlip: boolean };
 export type CardMenu = (event: MouseEvent<HTMLElement>, card: GameCard, resolvedCard: Card | null, canFlip: boolean, panel?: CardMenuPanel) => void;
 export type CombatAction = "attack" | "block";
@@ -78,7 +82,7 @@ export function describeDeckRequest(request: DeckRequest, deckOwner: "your" | "t
   const count = request.count ?? 0;
   switch (request.action) {
     case "shuffle": return `shuffle ${deckOwner} deck`;
-    case "draw": return `draw ${count} card${count === 1 ? "" : "s"}`;
+    case "draw": return `draw ${count} card${count === 1 ? "" : "s"} from ${deckOwner} deck`;
     case "discard": return `discard ${count} card${count === 1 ? "" : "s"} from the top of ${deckOwner} deck`;
     case "oblivion": return `send ${count} card${count === 1 ? "" : "s"} from the top of ${deckOwner} deck to Oblivion`;
     case "look": return `look at the top ${count} card${count === 1 ? "" : "s"} of ${deckOwner} deck`;

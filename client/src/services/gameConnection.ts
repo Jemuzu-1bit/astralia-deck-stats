@@ -36,7 +36,7 @@ export interface DeckRequest {
   action: RequestedDeckAction;
   count: number | null;
 }
-export type DeckRequestResult = DeckRequest & { accepted: boolean };
+export type DeckRequestResult = DeckRequest & { accepted: boolean; cards?: Array<Pick<GameCard, "id" | "flipped">> };
 
 export interface GameTable {
   hand: GameCard[];

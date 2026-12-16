@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type ComponentPropsWithoutRef, type CSSProperties, type MouseEvent } from "react";
 import { createPortal } from "react-dom";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
@@ -13,7 +13,7 @@ import { TURN_BUTTON_POSITION_CHANGE_EVENT, savedTurnButtonPosition, type TurnBu
 import { TURN_GLOW_CHANGE_EVENT, savedTurnGlowPreferences, type TurnGlowPreferences } from "../services/turnGlowPreferences";
 import { useGameShortcuts } from "./gameShortcuts";
 import { useGameKeyboardShortcuts } from "./onlineGame/useGameKeyboardShortcuts";
-import { EMPTY_TABLE, ZONE_NAMES, describeDeckRequest, findSlottedCard, playerTable, tableCards, type CardMenu, type CardMenuPanel, type CombatAction, type CombatSelection, type CountedDeckAction, type OpenSlot, type OpenZone } from "./onlineGame/model";
+import { EMPTY_TABLE, ZONE_NAMES, describeDeckRequest, findSlottedCard, playerTable, tableCards, type CardMenu, type CardMenuPanel, type CombatAction, type CombatSelection, type CountedDeckAction, type OpenDeck, type OpenSlot, type OpenZone } from "./onlineGame/model";
 import { DraggedCardContext, gameDropCollision, useGameDrop, type GameDrop } from "./onlineGame/cardDrag";
 import { useGameCardDrag } from "./onlineGame/useGameCardDrag";
 import { GameCardDataProvider } from "./onlineGame/useResolvedCards";
@@ -66,8 +66,7 @@ export default function OnlineGamePage() {
   const [ownHandExpanded, setOwnHandExpanded] = useState(true);
   const [opponentHandExpanded, setOpponentHandExpanded] = useState(isSpectator);
   const [openSlot, setOpenSlot] = useState<OpenSlot | null>(null);
-  const [peekedUids, setPeekedUids] = useState<string[] | null>(null);
-  const [deckSearchQuery, setDeckSearchQuery] = useState<string | null>(null);
+  const [openDeck, setOpenDeck] = useState<OpenDeck | null>(null);
   const [menu, setMenu] = useState<{ uid: string; x: number; y: number; isAction: boolean; canFlip: boolean; panel?: CardMenuPanel; touch?: boolean; preview?: Card | null } | null>(null);
   const [deckMenu, setDeckMenu] = useState<{ x: number; y: number; owner: "self" | "opponent"; action?: CountedDeckAction | null; touch?: boolean } | null>(null);
   const [dismissedDeckResultId, setDismissedDeckResultId] = useState<string | null>(null);
@@ -77,6 +76,12 @@ export default function OnlineGamePage() {
   const inspectedOpponentHandCardId = useRef<string | null>(null);
   const inspectOtherCard = (card: Card | null) => { inspectedOpponentHandCardId.current = null; setInspectedCard(card); };
   const inspectOpponentHandCard = (card: Card | null) => { inspectedOpponentHandCardId.current = card?.id ?? null; setInspectedCard(card); };
+  const showDeckView = useCallback((deck: OpenDeck | null) => {
+    setOpenDeck(deck);
+    setOpenZone(null);
+    setOpenSlot(null);
+    setInspectedCard(null);
+  }, []);
   useEffect(() => {
     const previousFontSize = document.documentElement.style.fontSize;
     document.documentElement.style.fontSize = `${interfaceSize}%`;
@@ -162,6 +167,16 @@ export default function OnlineGamePage() {
       const previous = displayedState.current;
       if (JSON.stringify([previous.host?.table, previous.guest?.table])
         !== JSON.stringify([next.host?.table, next.guest?.table])) captureUpdate();
+      const approval = next.deckRequestResult;
+      if (!isSpectator && approval?.accepted && approval.id !== previous.deckRequestResult?.id) {
+        if (approval.cards) {
+          showDeckView({ kind: "opponent", requestId: approval.id, query: "" });
+          setOwnHandExpanded(true);
+        } else if (approval.action === "draw") {
+          showDeckView(null);
+          setOwnHandExpanded(true);
+        }
+      }
       displayedState.current = next;
       setState(next);
     });
@@ -184,7 +199,7 @@ export default function OnlineGamePage() {
     }
     else gameConnection.connect();
     return () => { offState(); offError(); offStatus(); window.clearTimeout(reconnectTimer); };
-  }, [routeCode, isSpectator, captureUpdate]);
+  }, [routeCode, isSpectator, captureUpdate, showDeckView]);
   const targetLinks = useMemo(() => [...tableCards(myTable), ...tableCards(opponentTable)].flatMap((card) =>
     card.targetUid && card.targetExpiresAt
       ? [{ sourceUid: card.uid, targetUid: card.targetUid, expiresAt: card.targetExpiresAt, kind: card.targetKind ?? "target" }]
@@ -197,10 +212,19 @@ export default function OnlineGamePage() {
     : EMPTY_TABLE.hand;
   const ownerLabel = (owner: "self" | "opponent") => isSpectator ? (owner === "self" ? me?.name || "Host" : opponent?.name || "Guest") : owner === "self" ? "Your" : "Opponent";
   const slotLabel = openSlot ? `${ownerLabel(openSlot.owner)} ${openSlot.zone === "protagonist" ? "Protagonist" : `Battle slot ${(openSlot.slot ?? 0) + 1}`}` : "";
+  const approval = state.deckRequestResult;
+  const opponentDeckResult = !isSpectator && openDeck?.kind === "opponent" && approval?.id === openDeck.requestId ? approval : null;
+  const opponentDeckCards = useMemo(() => opponentDeckResult?.cards?.map((card, index) => ({
+    ...card, uid: `deck-preview:${opponentDeckResult.id}:${index}`, frazzle: 0,
+  })), [opponentDeckResult]);
+  const peekedUids = openDeck?.kind === "look" ? openDeck.uids : null;
   const peekedUidSet = useMemo(() => peekedUids === null ? undefined : new Set(peekedUids), [peekedUids]);
-  const railCards = peekedUids !== null || deckSearchQuery !== null ? myTable.deck : openSlot ? slotCards : openZone ? openCards : myTable.hand;
-  const railMovable = !isSpectator && Boolean(me?.table) && (!openZone || openZone.owner === "self") && (!openSlot || openSlot.owner === "self");
-  useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setPeekedUids, setDeckSearchQuery, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded });
+  const searchingOpponentDeck = opponentDeckResult?.action === "search" && openDeck?.kind === "opponent";
+  const deckSearchQuery = openDeck?.kind === "search" || searchingOpponentDeck ? openDeck.query : null;
+  const viewingOwnDeck = openDeck?.kind === "look" || openDeck?.kind === "search";
+  const railCards = opponentDeckCards ?? (viewingOwnDeck ? myTable.deck : openSlot ? slotCards : openZone ? openCards : myTable.hand);
+  const railMovable = !opponentDeckCards && !isSpectator && Boolean(me?.table) && (!openZone || openZone.owner === "self") && (!openSlot || openSlot.owner === "self");
+  useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded });
   const menuCard = menu ? tableCards(myTable).find((card) => card.uid === menu.uid) : undefined;
   const menuHandCard = menu ? myTable.hand.find((card) => card.uid === menu.uid) : undefined;
   const menuDeckCard = menu ? myTable.deck.find((card) => card.uid === menu.uid) : undefined;
@@ -209,30 +233,36 @@ export default function OnlineGamePage() {
   const menuCardCanMove = Boolean(menuCard);
   const menuCardCanAttach = !menuActionCard
     && (!menuSlottedCard || (menuSlottedCard.index === 0 && !menuSlottedCard.card.isProtagonist));
-  const railTitle = peekedUids !== null ? `Deck · ${myTable.deck.length} cards · ${myTable.deck.filter((card) => peekedUidSet?.has(card.uid)).length} viewed`
+  const opponentDeckTitle = opponentDeckCards && (searchingOpponentDeck
+    ? `Opponent deck search · ${opponentDeckCards.length} cards`
+    : `Opponent deck · Top ${opponentDeckCards.length} ${opponentDeckCards.length === 1 ? "card" : "cards"}`);
+  const railTitle = opponentDeckTitle || (peekedUids !== null ? `Deck · ${myTable.deck.length} cards · ${myTable.deck.filter((card) => peekedUidSet?.has(card.uid)).length} viewed`
     : deckSearchQuery !== null ? `Deck search · ${myTable.deck.length} cards`
       : openSlot ? `${slotLabel} · ${slotCards.length}`
       : openZone?.owner === "opponent" && openZone.name === "hand"
       ? isSpectator ? `${ownerLabel("opponent")} hand · ${openCards.length}` : `${ownerLabel("opponent")} hand · ${openCards.length} revealed / ${opponent?.handCount ?? 0}`
       : openZone ? `${ownerLabel(openZone.owner)} ${ZONE_NAMES[openZone.name]} · ${openCards.length}`
-        : isSpectator ? `${me?.name || "Host"} hand · ${myTable.hand.length}` : `Hand · ${myTable.hand.length}`;
+        : isSpectator ? `${me?.name || "Host"} hand · ${myTable.hand.length}` : `Hand · ${myTable.hand.length}`);
 
-  const showHand = () => { setOpenZone(null); setOpenSlot(null); setPeekedUids(null); setDeckSearchQuery(null); setInspectedCard(null); };
+  const showHand = () => showDeckView(null);
+  const showZone = (owner: OpenZone["owner"], name: OpenZone["name"]) => {
+    showDeckView(null); setOwnHandExpanded(true); setOpenZone({ owner, name });
+  };
   const showSlot = (owner: OpenSlot["owner"], zone: OpenSlot["zone"], slot?: number) => {
-    setOwnHandExpanded(true); setOpenSlot({ owner, zone, slot }); setOpenZone(null); setPeekedUids(null); setDeckSearchQuery(null); setInspectedCard(null);
+    showDeckView(null); setOwnHandExpanded(true); setOpenSlot({ owner, zone, slot });
   };
   useEffect(() => {
     if (inspectedCard && inspectedOpponentHandCardId.current === inspectedCard.id
       && !opponentTable.hand.some((card) => card.id === inspectedCard.id)) setInspectedCard(null);
   }, [opponentTable.hand, inspectedCard]);
   useEffect(() => {
-    if (dragging || (!openZone && !openSlot && peekedUids === null && deckSearchQuery === null)) return;
+    if (dragging || (!openZone && !openSlot && !openDeck)) return;
     const closeOnEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") { setOpenZone(null); setOpenSlot(null); setPeekedUids(null); setDeckSearchQuery(null); setInspectedCard(null); }
+      if (event.key === "Escape") showDeckView(null);
     };
     window.addEventListener("keydown", closeOnEscape);
     return () => window.removeEventListener("keydown", closeOnEscape);
-  }, [openZone, openSlot, peekedUids, deckSearchQuery, dragging]);
+  }, [openZone, openSlot, openDeck, dragging, showDeckView]);
   useEffect(() => {
     if (!attachingUid) return;
     const cancelAttach = (event: KeyboardEvent) => { if (event.key === "Escape") setAttachingUid(null); };
@@ -290,7 +320,9 @@ export default function OnlineGamePage() {
     if (isSpectator || dragging) return;
     const touch = isTouchInput(event.nativeEvent);
     if (touch) inspectOtherCard(null);
-    setDeckMenu({ x: event.clientX, y: event.clientY, owner, touch });
+    const bounds = event.currentTarget.getBoundingClientRect();
+    const hasPointerLocation = event.clientX !== 0 || event.clientY !== 0;
+    setDeckMenu({ x: hasPointerLocation ? event.clientX : bounds.left, y: hasPointerLocation ? event.clientY : bounds.bottom, owner, touch });
     setMenu(null);
   };
   const deckAction = (action: DeckAction, count?: number) => {
@@ -302,17 +334,17 @@ export default function OnlineGamePage() {
     setDeckMenu(null);
   };
   const drawOne = () => { if (!isSpectator && myTable.deck.length > 0) deckAction("draw", 1); };
-  const lookAtTop = (count: number, logAction = true) => {
-    if (logAction) gameConnection.deckAction("look", count);
+  const lookAtTop = (count: number) => {
+    gameConnection.deckAction("look", count);
     setOwnHandExpanded(true);
-    setPeekedUids(myTable.deck.slice(0, count).map((card) => card.uid));
-    setOpenZone(null); setOpenSlot(null); setDeckSearchQuery(null); setInspectedCard(null); setDeckMenu(null);
+    showDeckView({ kind: "look", uids: myTable.deck.slice(0, count).map((card) => card.uid) });
+    setDeckMenu(null);
   };
-  const searchDeck = (logAction = true) => {
-    if (logAction) gameConnection.deckAction("search");
+  const searchDeck = () => {
+    gameConnection.deckAction("search");
     setOwnHandExpanded(true);
-    setDeckSearchQuery("");
-    setPeekedUids(null); setOpenZone(null); setOpenSlot(null); setInspectedCard(null); setDeckMenu(null);
+    showDeckView({ kind: "search", query: "" });
+    setDeckMenu(null);
   };
   const deckRequest = state.deckRequest;
   const incomingDeckRequest = !isSpectator && deckRequest && me && deckRequest.fromRole !== me.role ? deckRequest : null;
@@ -322,9 +354,6 @@ export default function OnlineGamePage() {
     && (incomingDeckRequest.count === null || incomingDeckRequest.count <= myTable.deck.length));
   const respondToDeckRequest = (accepted: boolean) => {
     if (!incomingDeckRequest) return;
-    if (accepted && incomingDeckRequest.action === "look") lookAtTop(incomingDeckRequest.count ?? 0, false);
-    if (accepted && incomingDeckRequest.action === "search") searchDeck(false);
-    if (accepted && !["look", "search"].includes(incomingDeckRequest.action)) showHand();
     gameConnection.respondDeckAction(incomingDeckRequest.id, accepted);
   };
 
@@ -345,7 +374,7 @@ export default function OnlineGamePage() {
     onPointerMove={(event) => { pointerPosition.current = { x: event.clientX, y: event.clientY }; }}
     className={`${styles.root} ${dragging ? styles.dragging : ""} ${targetingUid || combatSelection ? styles.targeting : ""}`}
     onClickCapture={(event) => {
-      if (dragging || (event.target as HTMLElement).closest('[role="menu"]')) return;
+      if (dragging || (event.target as HTMLElement).closest('[role="menu"], [data-deck-inspection]')) return;
       const target = (event.target as HTMLElement).closest<HTMLElement>("[data-card-uid]");
       if (!target?.dataset.cardUid) {
         if (combatSelection) setCombatSelection(null);
@@ -394,16 +423,20 @@ export default function OnlineGamePage() {
     {showReconnectNotice && <div className={styles.deckRequestNotice} role="status">Reconnecting to game… Your actions will resume automatically.</div>}
     {error && <div className={styles.deckRequestNotice} role="alert">{error}</div>}
     {incomingDeckRequest && <div className={styles.deckRequestNotice} role="dialog" aria-label="Opponent deck request">
-      <span><strong>{incomingDeckRequest.fromName}</strong> asks you to {describeDeckRequest(incomingDeckRequest, "your")}.</span>
+      <span><strong>{incomingDeckRequest.fromName}</strong> asks for permission to {describeDeckRequest(incomingDeckRequest, "your")}.</span>
       <button type="button" onClick={() => respondToDeckRequest(true)} disabled={!canAcceptDeckRequest}>Accept</button>
       <button type="button" onClick={() => respondToDeckRequest(false)}>Decline</button>
     </div>}
     {outgoingDeckRequest && <div className={styles.deckRequestNotice} role="status">
-      <span>Waiting for opponent to {describeDeckRequest(outgoingDeckRequest, "their")}.</span>
+      <span>Waiting for permission to {describeDeckRequest(outgoingDeckRequest, "their")}.</span>
       <button type="button" onClick={() => gameConnection.cancelDeckAction(outgoingDeckRequest.id)}>Cancel</button>
     </div>}
     {deckRequestResult && <div className={styles.deckRequestNotice} role="status">
       <span>Your request to {describeDeckRequest(deckRequestResult, "their")} was {deckRequestResult.accepted ? "accepted" : "declined"}.</span>
+      {deckRequestResult.cards && (!opponentDeckCards || !ownHandExpanded) && <button type="button" onClick={() => {
+        showDeckView({ kind: "opponent", requestId: deckRequestResult.id, query: "" });
+        setOwnHandExpanded(true);
+      }}>View cards</button>}
       <button type="button" onClick={() => setDismissedDeckResultId(deckRequestResult.id)}>Dismiss</button>
     </div>}
     <main className={`${styles.playmat} ${ownHandExpanded && opponentHandExpanded ? styles.bothHandsExpanded : ""}`}>
@@ -433,7 +466,7 @@ export default function OnlineGamePage() {
         attachingUid={null}
         combatSelection={null}
         onInspect={inspectOtherCard}
-        onOpenZone={(name) => { setOwnHandExpanded(true); setInspectedCard(null); setPeekedUids(null); setDeckSearchQuery(null); setOpenSlot(null); setOpenZone({ owner: "opponent", name }); }}
+        onOpenZone={(name) => showZone("opponent", name)}
         onOpenSlot={(zone, slot) => showSlot("opponent", zone, slot)}
         onDrawDeck={drawOne}
         onDeckMenu={showDeckMenu}
@@ -487,7 +520,7 @@ export default function OnlineGamePage() {
         combatSelection={combatSelection}
         dragPreview={cardDrag.preview}
         onInspect={inspectOtherCard}
-        onOpenZone={(name) => { setOwnHandExpanded(true); setInspectedCard(null); setPeekedUids(null); setDeckSearchQuery(null); setOpenSlot(null); setOpenZone({ owner: "self", name }); }}
+        onOpenZone={(name) => showZone("self", name)}
         onOpenSlot={(zone, slot) => showSlot("self", zone, slot)}
         onDrawDeck={drawOne}
         onDeckMenu={showDeckMenu}
@@ -496,19 +529,25 @@ export default function OnlineGamePage() {
         onAttachTarget={selectAttachTarget}
         onMenu={showMenu}
       />
-      <HandDock data-card-surface="rail" className={`${styles.handDock} ${ownHandExpanded ? "" : styles.handDockCollapsed}`} aria-label={peekedUids !== null ? "Your deck, viewed cards face up" : deckSearchQuery !== null ? "Cards in your deck" : openSlot ? `${slotLabel} cards` : openZone ? `${ZONE_NAMES[openZone.name]} cards` : isSpectator ? `${me?.name || "Host"} hand` : "Your hand"} target={railMovable ? { zone: peekedUids !== null || deckSearchQuery !== null ? "deck" : openSlot?.zone ?? openZone?.name ?? "hand", slot: openSlot?.slot } : undefined}>
+      <HandDock
+        data-card-surface="rail"
+        data-deck-inspection={opponentDeckCards ? "" : undefined}
+        className={`${styles.handDock} ${ownHandExpanded ? "" : styles.handDockCollapsed}`}
+        aria-label={opponentDeckTitle || (viewingOwnDeck ? "Your deck" : openSlot ? `${slotLabel} cards` : openZone ? `${ZONE_NAMES[openZone.name]} cards` : isSpectator ? `${me?.name || "Host"} hand` : "Your hand")}
+        target={railMovable ? { zone: viewingOwnDeck ? "deck" : openSlot?.zone ?? openZone?.name ?? "hand", slot: openSlot?.slot } : undefined}
+      >
         <div className={styles.handDockHeader}>
           <button type="button" className={styles.handDockToggle} aria-expanded={ownHandExpanded} aria-controls="own-hand-panel" onClick={() => setOwnHandExpanded((expanded) => !expanded)}>
             <span className={styles.handDockChevron} aria-hidden="true">⌄</span>
             <span>{railTitle}</span>
             <span className={styles.handDockAction}>{ownHandExpanded ? "Collapse" : "Expand"}</span>
           </button>
-          {!isSpectator && ownHandExpanded && <span className={styles.touchHint}>Tap for actions · Hold to drag</span>}
+          {railMovable && ownHandExpanded && <span className={styles.touchHint}>Tap for actions · Hold to drag</span>}
         </div>
         <div id="own-hand-panel" className={styles.handDockPanel} aria-hidden={!ownHandExpanded} inert={!ownHandExpanded}>
           <div className={styles.handDockPanelInner}>
             <div className={styles.handDockContent}>
-        {(openZone || openSlot || peekedUids !== null || deckSearchQuery !== null) && <button className={styles.handDockBack} type="button" onClick={showHand}>← {isSpectator ? `${me?.name || "Host"} hand` : "Hand"} · {myTable.hand.length}</button>}
+        {(openZone || openSlot || viewingOwnDeck || opponentDeckCards) && <button className={styles.handDockBack} type="button" onClick={showHand}>← {isSpectator ? `${me?.name || "Host"} hand` : "Hand"} · {myTable.hand.length}</button>}
         {peekedUids !== null && <div className={styles.deckDropTargets} aria-label="Deck order controls">
           <DeckDropTarget position="top" />
           <DeckDropTarget position="bottom" />
@@ -519,14 +558,17 @@ export default function OnlineGamePage() {
             className={styles.deckSearchInput}
             type="search"
             value={deckSearchQuery}
-            onChange={(event) => setDeckSearchQuery(event.target.value)}
+            onChange={(event) => {
+              const query = event.target.value;
+              setOpenDeck((deck) => deck && deck.kind !== "look" ? { ...deck, query } : deck);
+            }}
             placeholder="Name or card text…"
             autoFocus
           />
         </label>}
         <CardRail
           items={railCards}
-          label={peekedUids !== null ? "Your deck from top to bottom, viewed cards face up" : deckSearchQuery !== null ? "Cards in your deck, sorted by name" : openSlot ? `${slotLabel} cards` : openZone ? `${ZONE_NAMES[openZone.name]} cards` : "Your cards"}
+          label={opponentDeckTitle || (peekedUids !== null ? "Your deck from top to bottom, viewed cards face up" : deckSearchQuery !== null ? "Cards in your deck, sorted by name" : openSlot ? `${slotLabel} cards` : openZone ? `${ZONE_NAMES[openZone.name]} cards` : "Your cards")}
           searchQuery={deckSearchQuery ?? undefined}
           sortByName={deckSearchQuery !== null}
           faceUpUids={peekedUidSet}
@@ -544,7 +586,7 @@ export default function OnlineGamePage() {
           movable={railMovable}
           onMenu={railMovable ? showMenu : undefined}
         />
-        {peekedUids === null && deckSearchQuery === null && <FragmentDock fragments={myTable.fragments} imageId={me?.fragmentImageId} readOnly={isSpectator} />}
+        {!viewingOwnDeck && !opponentDeckCards && <FragmentDock fragments={myTable.fragments} imageId={me?.fragmentImageId} readOnly={isSpectator} />}
             </div>
           </div>
         </div>

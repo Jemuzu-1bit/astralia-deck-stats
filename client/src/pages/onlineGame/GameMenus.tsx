@@ -258,7 +258,7 @@ export function DeckContextMenu({ x, y, initialAction, touch = false, deckCount,
     {touch && <button className={styles.touchMenuClose} type="button" onClick={onClose}>Close</button>}
     {selectedAction ? <form onSubmit={(event) => { event.preventDefault(); submitSelected(); }}>
       <button type="button" onClick={() => setSelectedAction(null)}>← Actions</button>
-      <label htmlFor="deck-action-count">{requestMode ? "Ask opponent to " : ""}{COUNTED_DECK_ACTIONS.find(({ action }) => action === selectedAction)?.label.toLowerCase()}</label>
+      <label htmlFor="deck-action-count">{requestMode ? "Request to " : ""}{COUNTED_DECK_ACTIONS.find(({ action }) => action === selectedAction)?.label.toLowerCase()}</label>
       <input
         id="deck-action-count"
         type="number"
@@ -270,10 +270,10 @@ export function DeckContextMenu({ x, y, initialAction, touch = false, deckCount,
         inputMode="numeric"
         autoFocus={!touch}
       />
-      <button type="submit" disabled={!validCount}>Confirm</button>
+      <button type="submit" disabled={!validCount}>{requestMode ? "Send request" : "Confirm"}</button>
     </form> : <>
-      <button type="button" role="menuitem" onClick={() => onAction("shuffle")} disabled={deckCount === 0 || requestPending}>{requestMode ? "Ask opponent to shuffle" : "Shuffle"} <kbd>{DECK_KEYS.shuffle}</kbd></button>
-      <button type="button" role="menuitem" onClick={() => onAction("draw", 1)} disabled={deckCount === 0 || requestPending}>{requestMode ? "Ask opponent to draw one" : "Draw one card"} <kbd>{DECK_KEYS.drawOne}</kbd></button>
+      <button type="button" role="menuitem" onClick={() => onAction("shuffle")} disabled={deckCount === 0 || requestPending}>{requestMode ? "Request to shuffle" : "Shuffle"} <kbd>{DECK_KEYS.shuffle}</kbd></button>
+      <button type="button" role="menuitem" onClick={() => onAction("draw", 1)} disabled={deckCount === 0 || requestPending}>{requestMode ? "Request to draw one" : "Draw one card"} <kbd>{DECK_KEYS.drawOne}</kbd></button>
       <hr />
       {COUNTED_DECK_ACTIONS.map(({ action, label }) => <button
         key={action}
@@ -281,9 +281,9 @@ export function DeckContextMenu({ x, y, initialAction, touch = false, deckCount,
         role="menuitem"
         disabled={deckCount === 0 || requestPending}
         onClick={() => setSelectedAction(action)}
-      >{requestMode ? `Ask opponent to ${label.toLowerCase()}` : label} <kbd>{DECK_KEYS[action]}</kbd></button>)}
+      >{requestMode ? `Request to ${label.toLowerCase()}` : label} <kbd>{DECK_KEYS[action]}</kbd></button>)}
       <hr />
-      <button type="button" role="menuitem" disabled={deckCount === 0 || requestPending} onClick={onSearch}>{requestMode ? "Ask opponent to search deck" : "Search deck"} <kbd>{DECK_KEYS.search}</kbd></button>
+      <button type="button" role="menuitem" disabled={deckCount === 0 || requestPending} onClick={onSearch}>{requestMode ? "Request to search deck" : "Search deck"} <kbd>{DECK_KEYS.search}</kbd></button>
     </>}
   </div>;
 }

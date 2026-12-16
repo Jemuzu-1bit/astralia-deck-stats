@@ -183,10 +183,22 @@ test("slot stacks, counters, and swaps remain synchronized and cannot modify the
     const recipientAfterDraw = waitForState(guest, (next) => next.deckRequest === null && next.guest?.deckCount === 2);
     guest.emit("game:respondDeckAction", { id: drawRequest.id, accepted: true });
     const afterAcceptedDraw = await acceptedDraw;
-    assert.equal((await recipientAfterDraw).deckRequestResult, null);
-    assert.equal(afterAcceptedDraw.guest.handCount, 6);
+    const approverState = await recipientAfterDraw;
+    const borrowedCard = afterAcceptedDraw.host.table.hand.at(-1);
+    assert.equal(borrowedCard.uid, opponentState.guest.table.deck[0].uid);
+    assert.equal(borrowedCard.ownerRole, "guest");
+    assert.equal(afterAcceptedDraw.host.handCount, 6);
+    assert.equal(afterAcceptedDraw.guest.handCount, 5);
+    assert.equal(approverState.host.table.hand.length, 0);
+    assert.equal(approverState.deckRequestResult, null);
     assert.equal(afterAcceptedDraw.deckRequestResult.accepted, true);
     assert.equal(afterAcceptedDraw.deckRequestResult.action, "draw");
+
+    const cardReturned = waitForState(guest, (next) => next.guest?.table?.hand.at(-1)?.uid === borrowedCard.uid);
+    host.emit("game:moveCard", { uid: borrowedCard.uid, to: "hand" });
+    const afterReturn = await cardReturned;
+    assert.equal(afterReturn.guest.table.hand.at(-1).ownerRole, undefined);
+    assert.equal(afterReturn.host.handCount, 5);
 
     const discardRequestReceived = waitForState(guest, (next) => next.deckRequest?.action === "discard");
     host.emit("game:requestDeckAction", { action: "discard", count: 1 });

@@ -51,6 +51,6 @@ export function publicState(room, viewerId) {
     spectatorCount: room.spectators.size,
     activityLog: room.activityLog || [],
     deckRequest: viewer ? room.deckRequest || null : null,
-    deckRequestResult: room.deckRequestResult?.fromRole === viewer?.role ? room.deckRequestResult : null,
+    deckRequestResult: viewer && room.deckRequestResult?.fromRole === viewer.role ? room.deckRequestResult : null,
   };
 }

@@ -2,7 +2,7 @@ import { useEffect, type Dispatch, type RefObject, type SetStateAction } from "r
 import { gameConnection, type GameTable, type LobbyPlayerState, type LobbyState } from "../../services/gameConnection";
 import type { Card } from "../../types/Card";
 import { normalizeShortcut, type ShortcutBindings } from "../gameShortcuts";
-import { findSlottedCard, tableCards, type CardMenuPanel, type CombatSelection, type CountedDeckAction, type OpenSlot, type OpenZone } from "./model";
+import { findSlottedCard, tableCards, type CardMenuPanel, type CombatSelection, type CountedDeckAction, type OpenDeck, type OpenSlot, type OpenZone } from "./model";
 
 type CardMenuState = { uid: string; x: number; y: number; isAction: boolean; canFlip: boolean; panel?: CardMenuPanel };
 type DeckMenuState = { x: number; y: number; owner: "self" | "opponent"; action?: CountedDeckAction | null };
@@ -28,8 +28,7 @@ type KeyboardOptions = {
   setDeckMenu: Dispatch<SetStateAction<DeckMenuState | null>>;
   setOpenZone: Dispatch<SetStateAction<OpenZone | null>>;
   setOpenSlot: Dispatch<SetStateAction<OpenSlot | null>>;
-  setPeekedUids: Dispatch<SetStateAction<string[] | null>>;
-  setDeckSearchQuery: Dispatch<SetStateAction<string | null>>;
+  setOpenDeck: Dispatch<SetStateAction<OpenDeck | null>>;
   setInspectedCard: Dispatch<SetStateAction<Card | null>>;
   setAttachingUid: Dispatch<SetStateAction<string | null>>;
   setTargetingUid: Dispatch<SetStateAction<string | null>>;
@@ -37,7 +36,7 @@ type KeyboardOptions = {
   setOwnHandExpanded: Dispatch<SetStateAction<boolean>>;
 };
 
-export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setPeekedUids, setDeckSearchQuery, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
+export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
   useEffect(() => {
     if (isSpectator || !state.started || !me?.table || shortcutSettingsOpen || gameMenuOpen || dragging) return;
     const onGameKeyDown = (event: KeyboardEvent) => {
@@ -136,7 +135,7 @@ export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator
           case DECK_KEYS.search:
             if (owner === "self") {
               gameConnection.deckAction("search");
-              setOwnHandExpanded(true); setDeckSearchQuery(""); setPeekedUids(null); setOpenZone(null); setOpenSlot(null);
+              setOwnHandExpanded(true); setOpenDeck({ kind: "search", query: "" }); setOpenZone(null); setOpenSlot(null);
             } else gameConnection.requestDeckAction("search");
             break;
           default: handled = false;
@@ -149,7 +148,7 @@ export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator
         } else {
           setDeckMenu(null);
           if (owner === "self" && shortcut !== DECK_KEYS.search) {
-            setOpenZone(null); setOpenSlot(null); setPeekedUids(null); setDeckSearchQuery(null);
+            setOpenZone(null); setOpenSlot(null); setOpenDeck(null);
           }
         }
         setInspectedCard(null);
@@ -246,5 +245,5 @@ export function useGameKeyboardShortcuts({ rootRef, pointerPosition, isSpectator
     };
     window.addEventListener("keydown", onGameKeyDown);
     return () => window.removeEventListener("keydown", onGameKeyDown);
-  }, [isSpectator, state.started, me?.table, myTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setDeckSearchQuery, setInspectedCard, setMenu, setOpenSlot, setOpenZone, setPeekedUids, setTargetingUid, setOwnHandExpanded]);
+  }, [isSpectator, state.started, me?.table, myTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setInspectedCard, setMenu, setOpenDeck, setOpenSlot, setOpenZone, setTargetingUid, setOwnHandExpanded]);
 }

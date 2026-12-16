@@ -372,6 +372,59 @@ test("activity records combat, counters, fragments, requests, and turns, ignorin
   assert.match((await f.read()).activityLog.at(-1).text, /shuffle the deck/);
 });
 
+test("approved deck inspections show the requester a private snapshot of the agreed cards", async () => {
+  const f = await fixture();
+  const before = await f.read();
+  await f.command("guest", "game:flipCard", { uid: before.guest.table.deck[0].uid });
+  const { guest } = await f.read();
+  const expected = guest.table.deck.map(({ id, flipped }) => ({ id, flipped }));
+
+  await f.command("host", "game:requestDeckAction", { action: "look", count: 2 });
+  let room = await f.read();
+  const id = room.deckRequest.id;
+  for (const role of ["host", "viewer"]) await f.command(role, "game:respondDeckAction", { id, accepted: true });
+  room = await f.read();
+  assert.equal(room.deckRequest.id, id);
+  assert.equal(publicState(room, f.actors.host.id).deckRequestResult, null);
+
+  await f.command("guest", "game:respondDeckAction", { id, accepted: true });
+  room = await f.read();
+  const requesterState = publicState(room, f.actors.host.id);
+  assert.deepEqual(requesterState.deckRequestResult.cards, expected.slice(0, 2));
+  assert.deepEqual(requesterState.guest.table.deck, []);
+  assert.deepEqual(room.guest.table.deck, guest.table.deck);
+  assert.deepEqual(room.host.table, before.host.table);
+  for (const role of ["guest", "viewer"]) assert.equal(publicState(room, f.actors[role].id).deckRequestResult, null);
+  assert.ok(!JSON.stringify(room.activityLog).includes("guest-secret"));
+
+  await f.command("guest", "game:deckAction", { action: "draw", count: 1 });
+  room = await f.read();
+  assert.deepEqual(publicState(room, f.actors.host.id).deckRequestResult.cards, expected.slice(0, 2));
+
+  await f.command("host", "game:requestDeckAction", { action: "search" });
+  room = await f.read();
+  assert.equal(publicState(room, f.actors.host.id).deckRequestResult, null);
+  await f.command("guest", "game:respondDeckAction", { id: room.deckRequest.id, accepted: true });
+  room = await f.read();
+  assert.deepEqual(publicState(room, f.actors.host.id).deckRequestResult.cards, expected.slice(1));
+  assert.equal(publicState(room, f.actors.viewer.id).deckRequestResult, null);
+});
+
+test("approved discards and Oblivion requests use the deck owner's zones", async () => {
+  const f = await fixture();
+  const before = await f.read();
+  for (const action of ["discard", "oblivion"]) {
+    await f.command("host", "game:requestDeckAction", { action, count: 2 });
+    const { deckRequest } = await f.read();
+    await f.command("guest", "game:respondDeckAction", { id: deckRequest.id, accepted: true });
+  }
+  const room = await f.read();
+  assert.deepEqual(room.host.table, before.host.table);
+  assert.deepEqual(room.guest.table.graveyard, before.guest.table.deck.slice(0, 2));
+  assert.deepEqual(room.guest.table.oblivion, before.guest.table.deck.slice(2, 4));
+  assert.deepEqual(room.guest.table.deck, before.guest.table.deck.slice(4));
+});
+
 test("legacy rooms gain activity lazily and retained activity remains bounded with monotonic ids", async () => {
   const f = await fixture();
   let room = await f.read();

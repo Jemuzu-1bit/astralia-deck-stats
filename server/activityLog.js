@@ -30,7 +30,7 @@ export function activityContext(room, actorId, event, payload) {
     turnRole: room.turnRole, turnNumber: room.turnNumber, votes: room.startVotes,
     source: locate(payload?.uid), target: locate(payload?.targetUid),
     deckCount: player.table?.deck.length, fragments: player.table?.fragments,
-    request: room.deckRequest, result: room.deckRequestResult,
+    request: room.deckRequest,
   });
 }
 
@@ -45,12 +45,12 @@ function location(found) {
   return found?.zone === "battle" ? `Battle slot ${found.slot + 1}` : zones[found?.zone] || "table";
 }
 
-function deckAction(action, count) {
+function deckAction(action, count, deck = "the deck") {
   const cards = `${count} card${count === 1 ? "" : "s"}`;
   return {
-    shuffle: "shuffle the deck", draw: `draw ${cards}`,
-    discard: `discard ${cards} from the deck`, oblivion: `send ${cards} from the deck to Oblivion`,
-    look: `look at the top ${cards} of the deck`, search: "search the deck",
+    shuffle: `shuffle ${deck}`, draw: `draw ${cards} from ${deck}`,
+    discard: `discard ${cards} from ${deck}`, oblivion: `send ${cards} from ${deck} to Oblivion`,
+    look: `look at the top ${cards} of ${deck}`, search: `search ${deck}`,
   }[action];
 }
 
@@ -72,9 +72,9 @@ export function appendActivity(room, before, actorId, event, payload, now) {
     case "game:chooseStarter": text = room.turnRole ? `agreed that ${room[room.turnRole].name} starts` : `chose ${room[payload].name} as the starting player`; break;
     case "game:endTurn": text = `ended their turn. ${room[room.turnRole].name}'s turn begins`; break;
     case "game:deckAction": text = `performed: ${deckAction(payload.action, payload.action === "look" ? payload.count : before.deckCount - after.deckCount)}`; break;
-    case "game:requestDeckAction": text = `requested that the opponent ${deckAction(after.request.action, after.request.count)}`; break;
-    case "game:respondDeckAction": text = `${payload.accepted ? "accepted" : "declined"} ${request.fromName}'s request to ${deckAction(request.action, request.count)}`; break;
-    case "game:cancelDeckAction": text = `cancelled the request to ${deckAction(request.action, request.count)}`; break;
+    case "game:requestDeckAction": text = `requested to ${deckAction(after.request.action, after.request.count, "the opponent's deck")}`; break;
+    case "game:respondDeckAction": text = `${payload.accepted ? "accepted" : "declined"} ${request.fromName}'s request to ${deckAction(request.action, request.count, "their deck")}`; break;
+    case "game:cancelDeckAction": text = `cancelled the request to ${deckAction(request.action, request.count, "the opponent's deck")}`; break;
     case "game:moveCard": {
       const label = before.source.zone === "hand" || before.source.zone === "deck" ? visibleSource : source;
       const destination = payload.slotPosition ? `the ${payload.slotPosition} slot in ${location(after.source)}` : location(after.source);

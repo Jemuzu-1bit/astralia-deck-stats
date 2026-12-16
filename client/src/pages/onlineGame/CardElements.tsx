@@ -97,19 +97,25 @@ export function DeckZone({ count, local, owner, onDraw, onMenu }: {
   onMenu?: (event: MouseEvent<HTMLDivElement>) => void;
 }) {
   const drop = useGameDrop(local ? { zone: "deck" } : undefined);
+  const interactive = local || Boolean(onMenu);
+  const deckLabel = local ? "Your main deck" : onMenu ? "Opponent main deck" : "Main deck";
+  const clickHint = local ? "Click to draw one card." : onMenu ? "Click to request a deck action." : "";
   return <div
     {...drop}
-    className={`${styles.zone} ${local ? styles.deckZone : ""}`}
+    className={`${styles.zone} ${interactive ? styles.deckZone : ""}`}
     data-deck-owner={owner}
-    role={local ? "button" : undefined}
-    tabIndex={local ? 0 : undefined}
-    aria-label={local ? `Main deck, ${count} cards. Click to draw one card.` : `Main deck, ${count} cards`}
+    role={interactive ? "button" : undefined}
+    tabIndex={interactive ? 0 : undefined}
+    aria-label={`${deckLabel}, ${count} cards. ${clickHint}`.trim()}
     onClick={(event) => {
-      if (isTouchInput(event.nativeEvent)) onMenu?.(event);
-      else if (local && count > 0) onDraw();
+      if (!local || isTouchInput(event.nativeEvent)) onMenu?.(event);
+      else if (count > 0) onDraw();
     }}
-    onKeyDown={local && count > 0 ? (event) => {
-      if (event.key === "Enter" || event.key === " ") { event.preventDefault(); onDraw(); }
+    onKeyDown={interactive ? (event) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        event.currentTarget.click();
+      }
     } : undefined}
     onContextMenu={(event) => {
       if (isTouchInput(event.nativeEvent)) event.preventDefault();
