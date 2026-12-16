@@ -4,6 +4,7 @@ import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { gameConnection, type DeckAction, type GameConnectionStatus, type LobbyState, type RequestedDeckAction } from "../services/gameConnection";
 import type { Card } from "../types/Card";
+import ArchiveIcon from "../components/ArchiveIcon";
 import ShortcutSettings from "../components/ShortcutSettings";
 import FeedbackLink from "../components/FeedbackLink";
 import SettingsMenu from "../components/SettingsMenu";
@@ -141,7 +142,7 @@ export default function OnlineGamePage() {
   const opponent = viewing || playerRole === "host" ? state.guest : playerRole === "guest" ? state.host : null;
   const activePlayer = state.turnRole === "host" ? state.host : state.turnRole === "guest" ? state.guest : null;
   const activeOnTop = Boolean(activePlayer && activePlayer.role === opponent?.role);
-  const turnColor = TURN_COLORS[activePlayer?.faction?.toLowerCase() ?? ""] ?? "#d4af37";
+  const turnColor = TURN_COLORS[activePlayer?.faction?.toLowerCase() ?? ""] ?? "var(--archive-gold)";
   const myVote = !isSpectator && me ? state.startVotes?.[me.role] : null;
   const opponentVote = !isSpectator && opponent ? state.startVotes?.[opponent.role] : null;
   const myTable = useMemo(() => playerTable(me), [me]);
@@ -377,11 +378,17 @@ export default function OnlineGamePage() {
     }}
   >
     <header className={styles.toolbar}>
-      <div><strong>Match {state.code || "—"}</strong><span>{isSpectator ? "Spectating · both hands visible" : "Manual table"} · Spectators: {state.spectatorCount ?? 0}</span></div>
+      <div className={styles.matchIdentity}>
+        <ArchiveIcon name="multiplayer" size={20} />
+        <div>
+          <strong>Match {state.code || "—"}</strong>
+          <span>{isSpectator ? "Spectating · both hands visible" : "Manual table"} · Spectators: {state.spectatorCount ?? 0}</span>
+        </div>
+      </div>
       <nav aria-label="Match navigation">
-        <button type="button" aria-expanded={activityLogOpen} aria-controls="match-activity-log" onClick={() => setActivityLogOpen((open) => !open)}>Log</button>
-        <button type="button" onClick={() => setGameMenuOpen(true)}>Settings</button>
-        <button onClick={() => { gameConnection.leave(); navigate("/"); }}>Leave match</button>
+        <button type="button" aria-expanded={activityLogOpen} aria-controls="match-activity-log" onClick={() => setActivityLogOpen((open) => !open)}><ArchiveIcon name="book" size={16} /> Log</button>
+        <button type="button" onClick={() => setGameMenuOpen(true)}><ArchiveIcon name="settings" size={16} /> Settings</button>
+        <button type="button" onClick={() => { gameConnection.leave(); navigate("/"); }}><ArchiveIcon name="logout" size={16} /> Leave match</button>
       </nav>
     </header>
     {showReconnectNotice && <div className={styles.deckRequestNotice} role="status">Reconnecting to game… Your actions will resume automatically.</div>}

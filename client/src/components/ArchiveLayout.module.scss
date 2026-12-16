@@ -1,13 +1,8 @@
 .layout {
-  --archive-bg: #101113;
-  --archive-panel: #18191d;
-  --archive-line: #2a2b30;
-  --archive-muted: #999ba5;
-  --archive-gold: #ddbd7d;
-  --font-primary: 'Segoe UI', system-ui, sans-serif;
+  --font-primary: var(--archive-font);
   font-family: var(--font-primary);
   background: var(--archive-bg);
-  color: #eeeef0;
+  color: var(--archive-text);
   min-height: 100dvh;
   font-size: 14px;
   *, *::before, *::after { box-sizing: border-box; }
