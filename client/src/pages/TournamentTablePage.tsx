@@ -119,17 +119,20 @@ function TournamentTable({ id, matchId }: { id: string; matchId: string }) {
     return () => { active = false; window.clearTimeout(timer); cancelConnection?.(); offError(); };
   }, [id, matchId, gameId, code, connecting, joined, room.code, room.tournament?.matchId, retry]);
 
-  function run(action: TournamentAction) {
+  async function run(action: TournamentAction) {
     if (pendingAction.current) return;
     pendingAction.current = true;
     setBusy(true);
     setActionError("");
-    void tournamentAction(id, action).then(response => {
+    try {
+      const response = await tournamentAction(id, action);
       setTournament(current => current && current.revision > response.tournament.revision ? current : response.tournament);
-    }).catch(error => setActionError(error.message)).finally(() => {
+    } catch (error) {
+      setActionError(error instanceof Error ? error.message : "Could not update the match.");
+    } finally {
       pendingAction.current = false;
       setBusy(false);
-    });
+    }
   }
 
   const error = actionError || loadError;

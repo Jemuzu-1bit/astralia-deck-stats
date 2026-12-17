@@ -143,13 +143,20 @@
   background: var(--archive-panel);
   transition: filter 150ms ease, border-color 150ms ease, opacity 150ms ease;
 
-  &[data-ban-target]:hover, &[data-ban-target]:has(button.deckChoice:focus-visible), &[data-banned], &[data-used] {
+  &[data-ban-target]:hover, &[data-ban-target]:has(button.deckChoice:focus-visible), &[data-preview-ban], &[data-banned], &[data-used] {
     filter: grayscale(1);
   }
   &[data-ban-target]:hover, &[data-ban-target]:has(button.deckChoice:focus-visible) { border-color: var(--archive-muted); }
   &[data-banned] .portrait, &[data-used] .portrait { opacity: .48; }
+  &[data-preview-ban] { border-color: var(--archive-muted); animation: previewBan var(--ban-preview-duration) ease-out; }
+  &[data-preview-ban] .portrait { opacity: .48; }
   &[data-selected] { border-color: var(--archive-gold); }
   &[data-selected] .portrait { opacity: .42; }
+}
+
+@keyframes previewBan {
+  from { transform: scale(1.025); opacity: .83; }
+  to { transform: none; opacity: 1; }
 }
 
 .deckChoice {
@@ -172,7 +179,7 @@
 button.deckChoice {
   cursor: pointer;
   &:hover, &:focus-visible { background: #ddbd7d12; }
-  &:disabled { cursor: wait; }
+  &[aria-disabled="true"] { cursor: default; }
 }
 
 .deckName { max-width: 100%; overflow-wrap: anywhere; font-size: .73rem; font-weight: 600; }
@@ -278,5 +285,5 @@ button.deckChoice {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .deck { transition: none; }
+  .deck, .deck[data-preview-ban] { animation: none; transition: none; }
 }
