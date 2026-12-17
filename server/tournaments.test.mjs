@@ -9,6 +9,7 @@ import { getCardIdentity } from "../client/src/data/officialCardPrintings.js";
 import { createGameServer } from "./createGameServer.js";
 import { actOnMatch, advanceTournament, availableDecks, currentGame, newMatch, plannedTournamentRounds, resolveMatch, standings, tournamentDeck } from "./tournamentRules.js";
 import { mergeChallonge } from "./tournamentChallonge.js";
+import { tournamentView } from "./tournamentRoutes.js";
 
 const requireFromClient = createRequire(new URL("../client/package.json", import.meta.url));
 const { io } = requireFromClient("socket.io-client");
@@ -77,6 +78,23 @@ test("registered deck snapshots validate real cards and exclude the sideboard", 
   const duplicate = draft("green");
   duplicate.deck[1].id = duplicate.deck[0].id;
   assert.throws(() => tournamentDeck(duplicate), /at most four copies/);
+});
+
+test("preparation reveals Persona only to the paired opponent, without opening the main deck", () => {
+  const state = fixture("swiss", 4);
+  advanceTournament(state);
+  const [match, otherMatch] = state.matches;
+  const row = { id: randomUUID(), revision: 1, owner_id: "organizer", state };
+  const viewer = state.players.find(player => player.id === match.p1);
+  const opponent = state.players.find(player => player.id === match.p2);
+  const view = tournamentView(row, { id: viewer.userId });
+  assert.deepEqual(view.matches[0].opponentLineup, opponent.decks.map(({ id, persona }) => ({ id, persona })));
+  const otherDecks = view.players.find(player => player.id === opponent.id).decks;
+  assert.ok(otherDecks.every(deck => deck.protagonist && !deck.persona && !deck.deck));
+  assert.equal(view.matches.find(entry => entry.id === otherMatch.id).opponentLineup, undefined);
+  assert.equal(tournamentView(row, null).matches[0].opponentLineup, undefined);
+  match.result = "p1";
+  assert.equal(tournamentView(row, { id: viewer.userId }).matches[0].opponentLineup, undefined);
 });
 
 test("wins retire the winner’s deck and a draw retires both, ending the series at exhaustion", () => {

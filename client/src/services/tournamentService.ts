@@ -55,6 +55,7 @@ export interface TournamentMatch {
   score: Record<TournamentSeat, number>;
   seat?: TournamentSeat;
   available: string[];
+  opponentLineup?: { id: string; persona: string[] }[];
   order?: { first: TournamentSeat; drawn: boolean; sums: [number, number][]; disputed?: boolean; resolved?: boolean };
   sync?: "pending" | "synced" | "conflict";
   superseded?: boolean;

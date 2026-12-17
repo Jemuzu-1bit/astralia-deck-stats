@@ -110,8 +110,7 @@
 .players, .rounds { display: grid; gap: 14px; }
 .player, .round, .matchPanel, .tableWrap { background: var(--archive-panel); border: 1px solid var(--archive-line); border-radius: 8px; overflow: hidden; }
 .player { padding: 16px; > header { display: flex; align-items: center; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-bottom: 12px; } }
-.deckTile, .deckOption { display: grid; gap: 6px; border: 1px solid #393941; border-radius: 6px; padding: 12px; background: #202127; min-width: 0; overflow-wrap: anywhere; .actions { margin-top: 4px; gap: 6px; } }
-.deckOption { text-align: left; transition: background .16s, border-color .16s; &:hover:not(:disabled) { border-color: #ae8f56; background: #28251f; } > span:last-child { color: var(--archive-gold); display: inline-flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 12px; } }
+.deckTile { display: grid; gap: 6px; border: 1px solid #393941; border-radius: 6px; padding: 12px; background: #202127; min-width: 0; overflow-wrap: anywhere; .actions { margin-top: 4px; gap: 6px; } }
 .deckHeading { color: var(--archive-muted); font-size: 12px; }
 .cardList { max-height: 60vh; overflow-y: auto; h4 { margin-top: 12px; } ul { margin-block: 5px 10px; padding-left: 20px; } }
 .round > h2 { padding: 13px 15px; border-bottom: 1px solid var(--archive-line); }
@@ -144,5 +143,5 @@
   .matchPanel { padding: 11px; scroll-margin-top: 235px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .eventCard, .deckOption, .button, .primary { transition: none; &:hover { transform: none; } }
+  .eventCard, .button, .primary { transition: none; &:hover { transform: none; } }
 }

@@ -1,8 +1,6 @@
 import { useState, type FormEvent, type ReactNode } from "react";
-import ArchiveIcon from "../components/ArchiveIcon";
-import ChronicleLabel from "../components/ChronicleLabel";
 import {
-  matchStatus, resultLabel, type Tournament, type TournamentAction, type TournamentDeck,
+  matchStatus, resultLabel, type Tournament, type TournamentAction,
   type TournamentGame, type TournamentMatch, type TournamentResult, type TournamentSeat,
 } from "../services/tournamentService";
 import styles from "./TournamentsPage.module.scss";
@@ -10,21 +8,17 @@ import styles from "./TournamentsPage.module.scss";
 const seats = ["p1", "p2"] as const;
 const outcomes = [...seats, "draw"] as const;
 
-export default function TournamentMatchPanel({ match, tournament, busy, run, cardName, live, connection }: {
+export default function TournamentMatchPanel({ match, tournament, busy, run, live, connection }: {
   match: TournamentMatch;
   tournament: Tournament;
   busy: boolean;
   run: (action: TournamentAction) => void;
-  cardName: (id: string | null | undefined) => string;
   live: boolean;
   connection?: ReactNode;
 }) {
   const { p1, p2, seat, order, bans, status } = match;
-  const opponentSeat = seat === "p1" ? "p2" : "p1";
   const players = { p1: tournament.players.find(player => player.id === p1), p2: tournament.players.find(player => player.id === p2) };
   const names = { p1: players.p1?.name || "Player 1", p2: players.p2?.name || "Bye" };
-  const own = seat ? players[seat] : null;
-  const opponent = players[opponentSeat];
   const game = match.games.at(-1);
   const [scoreError, setScoreError] = useState("");
   const outcomeLabel = (result: TournamentResult) => resultLabel(result, names.p1, names.p2);
@@ -35,16 +29,6 @@ export default function TournamentMatchPanel({ match, tournament, busy, run, car
 
   const canPlay = Boolean(seat && p2 && tournament.phase === "started" && !match.result && !match.superseded
     && (!match.remoteState || match.remoteState === "open"));
-  const readyLineups = Object.values(players).every(player => player?.claimed && player.active && player.decks.length === 3);
-  const canBan = canPlay && status === "bans" && Boolean(order && !order.disputed
-    && seat && !bans[seat] && (order.first === seat || bans[opponentSeat]));
-  const canPick = canPlay && status === "decks" && Boolean(game && seat && !game.decks[seat]
-    && (order?.first !== seat || game.decks[opponentSeat]));
-  const options = (decks: TournamentDeck[], action: "ban" | "pick") => <div className={styles.deckGrid}>{decks.map(deck =>
-    <button className={styles.deckOption} key={deck.id} disabled={busy} onClick={() => run({ action, matchId: match.id, deckId: deck.id })}>
-      <ChronicleLabel faction={deck.faction} /><strong>{deck.name}</strong><small>{cardName(deck.protagonist)}</small>
-      <span>{action === "ban" ? "Ban deck" : "Play deck"} <ArchiveIcon name="arrow" size={14} /></span>
-    </button>)}</div>;
 
   return <article className={styles.matchPanel} aria-label={`Match between ${names.p1} and ${names.p2}`}>
     <header className={styles.matchHeader}>
@@ -63,21 +47,14 @@ export default function TournamentMatchPanel({ match, tournament, busy, run, car
         {bans.p1 && <li>{names.p1} banned <strong>{deckName(bans.p1)}</strong></li>}
         {bans.p2 && <li>{names.p2} banned <strong>{deckName(bans.p2)}</strong></li>}
       </ul>}
-      {canPlay && status === "bans" && order.drawn && !order.disputed && !order.resolved && !bans.p1 && !bans.p2 &&
-        <button className={styles.button} disabled={busy} onClick={() => run({ action: "contest-order", matchId: match.id })}>Ask organizer about the draw</button>}
       {order.disputed && <p className={styles.notice} role="status">Waiting for the organizer to confirm who bans first.</p>}
       {order.disputed && tournament.organizer && !match.superseded && <div className={styles.actions}>{seats.map(choice =>
         <button className={styles.button} key={choice} disabled={busy} onClick={() => run({ action: "resolve-order", matchId: match.id, seat: choice })}>{names[choice]} bans first</button>)}</div>}
     </section>}
-    {canPlay && status === "bans" && !order && <p className={styles.muted}>{readyLineups ? "Preparing ban order…" : "Waiting for both registered lineups."}</p>}
-    {canBan && <section className={styles.step}><h3>Ban one of {opponent?.name}’s decks</h3>{options(opponent?.decks ?? [], "ban")}</section>}
-    {canPlay && order && !order.disputed && status === "bans" && !canBan && <p className={styles.notice}>Waiting for {opponent?.name} to ban a deck.</p>}
     {game && status !== "bans" && !match.superseded && !match.result && <section className={styles.step}>
       <h3>Game {match.games.length}</h3>
       <div className={styles.chosenDecks}>{seats.map(choice =>
         <div key={choice}><small>{names[choice]}</small><strong>{game.decks[choice] ? deckName(game.decks[choice]) : "Choosing a deck"}</strong></div>)}</div>
-      {canPick && options(own?.decks.filter(deck => match.available.includes(deck.id)) ?? [], "pick")}
-      {canPlay && status === "decks" && !canPick && <p className={styles.muted}>Waiting for {opponent?.name} to choose a deck.</p>}
       {canPlay && status === "play" && connection}
       {canPlay && status === "play" && seat && (live || game.awaitingResult) &&
         <GameReport key={game.id} game={game} seat={seat} names={names} busy={busy} run={run} matchId={match.id} />}

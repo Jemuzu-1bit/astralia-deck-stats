@@ -99,11 +99,17 @@ export function tournamentView(row, user, token) {
     standings: tournamentStandings(state),
     matches: matches.map(match => {
       const seat = playerSeat(state, match, user?.id);
+      const opponent = seat && participant(state, match[seat === "p1" ? "p2" : "p1"]);
+      const showLineup = viewer && viewer.active !== false && opponent && opponent.active !== false
+        && state.phase === "started" && !match.result && !match.superseded
+        && (!match.remoteState || match.remoteState === "open")
+        && ["bans", "decks", "play"].includes(match.status) && !currentGame(match)?.result;
       return {
         id: match.id, round: match.round, p1: match.p1, p2: match.p2, bans: match.bans,
         status: match.status, result: match.result, score: { p1: wins(match, "p1"), p2: wins(match, "p2") },
         sync: match.sync, superseded: match.superseded, order: match.order, remoteState: match.remoteState,
         seat, available: seat ? availableDecks(state, match, seat) : [],
+        ...(showLineup ? { opponentLineup: opponent.decks.map(({ id, persona }) => ({ id, persona })) } : {}),
         games: match.games.map(game => {
           const reports = gameReports(game);
           const showReports = (!seat && organizer) || (seat && reports.p1 && reports.p2);

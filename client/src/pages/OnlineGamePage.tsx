@@ -42,9 +42,11 @@ function DeckDropTarget({ position, inspectionId }: { position: DeckPosition; in
   return <div {...drop}>Drop on {position}</div>;
 }
 
-export default function OnlineGamePage({ onTournamentResult, tournamentBack }: {
+export default function OnlineGamePage({ onTournamentResult, tournamentBack, tournamentTitle, tournamentRound }: {
   onTournamentResult?: () => void;
   tournamentBack?: string;
+  tournamentTitle?: string;
+  tournamentRound?: number;
 } = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
@@ -426,8 +428,9 @@ export default function OnlineGamePage({ onTournamentResult, tournamentBack }: {
       <div className={styles.matchIdentity}>
         <ArchiveIcon name="multiplayer" size={20} />
         <div>
-          <strong>Match {state.code || "—"}</strong>
-          <span>{isSpectator ? "Spectating · both hands visible" : "Manual table"} · Spectators: {state.spectatorCount ?? 0}</span>
+          <strong>{tournamentTitle ?? `Match ${state.code || "—"}`}</strong>
+          <span>{tournamentRound !== undefined ? `Round ${tournamentRound}`
+            : `${isSpectator ? "Spectating · both hands visible" : "Manual table"} · Spectators: ${state.spectatorCount ?? 0}`}</span>
         </div>
       </div>
       <nav aria-label="Match navigation">
