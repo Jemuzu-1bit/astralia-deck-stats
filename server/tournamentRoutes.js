@@ -1,12 +1,12 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import express from "express";
 import {
-  actOnMatch, advanceTournament, availableDecks, currentGame, matchById, participant, plannedTournamentRounds, playerSeat,
+  actOnMatch, advanceTournament, availableDecks, currentGame, gameReports, matchById, openMatch, participant, plannedTournamentRounds, playerSeat,
   requireTournament, resolveMatch, standings, tournamentDeck, TournamentError, tournamentFormats, wins,
 } from "./tournamentRules.js";
 import { assertChallongeRegistration, challongeConnected, connectChallonge, finishChallongeAuth, mergeChallonge, setupChallongeTournament, syncChallonge } from "./tournamentChallonge.js";
 import { listTournaments, loadLinkedTournament, loadTournament, tournamentDb, tournamentGuest, tournamentIdPattern, tournamentUser, updateTournament } from "./tournamentStore.js";
-import { decodeRoom } from "./roomStore.js";
+import { closeTournamentRoom, decodeRoom } from "./roomStore.js";
 
 const hash = value => createHash("sha256").update(value).digest("base64url");
 const inviteToken = () => randomBytes(24).toString("base64url");
@@ -78,7 +78,7 @@ export function tournamentView(row, user, token) {
     invitation && state.phase !== "complete"
     || canRegisterNew || canClaimChallongeEntry
   ));
-  const matches = state.matches.filter(match => !match.superseded || organizer);
+  const matches = state.matches.filter(match => !match.superseded || organizer || (viewer && playerSeat(state, match, user.id)));
   return {
     id: row.id, revision: row.revision, name: state.name, description: state.description, format: state.format,
     visibility: state.visibility, phase: state.phase, mode: state.mode, rounds: plannedTournamentRounds(state),
@@ -100,11 +100,18 @@ export function tournamentView(row, user, token) {
         status: match.status, result: match.result, score: { p1: wins(match, "p1"), p2: wins(match, "p2") },
         sync: match.sync, superseded: match.superseded, order: match.order, remoteState: match.remoteState,
         seat, available: seat ? availableDecks(state, match, seat) : [],
-        games: match.games.map(game => ({
-          id: game.id, decks: game.decks, result: game.result,
-          ...((organizer || seat) ? { confirmations: game.confirmations, proposal: game.proposal, dispute: game.dispute } : {}),
-          ...(seat ? { roomCode: game.roomCode } : {}),
-        })),
+        games: match.games.map(game => {
+          const reports = gameReports(game);
+          const showReports = (!seat && organizer) || (seat && reports.p1 && reports.p2);
+          return {
+            id: game.id, decks: game.decks, result: game.result, organizerResult: game.organizerResult,
+            ...((organizer || seat) ? {
+              reports: showReports ? reports : seat && reports[seat] ? { [seat]: reports[seat] } : {},
+              awaitingResult: Object.keys(reports).length > 0, reconciliations: game.reconciliations, dispute: game.dispute,
+            } : {}),
+            ...(seat && !match.superseded ? { roomCode: game.roomCode } : {}),
+          };
+        }),
       };
     }),
   };
@@ -175,6 +182,7 @@ function enterTournament(row, user, input) {
     id: randomUUID(), userId: user.id, guest: user.guest, name: user.guest ? guestName : user.name, decks,
     pendingRegistration: Boolean(state.externalId),
   });
+  for (const match of state.matches) if (!match.superseded) openMatch(state, match);
 }
 
 async function matchAction(row, user, input, backend) {
@@ -190,7 +198,6 @@ async function matchAction(row, user, input, backend) {
     requireTournament(isOwner(row, user), "Only the organizer can resolve a match.", 403);
     requireTournament(state.phase !== "registration", "Start the tournament first.");
     resolveMatch(state, match, input);
-    if (match.externalId) match.overrideRemote = true;
     return;
   }
   if (input.action === "use-remote") {
@@ -199,20 +206,15 @@ async function matchAction(row, user, input, backend) {
     match.sync = "pending";
     return;
   }
-  if (input.action === "organizer-report") {
-    requireTournament(isOwner(row, user) && match.status === "play" && !currentGame(match)?.proposal, "The organizer can submit one result for the current game.", 403);
-  }
-  if (input.action === "propose" || input.action === "organizer-report") {
+  if (["report", "propose", "confirm", "dispute"].includes(input.action)) {
     const game = currentGame(match);
-    const room = game?.roomCode && decodeRoom(await backend.get(game.roomCode));
-    requireTournament(room?.started && room.tournament?.gameId === input.gameId, "Start this game before reporting it.");
+    requireTournament(game && game.id === input.gameId && match.status === "play", "This game is unavailable.", 409);
+    if (!Object.keys(gameReports(game)).length) {
+      const room = game.roomCode && decodeRoom(await backend.get(game.roomCode));
+      requireTournament(room?.started && room.tournament?.gameId === input.gameId, "Start this game before reporting it.");
+    }
   }
   requireTournament(!match.remoteState || match.remoteState === "open", "Challonge has not opened this match.", 409);
-  if (input.action === "organizer-report") {
-    requireTournament(["p1", "p2", "draw"].includes(input.result), "Choose a valid result.");
-    currentGame(match).proposal = { result: input.result, by: "organizer" };
-    return;
-  }
   actOnMatch(state, match, ownPlayer(state, user) && playerSeat(state, match, user.id), input);
 }
 
@@ -227,7 +229,8 @@ export async function tournamentRoomForPlayer(payload) {
   const seat = ownPlayer(row.state, user) && playerSeat(row.state, match, user.id);
   const game = currentGame(match);
   requireTournament(seat && row.state.phase === "started" && !match.superseded && match.status === "play"
-    && !game?.proposal && game?.id === payload?.gameId && game.roomCode, "This tournament game is unavailable.", 403);
+    && (!match.remoteState || match.remoteState === "open") && game?.id === payload?.gameId && game.roomCode,
+    "This tournament game is unavailable.", 403);
   const player = participant(row.state, match[seat]);
   const deck = player.decks.find(entry => entry.id === game.decks[seat]);
   requireTournament(deck, "This game has no locked deck.", 409);
@@ -235,6 +238,22 @@ export async function tournamentRoomForPlayer(payload) {
     code: game.roomCode, seat, name: player.name, roomName: row.state.name, deck, guest: Boolean(user.guest),
     tournament: { id: row.id, matchId: match.id, gameId: game.id },
   };
+}
+
+function activeRooms(tournament) {
+  if (tournament.phase !== "started") return new Set();
+  return new Set(tournament.matches.flatMap(match => {
+    const game = currentGame(match);
+    return !match.superseded && !match.result && (!match.remoteState || match.remoteState === "open")
+      && ["play", "disputed"].includes(match.status) && game?.roomCode ? [game.roomCode] : [];
+  }));
+}
+
+async function closeReplacedRooms(backend, previous, tournament) {
+  const remaining = activeRooms(tournament);
+  const closed = [...previous].filter(code => !remaining.has(code));
+  const results = await Promise.allSettled(closed.map(code => closeTournamentRoom(backend, code)));
+  if (results.some(result => result.status === "rejected")) console.error("Could not close a replaced tournament game room.");
 }
 
 export function registerTournamentRoutes(app, backend) {
@@ -281,8 +300,11 @@ export function registerTournamentRoutes(app, backend) {
     const token = req.get("x-tournament-invite");
     requireTournament(row && canView(row, user, token), "Tournament not found or an invitation is required.", 404);
     if (req.query.sync === "1" && (isOwner(row, user) || ownPlayer(row.state, user))
-      && row.state.externalId && row.state.phase !== "complete" && !(row.state.nextSyncAt > Date.now())) {
+      && row.state.externalId && (row.state.phase !== "complete" || row.state.matches.some(match => match.sync === "pending"))
+      && !(row.state.nextSyncAt > Date.now())) {
+      const rooms = activeRooms(row.state);
       row = await syncChallonge(row.id);
+      await closeReplacedRooms(backend, rooms, row.state);
     }
     res.json(tournamentView(row, user, token));
   });
@@ -305,8 +327,10 @@ export function registerTournamentRoutes(app, backend) {
         }
       }
     }
+    let previousRooms;
     let row = await updateTournament(req.params.id, async row => {
       const { state } = row;
+      previousRooms = activeRooms(state);
       const user = tournamentActor(row, account, guest);
       const owner = isOwner(row, user);
       const player = ownPlayer(state, user);
@@ -372,6 +396,7 @@ export function registerTournamentRoutes(app, backend) {
     if (row.state.externalId && (input.action === "sync" || input.action === "join" || input.action === "use-remote" || match?.sync === "pending")) {
       row = await syncChallonge(row.id, true);
     }
+    await closeReplacedRooms(backend, previousRooms, row.state);
     res.json({ tournament: tournamentView(row, tournamentActor(row, account, guest), token), invite: share });
   });
   router.use((error, _req, res, _next) => {

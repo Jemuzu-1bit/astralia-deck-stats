@@ -55,6 +55,13 @@ const otherSeat = seat => seat === "p1" ? "p2" : "p1";
 const deckIds = (tournament, match, seat) => participant(tournament, match[seat])?.decks.map(deck => deck.id) ?? [];
 export const currentGame = match => match.games.at(-1);
 export const wins = (match, seat) => match.score?.[seat] ?? match.games.filter(game => game.result === seat).length;
+export function gameReports(game) {
+  if (game.reports) return game.reports;
+  const proposal = game.proposal;
+  if (!proposal) return {};
+  return Object.fromEntries(seats.filter(seat => proposal.by === seat || game.confirmations?.includes(seat))
+    .map(seat => [seat, proposal.result]));
+}
 
 export function standings(tournament) {
   const rows = new Map(tournament.players.filter(player => player.active !== false).map(player => [
@@ -90,7 +97,7 @@ export function standings(tournament) {
 
 export function newMatch(round, p1, p2, externalId) {
   return {
-    id: randomUUID(), externalId, round, p1, p2, bans: {}, games: [],
+    id: randomUUID(), externalId, round, p1, p2, bans: {}, games: p2 ? [newGame()] : [],
     status: p2 ? "bans" : "complete", result: p2 ? null : "p1",
   };
 }
@@ -163,7 +170,11 @@ export function advanceTournament(tournament) {
       pairs.push([remaining[index], remaining[bracketSize - index - 1] ?? null]);
     }
   }
-  tournament.matches.push(...pairs.map(([p1, p2]) => newMatch(round, p1, p2)));
+  tournament.matches.push(...pairs.map(([p1, p2]) => {
+    const match = newMatch(round, p1, p2);
+    openMatch(tournament, match);
+    return match;
+  }));
 }
 
 function banOrder(tournament, match) {
@@ -178,6 +189,17 @@ function banOrder(tournament, match) {
   };
 }
 
+export function openMatch(tournament, match) {
+  if (tournament.phase !== "started" || !match.p2 || match.status !== "bans"
+    || (match.remoteState && match.remoteState !== "open")) return;
+  if (!seats.every(seat => {
+    const player = participant(tournament, match[seat]);
+    return player?.userId && player.active !== false && player.decks.length === 3;
+  })) return;
+  match.order ??= banOrder(tournament, match);
+  if (!currentGame(match)) match.games.push(newGame());
+}
+
 export function availableDecks(tournament, match, seat) {
   const blocked = new Set([match.bans[otherSeat(seat)]]);
   for (const game of match.games) {
@@ -186,22 +208,25 @@ export function availableDecks(tournament, match, seat) {
   return deckIds(tournament, match, seat).filter(id => !blocked.has(id));
 }
 
-function addGame(tournament, match) {
+function newGame() {
+  return { id: randomUUID(), roomCode: `T${randomBytes(8).toString("hex").toUpperCase()}`, decks: {}, result: null };
+}
+
+function chooseDecks(tournament, match, game = newGame()) {
   match.status = "decks";
-  const game = { id: randomUUID(), decks: {}, confirmations: [], proposal: null, result: null };
   // A single eligible deck is the mandatory choice, including after a win or draw.
   for (const seat of seats) {
     const available = availableDecks(tournament, match, seat);
     if (available.length === 1) game.decks[seat] = available[0];
   }
-  match.games.push(game);
+  if (currentGame(match) !== game) match.games.push(game);
   prepareRoom(match);
 }
 
 function prepareRoom(match) {
   const game = currentGame(match);
   if (game.decks.p1 && game.decks.p2) {
-    game.roomCode = `T${randomBytes(8).toString("hex").toUpperCase()}`;
+    game.roomCode ??= `T${randomBytes(8).toString("hex").toUpperCase()}`;
     match.status = "play";
   }
 }
@@ -212,38 +237,90 @@ function finishMatch(match, result) {
   if (match.externalId) match.sync = "pending";
 }
 
-function saveGameResult(tournament, match, result) {
-  const game = currentGame(match);
-  game.result = result;
+function endSeries(tournament, match) {
   const p1 = wins(match, "p1");
   const p2 = wins(match, "p2");
-  if (p1 >= 2 || p2 >= 2 || seats.some(seat => !availableDecks(tournament, match, seat).length)) {
-    const outcome = p1 === p2 ? "draw" : (p1 > p2 ? "p1" : "p2");
-    if (outcome === "draw" && tournament.format !== "swiss") match.status = "decision";
-    else finishMatch(match, outcome);
-  } else addGame(tournament, match);
+  if (p1 < 2 && p2 < 2 && seats.every(seat => availableDecks(tournament, match, seat).length)) return false;
+  const outcome = p1 === p2 ? "draw" : (p1 > p2 ? "p1" : "p2");
+  if (outcome === "draw" && tournament.format !== "swiss") match.status = "decision";
+  else finishMatch(match, outcome);
+  return true;
+}
+
+function saveGameResult(tournament, match, result) {
+  currentGame(match).result = result;
+  if (!endSeries(tournament, match)) chooseDecks(tournament, match);
+}
+
+function correctGame(tournament, match, input) {
+  const index = input.gameId ? match.games.findIndex(game => game.id === input.gameId) : match.games.length - 1;
+  const game = match.games[index];
+  requireTournament(game?.decks.p1 && game.decks.p2, "Choose a game with both decks selected.");
+  if (game.result === input.result) return;
+  delete match.score;
+  match.result = null;
+  game.result = input.result;
+  game.organizerResult = true;
+  const following = match.games.splice(index + 1);
+  for (const next of following) {
+    if (endSeries(tournament, match) || seats.some(seat => next.decks[seat]
+      && !availableDecks(tournament, match, seat).includes(next.decks[seat]))) break;
+    match.games.push(next);
+    if (!next.result) {
+      match.status = next.dispute ? "disputed" : "decks";
+      if (!next.dispute) chooseDecks(tournament, match, next);
+    }
+  }
+  const archived = following.slice(match.games.length - index - 1);
+  if (archived.length) match.cancelledGames = [...(match.cancelledGames ?? []), ...archived];
+  if (currentGame(match).result && !endSeries(tournament, match)) chooseDecks(tournament, match);
+}
+
+function rebuildFollowingRounds(tournament, correctedMatch) {
+  const later = tournament.matches.filter(match => !match.superseded && match.round > correctedMatch.round);
+  if (!correctedMatch.result) {
+    for (const match of later) match.superseded = true;
+    tournament.phase = "started";
+    return;
+  }
+  for (const round of new Set(later.map(match => match.round).sort((a, b) => a - b))) {
+    const previous = tournament.matches.filter(match => !match.superseded && match.round < round);
+    const rebuilt = { ...tournament, phase: "started", matches: [...previous] };
+    advanceTournament(rebuilt);
+    const old = later.filter(match => match.round === round);
+    const replacements = rebuilt.matches.slice(previous.length).map(next => old.find(match =>
+      (match.p1 === next.p1 && match.p2 === next.p2) || (match.p1 === next.p2 && match.p2 === next.p1)) ?? next);
+    if (replacements.length === old.length && replacements.every(match => old.includes(match))) continue;
+    for (const match of later) if (match.round >= round && !replacements.includes(match)) match.superseded = true;
+    tournament.matches = [...tournament.matches.filter(match => !replacements.includes(match)), ...replacements];
+    tournament.phase = rebuilt.phase;
+    return;
+  }
 }
 
 export function resolveMatch(tournament, match, input) {
   requireTournament(outcomes.includes(input.result), "Choose a valid result.");
+  const previous = { result: match.result, p1: wins(match, "p1"), p2: wins(match, "p2") };
   if (input.scope === "game") {
-    requireTournament(["play", "disputed"].includes(match.status) && currentGame(match)?.roomCode, "There is no game to resolve.");
-    saveGameResult(tournament, match, input.result);
-    return;
+    correctGame(tournament, match, input);
+  } else {
+    requireTournament(match.p2 && (input.result !== "draw" || tournament.format === "swiss"), "This bracket requires a winner.");
+    const scores = seats.map(seat => input[seat]);
+    requireTournament(scores.every(score => Number.isInteger(score) && score >= 0 && score <= 2), "Enter scores from zero to two.");
+    requireTournament(scores[0] === scores[1] && tournament.format !== "swiss"
+      || input.result === (scores[0] === scores[1] ? "draw" : scores[0] > scores[1] ? "p1" : "p2"), "The score must match the result.");
+    match.score = { p1: scores[0], p2: scores[1] };
+    finishMatch(match, input.result);
   }
-  requireTournament(match.p2 && (input.result !== "draw" || tournament.format === "swiss"), "This bracket requires a winner.");
-  const scores = seats.map(seat => input[seat]);
-  requireTournament(scores.every(score => Number.isInteger(score) && score >= 0 && score <= 2), "Enter scores from zero to two.");
-  requireTournament(scores[0] === scores[1] && tournament.format !== "swiss"
-    || input.result === (scores[0] === scores[1] ? "draw" : scores[0] > scores[1] ? "p1" : "p2"), "The score must match the result.");
-  const subsequent = tournament.matches.filter(entry => !entry.superseded && entry.round > match.round);
-  if (tournament.mode === "independent" && subsequent.length && (match.result !== input.result || seats.some(seat => wins(match, seat) !== input[seat]))) {
-    requireTournament(subsequent.every(entry => !entry.order && (!entry.p2 || entry.status === "bans")),
-      "A later round has started. Its pairings depend on the existing result.", 409);
-    for (const entry of subsequent) entry.superseded = true;
+  if (previous.result === match.result && seats.every(seat => previous[seat] === wins(match, seat))) return;
+  if (match.externalId) {
+    match.sync = "pending";
+    match.overrideRemote = true;
+    delete match.preferRemote;
+    if (match.remoteState === "complete" && previous.result !== match.result) match.reopenRemote = true;
+  } else if (previous.result) {
+    rebuildFollowingRounds(tournament, match);
   }
-  match.score = { p1: scores[0], p2: scores[1] };
-  finishMatch(match, input.result);
 }
 
 export function actOnMatch(tournament, match, seat, input) {
@@ -253,11 +330,8 @@ export function actOnMatch(tournament, match, seat, input) {
   const game = currentGame(match);
   switch (input.action) {
     case "prepare":
-      requireTournament(match.status === "bans" && match.p2 && seats.every(key => {
-        const player = participant(tournament, match[key]);
-        return player?.userId && player.active !== false && player.decks.length === 3;
-      }), "Both players must claim their place and register three decks.");
-      match.order ??= banOrder(tournament, match);
+      openMatch(tournament, match);
+      requireTournament(match.status === "bans" && match.order, "Both players must claim their place and register three decks.");
       break;
     case "contest-order":
       requireTournament(match.status === "bans" && match.order?.drawn && !Object.keys(match.bans).length, "The draw has already been used.");
@@ -268,7 +342,7 @@ export function actOnMatch(tournament, match, seat, input) {
         && (match.order.first === seat || match.bans[opponent]), "It is not your turn to ban.");
       requireTournament(deckIds(tournament, match, opponent).includes(input.deckId), "Select an opponent’s registered deck.");
       match.bans[seat] = input.deckId;
-      if (match.bans[opponent]) addGame(tournament, match);
+      if (match.bans[opponent]) chooseDecks(tournament, match, game);
       break;
     case "pick":
       requireTournament(match.status === "decks" && !game.decks[seat] && (match.order.first !== seat || game.decks[opponent]), "It is not your turn to choose.");
@@ -277,15 +351,25 @@ export function actOnMatch(tournament, match, seat, input) {
       prepareRoom(match);
       break;
     case "propose":
-      requireTournament(match.status === "play" && game?.id === input.gameId && !game.proposal, "This game already has a report or has ended.");
+    case "report": {
+      requireTournament(match.status === "play" && game?.id === input.gameId, "This game has ended.");
       requireTournament(outcomes.includes(input.result), "Choose a valid result.");
-      game.proposal = { result: input.result, by: seat };
+      game.reports = gameReports(game);
+      requireTournament(!game.reports[seat], "You already reported this game.");
+      game.reports[seat] = input.result;
+      if (game.reports[opponent] === input.result) saveGameResult(tournament, match, input.result);
       break;
-    case "confirm":
-      requireTournament(match.status === "play" && game?.id === input.gameId && game.proposal, "There is no report to confirm.");
-      game.confirmations = [...new Set([...game.confirmations, seat])];
-      if (game.confirmations.length === 2) saveGameResult(tournament, match, game.proposal.result);
+    }
+    case "confirm": {
+      requireTournament(match.status === "play" && game?.id === input.gameId, "There is no result to confirm.");
+      const reports = gameReports(game);
+      requireTournament(reports.p1 && reports.p2 && reports.p1 !== reports.p2, "There are no conflicting reports to confirm.");
+      requireTournament(Object.values(reports).includes(input.result), "Choose one of the reported results.");
+      game.reconciliations ??= {};
+      game.reconciliations[seat] = input.result;
+      if (game.reconciliations[opponent] === input.result) saveGameResult(tournament, match, input.result);
       break;
+    }
     case "dispute":
       requireTournament(match.status === "play" && game?.id === input.gameId, "This game has ended.");
       match.status = "disputed";

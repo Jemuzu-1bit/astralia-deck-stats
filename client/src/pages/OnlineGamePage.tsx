@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { DndContext, DragOverlay } from "@dnd-kit/core";
 import { useNavigate, useParams, useSearchParams } from "react-router-dom";
 import { gameConnection, type DeckAction, type DeckPosition, type GameConnectionStatus, type LobbyState, type RequestedDeckAction } from "../services/gameConnection";
+import { tournamentMatchPath } from "../services/tournamentService";
 import type { Card } from "../types/Card";
 import ArchiveIcon from "../components/ArchiveIcon";
 import ShortcutSettings from "../components/ShortcutSettings";
@@ -41,7 +42,10 @@ function DeckDropTarget({ position, inspectionId }: { position: DeckPosition; in
   return <div {...drop}>Drop on {position}</div>;
 }
 
-export default function OnlineGamePage() {
+export default function OnlineGamePage({ onTournamentResult, tournamentBack }: {
+  onTournamentResult?: () => void;
+  tournamentBack?: string;
+} = {}) {
   const rootRef = useRef<HTMLDivElement>(null);
   const dividerRef = useRef<HTMLDivElement>(null);
   const turnControlRef = useRef<HTMLDivElement>(null);
@@ -51,6 +55,7 @@ export default function OnlineGamePage() {
   const { code: routeCode } = useParams();
   const [searchParams] = useSearchParams();
   const isSpectator = searchParams.get("watch") === "1";
+  const embedded = Boolean(onTournamentResult);
   const [state, setState] = useState<LobbyState>(gameConnection.getCurrentState());
   const [error, setError] = useState<string | null>(null);
   const [showReconnectNotice, setShowReconnectNotice] = useState(false);
@@ -137,8 +142,10 @@ export default function OnlineGamePage() {
   }, [turnButtonPosition]);
 
   useEffect(() => {
-    if (state.code && routeCode !== state.code) navigate(`/game/${state.code}${isSpectator ? "?watch=1" : ""}`, { replace: true });
-  }, [state.code, routeCode, isSpectator, navigate]);
+    if (embedded || !state.code) return;
+    if (state.tournament) navigate(tournamentMatchPath(state.tournament.id, state.tournament.matchId), { replace: true });
+    else if (routeCode !== state.code) navigate(`/game/${state.code}${isSpectator ? "?watch=1" : ""}`, { replace: true });
+  }, [embedded, state.code, state.tournament, routeCode, isSpectator, navigate]);
 
   const viewerRole = state.viewerRole;
   const viewing = isSpectator && viewerRole === "spectator";
@@ -204,13 +211,13 @@ export default function OnlineGamePage() {
     };
     const offStatus = gameConnection.onStatus(updateConnectionNotice);
     updateConnectionNotice(gameConnection.getStatus());
-    if (routeCode) {
+    if (!embedded && routeCode) {
       if (isSpectator) gameConnection.watch(routeCode);
       else gameConnection.resume(routeCode);
     }
-    else gameConnection.connect();
+    else if (!embedded) gameConnection.connect();
     return () => { offState(); offError(); offStatus(); window.clearTimeout(reconnectTimer); };
-  }, [routeCode, isSpectator, captureUpdate, showDeckView]);
+  }, [embedded, routeCode, isSpectator, captureUpdate, showDeckView]);
   const targetLinks = useMemo(() => [...tableCards(myTable), ...tableCards(opponentTable)].flatMap((card) =>
     card.targetUid && card.targetExpiresAt
       ? [{ sourceUid: card.uid, targetUid: card.targetUid, expiresAt: card.targetExpiresAt, kind: card.targetKind ?? "target" }]
@@ -427,13 +434,15 @@ export default function OnlineGamePage() {
         <button type="button" aria-expanded={activityLogOpen} aria-controls="match-activity-log" onClick={() => setActivityLogOpen((open) => !open)}><ArchiveIcon name="book" size={16} /> Log</button>
         <button type="button" onClick={() => setGameMenuOpen(true)}><ArchiveIcon name="settings" size={16} /> Settings</button>
         <button type="button" onClick={() => {
-          if (state.tournament) {
-            navigate(`/tournaments/${state.tournament.id}?match=${state.tournament.matchId}`);
+          if (onTournamentResult) onTournamentResult();
+          else if (state.tournament) {
+            navigate(tournamentMatchPath(state.tournament.id, state.tournament.matchId));
           } else {
             gameConnection.leave();
             navigate("/");
           }
         }}><ArchiveIcon name={state.tournament ? "check" : "logout"} size={16} /> {state.tournament ? "Tournament result" : "Leave match"}</button>
+        {tournamentBack && <button type="button" onClick={() => navigate(tournamentBack)}><ArchiveIcon name="return" size={16} /> Tournament</button>}
       </nav>
     </header>
     {showReconnectNotice && <div className={styles.deckRequestNotice} role="status">Reconnecting to game… Your actions will resume automatically.</div>}

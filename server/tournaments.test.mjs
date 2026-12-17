@@ -37,12 +37,12 @@ function fixture(format = "swiss", playerCount = 2) {
 
 function series(format) {
   const tournament = fixture(format);
-  advanceTournament(tournament);
-  const match = tournament.matches[0];
   // The totals that matter include the third Protagonist, even if it is banned.
   tournament.players[0].decks[2].initiative += 30;
+  advanceTournament(tournament);
+  const match = tournament.matches[0];
+  const firstRoom = currentGame(match).roomCode;
   const act = (seat, action, fields = {}) => actOnMatch(tournament, match, seat, { action, ...fields });
-  act("p2", "prepare");
   assert.equal(match.order.first, "p1");
   assert.throws(() => act("p2", "ban", { deckId: tournament.players[0].decks[2].id }), /not your turn/);
   act("p1", "ban", { deckId: tournament.players[1].decks[2].id });
@@ -50,13 +50,13 @@ function series(format) {
   assert.throws(() => act("p1", "pick", { deckId: availableDecks(tournament, match, "p1")[0] }), /not your turn/);
   act("p2", "pick", { deckId: availableDecks(tournament, match, "p2")[0] });
   act("p1", "pick", { deckId: availableDecks(tournament, match, "p1")[0] });
+  assert.equal(currentGame(match).roomCode, firstRoom);
   const record = result => {
     const gameId = currentGame(match).id;
-    act("p1", "propose", { gameId, result });
-    assert.throws(() => act("p2", "propose", { gameId, result: "draw" }), /already has a report/);
-    act("p1", "confirm", { gameId });
+    act("p1", "report", { gameId, result });
+    assert.throws(() => act("p1", "report", { gameId, result }), /already reported/);
     assert.equal(currentGame(match).result, null);
-    act("p2", "confirm", { gameId });
+    act("p2", "report", { gameId, result });
   };
   return { tournament, match, act, record };
 }
@@ -103,13 +103,50 @@ test("wins retire the winner’s deck and a draw retires both, ending the series
 test("a contested game waits for the organizer and cannot accept ordinary confirmation", () => {
   const { tournament, match, act } = series("swiss");
   const gameId = currentGame(match).id;
-  act("p1", "propose", { gameId, result: "p1" });
+  act("p1", "report", { gameId, result: "p1" });
   act("p2", "dispute", { gameId, reason: "Wrong winner" });
   assert.equal(match.status, "disputed");
-  assert.throws(() => act("p1", "confirm", { gameId }), /no report to confirm/);
-  resolveMatch(tournament, match, { scope: "game", result: "p2" });
+  assert.throws(() => act("p1", "confirm", { gameId, result: "p1" }), /no result to confirm/);
+  resolveMatch(tournament, match, { scope: "game", gameId, result: "p2" });
   assert.equal(match.games[0].result, "p2");
   assert.equal(match.games.length, 2);
+});
+
+test("an organizer correction retires a later game played with a now-banned deck", () => {
+  const { tournament, match, act, record } = series("swiss");
+  const first = currentGame(match);
+  record("p1");
+  act("p2", "pick", { deckId: first.decks.p2 });
+  const retired = currentGame(match);
+  record("p1");
+  assert.equal(match.result, "p1");
+  resolveMatch(tournament, match, { scope: "game", gameId: first.id, result: "p2" });
+  assert.equal(match.result, null);
+  assert.equal(first.organizerResult, true);
+  assert.equal(match.status, "decks");
+  assert.equal(match.cancelledGames[0].id, retired.id);
+  assert.notEqual(currentGame(match).roomCode, retired.roomCode);
+  assert.notEqual(currentGame(match).decks.p2, first.decks.p2);
+});
+
+test("correcting a semifinal replaces an already started final and reopens a completed tournament", () => {
+  const tournament = fixture("single elimination", 4);
+  advanceTournament(tournament);
+  const [first, second] = tournament.matches;
+  for (const match of [first, second]) resolveMatch(tournament, match, { result: "p1", p1: 2, p2: 0 });
+  advanceTournament(tournament);
+  const final = tournament.matches.at(-1);
+  assert.ok(final.order);
+  resolveMatch(tournament, final, { result: "p1", p1: 2, p2: 0 });
+  advanceTournament(tournament);
+  assert.equal(tournament.phase, "complete");
+  resolveMatch(tournament, first, { result: "p2", p1: 0, p2: 2 });
+  assert.equal(tournament.phase, "started");
+  assert.equal(final.superseded, true);
+  const replacement = tournament.matches.at(-1);
+  assert.deepEqual([replacement.p1, replacement.p2].sort(), [first.p2, second.p1].sort());
+  assert.ok(replacement.order);
+  assert.notEqual(currentGame(replacement).roomCode, currentGame(final).roomCode);
 });
 
 test("Swiss pairings award rotating byes and avoid repeat opponents when possible", () => {
@@ -284,10 +321,10 @@ async function exerciseTournament(t, withGuest) {
     assert.equal((await request("two", { action: "publish", deckId, published: true })).status, 403);
   }
   let match = tournament.matches[0];
+  assert.match(match.games[0].roomCode, /^T[0-9A-F]{16}$/);
   const participantNames = { p1: tournament.players.find(player => player.id === match.p1).name, p2: tournament.players.find(player => player.id === match.p2).name };
   assert.equal((await request("one", { action: "edit-deck", deckId: original.id, version: original.updatedAt, deck: original })).status, 409);
-  tournament = (await action("one", { action: "prepare", matchId: match.id })).tournament;
-  match = tournament.matches[0];
+  assert.ok(match.order);
   const first = match.order.first;
   const second = first === "p1" ? "p2" : "p1";
   const playerDecks = seat => tournament.players.find(player => player.id === match[seat]).decks;
@@ -299,31 +336,47 @@ async function exerciseTournament(t, withGuest) {
   }
   match = tournament.matches[0];
   const game = currentGame(match);
+  let startedState;
   for (const seat of ["p2", "p1"]) {
     const socket = io(origin, { transports: ["websocket"], reconnection: false });
     sockets.push(socket);
     await once(socket, "connect");
     const event = once(socket, "lobby:joined");
+    const state = once(socket, "lobby:state");
     assert.equal((await socket.timeout(4000).emitWithAck("lobby:tournament", {
       tournamentId: id, matchId: match.id, gameId: game.id, ...credentials(participantNames[seat]),
     })).ok, true);
     assert.equal((await event)[0].code, game.roomCode);
+    if (seat === "p1") [startedState] = await state;
   }
   const [guest, host] = sockets;
-  await host.timeout(3000).emitWithAck("lobby:setDeck", { deckId: "unregistered" });
-  const stateEvent = once(host, "lobby:state");
-  await host.timeout(3000).emitWithAck("lobby:startRequest", undefined);
-  const [state] = await stateEvent;
-  assert.equal(state.started, true);
-  assert.equal(state.host.deckId, game.decks.p1);
-  assert.equal(state.guest.deckId, game.decks.p2);
+  assert.equal(startedState.started, true);
+  assert.equal(startedState.host.deckId, game.decks.p1);
+  assert.equal(startedState.guest.deckId, game.decks.p2);
   assert.ok(guest.connected);
   const gameAction = { matchId: match.id, gameId: game.id };
-  await action("one", { action: "propose", result: "draw", ...gameAction });
-  const confirmed = await Promise.all(["one", "two"].map(name => action(name, { action: "confirm", ...gameAction })));
-  assert.equal(Math.max(...confirmed.map(result => result.tournament.matches[0].games.length)), 2);
+  await action("one", { action: "report", result: "draw", ...gameAction });
+  const waiting = (await request("two")).json.matches[0].games[0];
+  assert.deepEqual(waiting.reports, {});
+  assert.equal(waiting.awaitingResult, true);
+  const closed = once(host, "lobby:closed");
+  if (withGuest) {
+    const conflict = await action("two", { action: "report", result: "p2", ...gameAction });
+    assert.equal(Object.keys(conflict.tournament.matches[0].games[0].reports).length, 2);
+    assert.equal(stored.state.matches[0].games[0].result, null);
+    await action("one", { action: "confirm", result: "p2", ...gameAction });
+    await action("two", { action: "confirm", result: "draw", ...gameAction });
+    assert.equal(stored.state.matches[0].games[0].result, null);
+    await action("one", { action: "confirm", result: "draw", ...gameAction });
+  } else {
+    await action("two", { action: "report", result: "draw", ...gameAction });
+  }
+  await closed;
   assert.equal(stored.state.matches[0].games[0].result, "draw");
   assert.equal(stored.state.matches[0].games.length, 2);
+  assert.equal((await request("two", { action: "resolve", scope: "game", result: "p1", ...gameAction })).status, 403);
+  await action("one", { action: "resolve", scope: "game", result: "p1", ...gameAction });
+  assert.equal(stored.state.matches[0].games[0].result, "p1");
 }
 
 test("Discord players enter tournaments and both confirm the result", t => exerciseTournament(t, false));
@@ -352,6 +405,8 @@ test("linked organizers and guests register through Astralia without duplicating
     tournament_type: "swiss", name: "Challonge private cup", url: "private-cup", private: true, state: "pending", ...attrs,
   } });
   const remoteTournaments = new Map([["7001", makeRemote("7001", {})]]);
+  const remoteMatches = new Map();
+  const matchWrites = [];
   const remotePlayers = new Map([["7001", [
     { id: "11", attributes: { name: "Organizer on Challonge" } },
     { id: "12", attributes: { name: "Invited Challenger" } },
@@ -403,11 +458,37 @@ test("linked organizers and guests register through Astralia without duplicating
         remotePlayers.set(row.id, []);
         return Response.json({ data: row });
       }
+      const matchWrite = /^\/v2\.1\/tournaments\/(\d+)\/matches\/(\d+)(\/change_state)?\.json$/.exec(url.pathname);
+      if (matchWrite && options.method === "PUT") {
+        const [, id, matchId, changeState] = matchWrite;
+        const match = remoteMatches.get(id).find(match => match.id === matchId);
+        const { attributes } = JSON.parse(options.body).data;
+        matchWrites.push(changeState ? attributes.state : "score");
+        if (changeState) {
+          match.attributes.state = "open";
+          delete match.attributes.winner_id;
+          delete match.attributes.scores;
+          const next = remoteMatches.get(id).find(entry => entry.attributes.round > match.attributes.round);
+          next.attributes.state = "pending";
+          next.attributes.relationships.player1 = { data: null };
+        } else {
+          const winningPlayer = attributes.match.find(entry => entry.advancing).participant_id;
+          match.attributes.state = "complete";
+          match.attributes.winner_id = winningPlayer;
+          const score = player => player.score_set.split(",").reduce((total, point) => total + Number(point), 0);
+          match.attributes.scores = attributes.match.map(score).join(" - ");
+          const next = remoteMatches.get(id).find(entry => entry.attributes.round > match.attributes.round);
+          next.attributes.state = "open";
+          next.attributes.relationships.player1 = { data: { id: winningPlayer } };
+        }
+        return Response.json({ data: match });
+      }
       const match = /^\/v2\.1\/tournaments\/(\d+)(?:\/(participants\/standings|participants|matches))?\.json$/.exec(url.pathname);
       if (match) {
         const [, id, resourceType] = match;
         if (!resourceType) return Response.json({ data: remoteTournaments.get(id) });
-        if (resourceType === "matches" || resourceType === "participants/standings") return Response.json({ data: [] });
+        if (resourceType === "matches") return Response.json({ data: remoteMatches.get(id) ?? [] });
+        if (resourceType === "participants/standings") return Response.json({ data: [] });
         const entries = remotePlayers.get(id);
         if (options.method === "GET") return Response.json({ data: entries });
         const attributes = JSON.parse(options.body).data.attributes;
@@ -477,4 +558,19 @@ test("linked organizers and guests register through Astralia without duplicating
   }, owner);
   assert.equal(selfClaim.viewerId, underway.players[0].id);
   assert.equal(postedPlayers.length, 3);
+
+  remoteTournaments.set("7004", makeRemote("7004", { state: "underway", tournament_type: "single elimination" }));
+  remotePlayers.set("7004", ["21", "22", "23"].map(id => ({ id, attributes: { name: `Player ${id}` } })));
+  const pairing = (id, round, state, p1, p2, scores, winner_id) => ({ id, attributes: {
+    round, state, scores, winner_id, relationships: { player1: { data: { id: p1 } }, player2: { data: { id: p2 } } },
+  } });
+  remoteMatches.set("7004", [pairing("91", 1, "complete", "21", "22", "2 - 0", "21"), pairing("92", 2, "open", "21", "23")]);
+  const linkedBracket = await send("", { mode, id: randomUUID(), reference: "7004" }, owner, 201);
+  const [semi, oldFinal] = linkedBracket.matches;
+  const correction = { action: "resolve", scope: "match", matchId: semi.id, result: "p2", p1: 0, p2: 2 };
+  const { tournament: corrected } = await send(`/${linkedBracket.id}`, correction, owner);
+  assert.deepEqual(matchWrites, ["reopen", "score"]);
+  assert.equal(corrected.matches.find(match => match.id === semi.id).sync, "synced");
+  assert.equal(corrected.matches.find(match => match.id === oldFinal.id).superseded, true);
+  assert.equal(corrected.matches.find(match => match.round === 2 && !match.superseded).p1, semi.p2);
 });

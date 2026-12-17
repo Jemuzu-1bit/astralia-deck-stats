@@ -36,9 +36,11 @@ export interface TournamentGame {
   id: string;
   decks: Partial<Record<TournamentSeat, string>>;
   roomCode?: string;
-  confirmations?: TournamentSeat[];
-  proposal?: { by: TournamentSeat | "organizer"; result: TournamentResult } | null;
+  reports?: Partial<Record<TournamentSeat, TournamentResult>>;
+  awaitingResult?: boolean;
+  reconciliations?: Partial<Record<TournamentSeat, TournamentResult>>;
   result: TournamentResult | null;
+  organizerResult?: boolean;
   dispute?: { by: TournamentSeat; reason: string };
 }
 
@@ -99,11 +101,13 @@ export type TournamentAction =
   | { action: "invite"; playerId?: string }
   | (MatchAction & { action: "prepare" | "contest-order" | "use-remote" })
   | (MatchAction & { action: "ban" | "pick"; deckId: string })
-  | (MatchAction & { action: "propose" | "organizer-report"; gameId: string; result: TournamentResult })
-  | (MatchAction & { action: "confirm"; gameId: string })
+  | (MatchAction & { action: "report" | "confirm"; gameId: string; result: TournamentResult })
   | (MatchAction & { action: "dispute"; gameId: string; reason: string })
   | (MatchAction & { action: "resolve-order"; seat: TournamentSeat })
-  | (MatchAction & { action: "resolve"; scope: "game" | "match"; result: TournamentResult; p1?: number; p2?: number });
+  | (MatchAction & { action: "resolve"; scope: "game"; gameId: string; result: TournamentResult })
+  | (MatchAction & { action: "resolve"; scope: "match"; result: TournamentResult; p1: number; p2: number });
+
+export const tournamentMatchPath = (id: string, matchId: string) => `/tournaments/${id}/matches/${matchId}`;
 
 type CreateTournament = Pick<Tournament, "id" | "name" | "description" | "format" | "visibility" | "mode"> & {
   reference: string;
@@ -177,12 +181,13 @@ export function resultLabel(result: TournamentResult, p1: string, p2: string) {
 }
 
 export function matchStatus(match: TournamentMatch) {
+  if (match.superseded) return "Cancelled";
   if (match.remoteState && !["open", "complete"].includes(match.remoteState)) return "Awaiting Challonge";
   if (match.order?.disputed || match.status === "disputed" || match.status === "decision") return "Organizer needed";
   switch (match.status) {
     case "bans": return "Bans";
     case "decks": return "Deck selection";
-    case "play": return match.games.at(-1)?.proposal ? "Awaiting confirmation" : "Ready to play";
+    case "play": return match.games.at(-1)?.awaitingResult ? "Awaiting confirmation" : "Ready to play";
     case "complete": return "Complete";
     default: return match.status;
   }

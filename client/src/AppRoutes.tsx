@@ -13,6 +13,7 @@ import PublicProfilePage from "./pages/PublicProfilePage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
 import TournamentsPage from "./pages/TournamentsPage";
 import TournamentPage from "./pages/TournamentPage";
+import TournamentTablePage from "./pages/TournamentTablePage";
 
 export default function AppRoutes() {
   return (
@@ -35,6 +36,7 @@ export default function AppRoutes() {
       </Route>
       <Route path="/game" element={<OnlineGamePage />} />
       <Route path="/game/:code" element={<OnlineGamePage />} />
+      <Route path="/tournaments/:id/matches/:matchId" element={<TournamentTablePage />} />
     </Routes>
   );
 }

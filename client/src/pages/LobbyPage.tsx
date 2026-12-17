@@ -10,6 +10,7 @@ import type { Card } from "../types/Card";
 import type { Deck } from "../types/Deck";
 import { supabase } from "../services/supabaseClient";
 import { listCloudDecks } from "../services/cloudDeckService";
+import { tournamentMatchPath } from "../services/tournamentService";
 import ArchiveIcon from "../components/ArchiveIcon";
 import PlayerProfileIdentity from "../components/PlayerProfileIdentity";
 import { getChronicle } from "../data/chronicles";
@@ -79,9 +80,10 @@ export default function LobbyPage() {
   useEffect(() => {
     if (!state.code) return;
     const watchQuery = isSpectator ? "?watch=1" : "";
-    if (state.started) navigate(`/game/${state.code}${watchQuery}`, { replace: true });
+    if (state.tournament) navigate(tournamentMatchPath(state.tournament.id, state.tournament.matchId), { replace: true });
+    else if (state.started) navigate(`/game/${state.code}${watchQuery}`, { replace: true });
     else if (routeCode !== state.code) navigate(`/lobby/${state.code}${watchQuery}`, { replace: true });
-  }, [state.code, state.started, routeCode, isSpectator, navigate]);
+  }, [state.code, state.started, state.tournament, routeCode, isSpectator, navigate]);
 
   function chooseDeck(id: string) {
     setSelectedDeck(id);
@@ -91,7 +93,7 @@ export default function LobbyPage() {
   }
   function leave() {
     gameConnection.leave();
-    navigate(state.tournament ? `/tournaments/${state.tournament.id}?match=${state.tournament.matchId}` : "/multiplayer");
+    navigate(state.tournament ? tournamentMatchPath(state.tournament.id, state.tournament.matchId) : "/multiplayer");
   }
   const ready = Boolean(state.host?.connected && state.guest?.connected && state.host.deckId && state.guest.deckId);
   const bothConnected = state.host?.connected && state.guest?.connected;

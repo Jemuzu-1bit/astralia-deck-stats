@@ -115,13 +115,16 @@
 .deckHeading { color: var(--archive-muted); font-size: 12px; }
 .cardList { max-height: 60vh; overflow-y: auto; h4 { margin-top: 12px; } ul { margin-block: 5px 10px; padding-left: 20px; } }
 .round > h2 { padding: 13px 15px; border-bottom: 1px solid var(--archive-line); }
-.matchRow { width: 100%; display: grid; grid-template-columns: 2fr 48px 1fr 16px; align-items: center; gap: 12px; text-align: left; color: var(--archive-text); background: transparent; border: 0; border-bottom: 1px solid var(--archive-line); padding: 12px 15px; &:last-child { border-bottom: 0; }
-  &:hover, &[aria-expanded="true"] { background: #dabb7912; }
+.matchRow { width: 100%; display: grid; grid-template-columns: 2fr 48px 1fr 16px; align-items: center; gap: 12px; text-align: left; text-decoration: none; color: var(--archive-text); background: transparent; border: 0; border-bottom: 1px solid var(--archive-line); padding: 12px 15px; &:last-child { border-bottom: 0; }
+  &:hover, &:focus-visible { background: #dabb7912; }
 }
 .matchPlayers { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; strong { font-weight: 550; overflow-wrap: anywhere; } > span { color: var(--archive-muted); } }
 .matchScore { font-variant-numeric: tabular-nums; color: var(--archive-gold); }
 .matchStatus { color: var(--archive-muted); font-size: 12px; }
 .matchPanel { padding: 16px; border-color: #615239; scroll-margin-top: 24px; }
+.tablePage { min-height: 100dvh; max-width: 1040px; font-family: var(--archive-font); color: var(--archive-text); }
+.resultDialog.resultDialog { max-width: min(720px, 100%); max-height: calc(100dvh - 2rem); overflow-y: auto; color-scheme: dark; }
+.resultDialog .matchPanel { margin-top: 8px; }
 .matchHeader { display: flex; align-items: center; gap: 12px; > div { flex: 1; min-width: 0; } h2 { overflow-wrap: anywhere; } h2 span, .bigScore span { color: var(--archive-muted); font-weight: 400; } }
 .bigScore { white-space: nowrap; color: var(--archive-gold); font-variant-numeric: tabular-nums; font-size: 22px; }
 .step { margin-block: 14px; display: grid; gap: 9px; > button { justify-self: start; } }

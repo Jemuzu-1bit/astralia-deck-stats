@@ -14,6 +14,19 @@ const HANDOFF_TTL_MS = 30 * 1000;
 // Run existing game rules on an isolated snapshot. Effects are delivered only
 // by the store's successful atomic commit; failed CAS attempts have no effects.
 export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now = Date.now()) {
+  if (initialRoom?.closed) {
+    const data = { ...actor.data };
+    if (data.roomCode === roomCode) {
+      delete data.roomCode;
+      delete data.role;
+      delete data.sessionToken;
+    }
+    const effects = event === "lobby:resume" || event === "lobby:tournament" ? [{
+      type: "emit", ids: [actor.id], event: event === "lobby:resume" ? "lobby:resumeError" : "lobby:error",
+      payload: "This tournament game has ended.",
+    }] : [];
+    return { room: initialRoom, data, effects, stateChanged: false };
+  }
   let current = initialRoom;
   let changed = current ? maintainRoom(current, now) : false;
   let handoffAccepted = false;
@@ -170,6 +183,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
     attachPlayer(socket, room, room[role]);
     socket.emit("lobby:joined", { code: roomCode, role, token: room[role].token });
     emitState();
+    if (room.host?.connected && room.guest?.connected) startGame(room);
   });
   socket.on("lobby:watch", (payload) => watchRoom(socket, payload));
   socket.on("lobby:resume", (payload) => resumeRoom(socket, payload));
@@ -279,9 +293,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
     const opponent = player?.role === "host" ? room?.guest : room?.host;
     if (opponent?.socketId) io.to(opponent.socketId).emit("lobby:opponentShuffle");
   });
-  socket.on("lobby:startRequest", () => {
-    const room = currentRoom(socket);
-    if (!room || room.host?.socketId !== socket.id) return fail(socket, "Only the host can start the match.");
+  function startGame(room) {
     if (room.started) return;
     if (!room.host.connected || !room.guest?.connected) return fail(socket, "Both players must be connected to start.");
     if (!room.guest || !room.host.deckId || !room.guest.deckId) return fail(socket, "Both players must select a deck first.");
@@ -294,6 +306,11 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
     dealOpeningHand(room.guest);
     room.started = true; room.lastActivity = now; emitState(room);
     io.to(room.code).emit("lobby:started", { hostDeckId: room.host.deckId, guestDeckId: room.guest.deckId });
+  }
+  socket.on("lobby:startRequest", () => {
+    const room = currentRoom(socket);
+    if (!room || room.host?.socketId !== socket.id) return fail(socket, "Only the host can start the match.");
+    startGame(room);
   });
   socket.on("game:chooseStarter", (role) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);

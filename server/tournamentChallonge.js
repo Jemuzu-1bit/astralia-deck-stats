@@ -1,5 +1,5 @@
 import { createCipheriv, createDecipheriv, createHash, randomBytes, randomUUID } from "node:crypto";
-import { newMatch, participant, requireTournament, TournamentError, tournamentFormats, wins } from "./tournamentRules.js";
+import { newMatch, openMatch, participant, requireTournament, TournamentError, tournamentFormats, wins } from "./tournamentRules.js";
 import { tournamentDb, updateTournament } from "./tournamentStore.js";
 
 const origin = "https://api.challonge.com";
@@ -263,7 +263,12 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
     match.remoteState = attrs.state;
     const result = externalResult(entry);
     if (["pending", "conflict"].includes(match.sync) && !match.preferRemote) {
-      if (result && result.result === match.result && result.p1 === wins(match, "p1") && result.p2 === wins(match, "p2")) match.sync = "synced";
+      if ((!match.result && attrs.state === "open")
+        || (result && result.result === match.result && result.p1 === wins(match, "p1") && result.p2 === wins(match, "p2"))) {
+        match.sync = "synced";
+        delete match.reopenRemote;
+        delete match.overrideRemote;
+      }
     } else if (result && match.p2) {
       match.status = "complete";
       match.result = result.result;
@@ -271,6 +276,7 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
       match.sync = "synced";
       delete match.preferRemote;
       delete match.overrideRemote;
+      delete match.reopenRemote;
     } else if (match.sync === "synced" && attrs.state === "open" && match.result) {
       // Reopened brackets get a fresh local match. The earlier series stays in the archive.
       match.superseded = true;
@@ -278,6 +284,7 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
       tournament.matches.push({ ...newMatch(attrs.round, p1, p2, String(entry.id)), remoteState: attrs.state });
     }
   }
+  for (const match of tournament.matches) if (!match.superseded) openMatch(tournament, match);
   tournament.syncedAt = Date.now();
 }
 
@@ -337,7 +344,17 @@ export async function syncChallonge(id, force = false) {
       const sameSeats = ["p1", "p2"].every((seat, seatIndex) => participant(state, match[seat])?.externalId
         === String(relationship(remote.attributes, `player${seatIndex + 1}`)));
       if (!sameSeats || (remote.attributes.state !== "open" && !match.overrideRemote)) continue;
-      const { data } = await challonge(token, remotePath(remoteId, `/matches/${encodeURIComponent(match.externalId)}`), {
+      requireTournament(!match.overrideRemote || detail.data.attributes.state !== "complete",
+        "Reopen the completed tournament on Challonge, then sync this correction again.", 409);
+      const path = `/matches/${encodeURIComponent(match.externalId)}`;
+      if (match.reopenRemote && remote.attributes.state === "complete") {
+        await challonge(token, remotePath(remoteId, `${path}/change_state`), {
+          method: "PUT", data: { type: "MatchState", attributes: { state: "reopen" } },
+        });
+        refreshBracket = true;
+      }
+      if (!match.result) continue;
+      const { data } = await challonge(token, remotePath(remoteId, path), {
         method: "PUT", data: resultPayload(state, match),
       });
       matches[index] = data;

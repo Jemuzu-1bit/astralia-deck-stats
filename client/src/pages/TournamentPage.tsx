@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useOutletContext, useParams, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useOutletContext, useParams, useSearchParams } from "react-router-dom";
 import ArchiveIcon from "../components/ArchiveIcon";
 import ChronicleLabel from "../components/ChronicleLabel";
 import DeckCreationModal from "../components/DeckCreationModal";
@@ -14,12 +14,11 @@ import { savedPlayerName, savePlayerName } from "../services/playerNamePreferenc
 import { supabase } from "../services/supabaseClient";
 import { exportTournament } from "../services/tournamentExport";
 import {
-  formatLabel, getTournament, isFullTournamentDeck, matchStatus, phaseLabel, resultLabel, tournamentAction,
+  formatLabel, getTournament, isFullTournamentDeck, matchStatus, phaseLabel, resultLabel, tournamentAction, tournamentMatchPath,
   type FullTournamentDeck, type Tournament, type TournamentAction,
 } from "../services/tournamentService";
 import type { Deck } from "../types/Deck";
 import type { Card } from "../types/Card";
-import TournamentMatchPanel from "./TournamentMatchPanel";
 import styles from "./TournamentsPage.module.scss";
 
 type Tab = "players" | "matches" | "standings";
@@ -29,7 +28,10 @@ const tabs: { value: Tab; label: string }[] = [
 
 export default function TournamentPage() {
   const { id = "" } = useParams();
+  const [params] = useSearchParams();
   const auth = useOutletContext<AuthSession>();
+  const match = params.get("match");
+  if (match) return <Navigate to={tournamentMatchPath(id, match)} replace />;
   return <TournamentDetail key={`${id}:${auth.user?.id || "guest"}`} id={id} auth={auth} />;
 }
 
@@ -37,8 +39,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const [params, setParams] = useSearchParams();
   const invite = params.get("invite") ?? undefined;
   const returnToRegistration = params.get("register") === "1";
-  const selectedMatch = params.get("match");
-  const [tab, setTab] = useState<Tab>(selectedMatch ? "matches" : "players");
+  const [tab, setTab] = useState<Tab>(params.get("tab") === "matches" ? "matches" : "players");
   const [tournament, setTournament] = useState<Tournament>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -53,11 +54,6 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const [startConfirm, setStartConfirm] = useState(false);
   const busyRef = useRef(false);
   const lastExternalRefresh = useRef(0);
-  const selectedMatchReady = Boolean(selectedMatch && tournament?.matches.some(match => match.id === selectedMatch && !match.superseded));
-
-  useEffect(() => {
-    if (tab === "matches" && selectedMatchReady) document.getElementById("tournament-match")?.scrollIntoView({ block: "start" });
-  }, [selectedMatch, selectedMatchReady, tab]);
 
   useEffect(() => {
     let active = true;
@@ -147,15 +143,6 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     if (!tournament) return;
     void exportTournament(tournament, format).catch(error => setError(error.message));
   }
-  function openMatch(match: string) {
-    setTab("matches");
-    setParams(previous => {
-      const next = new URLSearchParams(previous);
-      if (match) next.set("match", match); else next.delete("match");
-      return next;
-    });
-  }
-
   if (!tournament) return <div className={styles.page}>
     <Link className={styles.back} to="/tournaments"><ArchiveIcon name="return" size={16} /> Tournaments</Link>
     {loading && <p role="status">Loading tournament…</p>}
@@ -166,8 +153,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const players = new Map(tournament.players.map(player => [player.id, player]));
   const name = (playerId: string | null) => playerId ? players.get(playerId)?.name ?? "Player" : "Bye";
   const activeMatches = tournament.matches.filter(match => !match.superseded);
-  const selected = activeMatches.find(match => match.id === selectedMatch);
-  const yourOpenMatch = activeMatches.find(match => match.seat && !match.result);
+  const yourOpenMatch = activeMatches.find(match => match.seat && !match.result && (!match.remoteState || match.remoteState === "open"));
   const roundNumbers = [...new Set(activeMatches.map(match => match.round))].sort((a, b) => b - a);
   const activePlayers = tournament.players.filter(player => player.active);
   const challongeEntries = tournament.canClaimChallongeEntry && !tournament.invitation
@@ -191,7 +177,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <div className={styles.heroActions}>
           {tournament.canJoin && <button className={styles.primary} onClick={() => setJoining(true)} disabled={busy}><ArchiveIcon name="plus" size={16} /> {user ? tournament.invitation || !tournament.canRegisterNew ? "Claim your place" : "Register decks" : "Join as guest"}</button>}
           {tournament.canJoin && !user && supabase && <button className={styles.button} onClick={() => void registerWithDiscord()} disabled={busy}>Continue with Discord</button>}
-          {yourOpenMatch && <button className={styles.primary} onClick={() => openMatch(yourOpenMatch.id)}><ArchiveIcon name="play" size={16} /> Your match</button>}
+          {yourOpenMatch && <Link className={styles.primary} to={tournamentMatchPath(id, yourOpenMatch.id)}><ArchiveIcon name="play" size={16} /> Your match</Link>}
           {tournament.externalUrl && <a className={styles.button} href={tournament.externalUrl} target="_blank" rel="noreferrer">Open Challonge <ArchiveIcon name="arrow" size={16} /></a>}
         </div>
       </div>
@@ -264,18 +250,15 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
       </article>)}
     </section>}
     {tab === "matches" && <section className={styles.rounds}>
-      {selected && <TournamentMatchPanel key={selected.id} match={selected} tournament={tournament} busy={busy} run={run}
-        cardName={cardName} onClose={() => openMatch("")} />}
       {!roundNumbers.length && <div className={styles.empty}><ArchiveIcon name="trophy" size={28} /><h2>Pairings will appear when the tournament starts</h2></div>}
       {roundNumbers.map(round => <article className={styles.round} key={round}>
         <h2>Round {round}</h2>
-        {activeMatches.filter(match => match.round === round).map(match => <button key={match.id} type="button" className={styles.matchRow}
-          aria-expanded={selected?.id === match.id} onClick={() => openMatch(selected?.id === match.id ? "" : match.id)}>
+        {activeMatches.filter(match => match.round === round).map(match => <Link key={match.id} className={styles.matchRow} to={tournamentMatchPath(id, match.id)}>
           <span className={styles.matchPlayers}><strong>{name(match.p1)}</strong><span>vs.</span><strong>{name(match.p2)}</strong></span>
-          <span className={styles.matchScore}>{match.result || match.games.length ? `${match.score.p1}–${match.score.p2}` : "—"}</span>
+          <span className={styles.matchScore}>{match.result || match.status !== "bans" ? `${match.score.p1}–${match.score.p2}` : "—"}</span>
           <span className={styles.matchStatus}>{match.result ? resultLabel(match.result, name(match.p1), name(match.p2)) : matchStatus(match)} {match.sync === "pending" && "· Sync pending"} {match.sync === "conflict" && "· Sync conflict"}</span>
           <ArchiveIcon name="arrow" size={16} />
-        </button>)}
+        </Link>)}
       </article>)}
     </section>}
     {tab === "standings" && (tournament.standings.length ? <div className={styles.tableWrap}><table>

@@ -1,7 +1,7 @@
 import { EventEmitter } from "node:events";
 import { setTimeout as delay } from "node:timers/promises";
 import { runRoomCommand, stateEffects } from "./roomCommands.js";
-import { roomExpiresAt } from "./roomLifecycle.js";
+import { memberIds, roomExpiresAt, ROOM_TTL_MS } from "./roomLifecycle.js";
 
 export function encodeRoom(room) {
   return JSON.stringify({ ...room, spectators: [...room.spectators] });
@@ -12,6 +12,23 @@ export function decodeRoom(raw) {
   const room = JSON.parse(raw);
   room.spectators = new Set(room.spectators);
   return room;
+}
+
+export async function closeTournamentRoom(backend, code) {
+  for (let attempt = 0; attempt < 20; attempt++) {
+    const raw = await backend.get(code);
+    const room = decodeRoom(raw);
+    if (room && (!room.tournament || room.closed)) return;
+    const ids = room ? memberIds(room) : [];
+    const effects = ids.length ? [
+      { type: "detach", ids, code },
+      { type: "emit", ids, event: "lobby:closed", payload: "This tournament game has ended." },
+    ] : [];
+    const closed = encodeRoom({ code, closed: true, spectators: new Set(), lastActivity: Date.now() });
+    if (await backend.commit(code, raw, closed, ROOM_TTL_MS, effects)) return;
+    await delay(Math.min(25, attempt + 1));
+  }
+  throw new Error("Could not close the tournament room.");
 }
 
 export class RoomStore {
