@@ -4,7 +4,7 @@ import type { Deck } from "../types/Deck";
 import type { Card } from "../types/Card";
 import { COPIES_PER_CARD, FACTIONS, SECTION_LABELS, SECTION_LIMITS, countSelectedCards, getCardDeckSection, otherDeckSection, type DeckCardSection, type DeckSection, type CardSelection } from "../domain/deckBuilder";
 import { getCardPrintingGroup } from "../data/cardDataReader";
-import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDeck";
+import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDeck.js";
 import { CHRONICLES, getChronicle } from "../data/chronicles";
 import { VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
 import { getCardImagePath } from "../services/cardImageService";

@@ -1,5 +1,5 @@
 import { randomBytes, randomInt, randomUUID } from "node:crypto";
-import { checkTournamentDeck } from "../client/src/domain/tournamentDeck.ts";
+import { checkTournamentDeck } from "../client/src/domain/tournamentDeck.js";
 import { getTournamentCard } from "./cardStats.js";
 
 export const tournamentFormats = ["swiss", "single elimination"];

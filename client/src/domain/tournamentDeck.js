@@ -1,13 +1,12 @@
-import { getCardIdentity } from "../data/cardDataReader.ts";
-import type { Deck } from "../types/Deck.ts";
-import { CARDS_PER_DECK, COPIES_PER_CARD, FACTIONS, PERSONA_LIMIT } from "./deckBuilder.ts";
+import { getCardIdentity } from "../data/officialCardPrintings.js";
 
-type CardEntry = { faction: string; section: string; cost?: number };
-type CardLookup = (id: string) => CardEntry | undefined;
-type CompetitiveDeck = Pick<Deck, "faction" | "protagonist" | "persona" | "deck">;
+export const FACTIONS = ["green", "red", "blue", "pink", "purple"];
+export const CARDS_PER_DECK = 45;
+export const PERSONA_LIMIT = 5;
+export const COPIES_PER_CARD = 4;
 
-export function checkTournamentDeck(input: CompetitiveDeck, cardLookup: CardLookup) {
-  const card = (id: string | null | undefined, section: string) => {
+export function checkTournamentDeck(input, cardLookup) {
+  const card = (id, section) => {
     if (typeof id !== "string" || id.length > 100) return undefined;
     const match = cardLookup(id.toLowerCase());
     return match?.faction.toLowerCase() === input.faction && match.section.toLowerCase() === section ? match : undefined;
@@ -21,7 +20,7 @@ export function checkTournamentDeck(input: CompetitiveDeck, cardLookup: CardLook
   const costs = input.persona.map(id => card(id, "persona")?.cost);
   if (!Number.isInteger(protagonist.cost) || costs.some(cost => !Number.isInteger(cost))) return { issue: "The Protagonist and Persona cards must have printed costs." };
   if (!Array.isArray(input.deck) || input.deck.length > CARDS_PER_DECK) return { issue: "Select exactly 45 Main Deck cards." };
-  const copies = new Map<string, number>();
+  const copies = new Map();
   let total = 0;
   for (const entry of input.deck) {
     if (!card(entry?.id, "deck")) return { issue: "Each Main Deck card must match the deck’s Chronicle." };
@@ -33,10 +32,10 @@ export function checkTournamentDeck(input: CompetitiveDeck, cardLookup: CardLook
     total += entry.qty;
   }
   if (total !== CARDS_PER_DECK) return { issue: "Select exactly 45 Main Deck cards." };
-  return { issue: null, initiative: protagonist.cost!, personaCost: costs.reduce<number>((sum, cost) => sum + cost!, 0) };
+  return { issue: null, initiative: protagonist.cost, personaCost: costs.reduce((sum, cost) => sum + cost, 0) };
 }
 
-export function tournamentCardData(card: { mainDeck: string; faction: string; cost: string }) {
+export function tournamentCardData(card) {
   const cost = typeof card.cost === "string" && /^\d+$/.test(card.cost.trim()) && Number(card.cost) <= 999 ? Number(card.cost) : undefined;
   return { section: card.mainDeck, faction: card.faction, cost };
 }

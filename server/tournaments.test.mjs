@@ -5,7 +5,7 @@ import { once } from "node:events";
 import { createRequire } from "node:module";
 import { test } from "node:test";
 import Papa from "papaparse";
-import { getCardIdentity } from "../client/src/data/cardDataReader.ts";
+import { getCardIdentity } from "../client/src/data/officialCardPrintings.js";
 import { createGameServer } from "./createGameServer.js";
 import { actOnMatch, advanceTournament, availableDecks, currentGame, newMatch, resolveMatch, standings, tournamentDeck } from "./tournamentRules.js";
 import { mergeChallonge } from "./tournamentChallonge.js";

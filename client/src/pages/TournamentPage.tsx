@@ -5,7 +5,7 @@ import ChronicleLabel from "../components/ChronicleLabel";
 import DeckCreationModal from "../components/DeckCreationModal";
 import ModalDialog from "../components/ModalDialog";
 import { CHRONICLES } from "../data/chronicles";
-import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDeck";
+import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDeck.js";
 import type { AuthSession } from "../hooks/useAuthSession";
 import { getAllCards } from "../services/cardDataService";
 import { createCloudDeck, listCloudDecks } from "../services/cloudDeckService";

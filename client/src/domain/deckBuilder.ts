@@ -4,11 +4,9 @@ import type { AugCard } from "../types/AugCard";
 import type { Card } from "../types/Card";
 import type { Deck, DeckEntry } from "../types/Deck";
 import { readDeckCover } from "./deckCover.ts";
+import { CARDS_PER_DECK, COPIES_PER_CARD, PERSONA_LIMIT } from "./tournamentDeck.js";
 
-export const FACTIONS = ["green", "red", "blue", "pink", "purple"] as const;
-export const CARDS_PER_DECK = 45;
-export const PERSONA_LIMIT = 5;
-export const COPIES_PER_CARD = 4;
+export { CARDS_PER_DECK, COPIES_PER_CARD, FACTIONS, PERSONA_LIMIT } from "./tournamentDeck.js";
 
 export const CARD_SETS = [
   { code: "DCS", label: "Dawn of the Celestial Shadows (DCS)" },

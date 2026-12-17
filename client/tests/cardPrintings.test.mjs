@@ -4,7 +4,7 @@ import { test } from "node:test";
 import { dealOpeningHand } from "../../server/gameTable.js";
 import { getCardFilterValues } from "../src/components/cardFilterValues.ts";
 import { getCardIdentity, getCardPrintingGroup, getCardRarity } from "../src/data/cardDataReader.ts";
-import { officialPrintingBaseIds } from "../src/data/officialCardPrintings.ts";
+import { officialPrintingBaseIds } from "../src/data/officialCardPrintings.js";
 import { CARD_SETS, addDeckCard, buildDeckPayload, changeSelectionPrinting, filterCards } from "../src/domain/deckBuilder.ts";
 import { getAllCards, getCardFaces } from "../src/services/cardDataService.ts";
 import { getDeck, saveLocalDeck } from "../src/services/deckService.ts";
