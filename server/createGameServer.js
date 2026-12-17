@@ -98,7 +98,8 @@ export async function createGameServer({ backend, socketPath = "/socket.io", ser
         return;
       }
       const joining = event === "lobby:host" || event === "lobby:join" || Boolean(tournamentRoom);
-      const profile = joining && !socket.data.roomCode ? await getRoomPlayerProfile(payload?.accessToken) : null;
+      const profile = joining && !socket.data.roomCode && !tournamentRoom?.guest
+        ? await getRoomPlayerProfile(payload?.accessToken) : null;
       const roomPayload = tournamentRoom ? { ...tournamentRoom, fragmentImageId: payload.fragmentImageId }
         : joining && payload && typeof payload === "object"
         ? { name: payload.name, code: payload.code, visibility: payload.visibility, roomName: payload.roomName, fragmentImageId: payload.fragmentImageId }

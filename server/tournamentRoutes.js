@@ -5,22 +5,28 @@ import {
   requireTournament, resolveMatch, standings, tournamentDeck, TournamentError, tournamentFormats, wins,
 } from "./tournamentRules.js";
 import { assertChallongeRegistration, challongeConnected, connectChallonge, finishChallongeAuth, mergeChallonge, setupChallongeTournament, syncChallonge } from "./tournamentChallonge.js";
-import { listTournaments, loadTournament, tournamentDb, tournamentIdPattern, tournamentUser, updateTournament } from "./tournamentStore.js";
+import { listTournaments, loadTournament, tournamentDb, tournamentGuest, tournamentIdPattern, tournamentUser, updateTournament } from "./tournamentStore.js";
 import { decodeRoom } from "./roomStore.js";
 
 const hash = value => createHash("sha256").update(value).digest("base64url");
 const inviteToken = () => randomBytes(24).toString("base64url");
 const inviteHash = value => typeof value === "string" && /^[\w-]{32}$/.test(value) ? hash(value) : null;
-const ownPlayer = (state, user) => user && state.players.find(player => player.userId === user.id);
+const ownPlayer = (state, user) => user && state.players.find(player => player.userId === user.id && Boolean(player.guest) === Boolean(user.guest));
 const invitePlayer = (state, token) => {
   const digest = inviteHash(token);
   return digest && state.players.find(player => player.active !== false && !player.userId && player.inviteHash === digest);
 };
 const inviteOpen = (state, token) => Boolean(inviteHash(token) && inviteHash(token) === state.joinHash);
-const isOwner = (row, user) => Boolean(user && user.id === row.owner_id);
+const isOwner = (row, user) => Boolean(user && !user.guest && user.id === row.owner_id);
 const canView = (row, user, token) => row.state.visibility === "public" || isOwner(row, user) || ownPlayer(row.state, user)
   || row.state.phase !== "complete" && invitePlayer(row.state, token)
   || row.state.phase === "registration" && inviteOpen(row.state, token);
+
+function tournamentActor(row, account, guest) {
+  if (isOwner(row, account) || ownPlayer(row.state, account)) return account;
+  if (ownPlayer(row.state, guest)) return guest;
+  return account || guest;
+}
 
 function visibleDeck(deck, full) {
   const { initiative, personaCost, ...visible } = deck;
@@ -63,7 +69,7 @@ export function tournamentView(row, user, token) {
     visibility: state.visibility, phase: state.phase, mode: state.mode, rounds: state.rounds,
     externalUrl: state.externalUrl, syncedAt: state.syncedAt, syncError: state.syncError,
     syncing: state.syncLeaseUntil > Date.now(),
-    organizer, viewerId: viewer?.id, canJoin, invitation: invitation?.name,
+    organizer, viewerId: viewer?.id, viewerIsGuest: Boolean(viewer?.guest), canJoin, invitation: invitation?.name,
     players: state.players.map(player => ({
       id: player.id, name: player.name, claimed: Boolean(player.userId), active: player.active !== false,
       pendingRegistration: player.pendingRegistration, own: viewer?.id === player.id,
@@ -129,9 +135,11 @@ function enterTournament(row, user, input) {
   requireTournament(Array.isArray(input.decks) && input.decks.length === 3, "Choose three tournament decks.");
   const decks = input.decks.map(deck => tournamentDeck(deck));
   requireTournament(new Set(decks.map(deck => deck.faction)).size === 3, "Choose three different Chronicles.");
-  if (linked) Object.assign(linked, { userId: user.id, decks, inviteHash: undefined });
+  const guestName = typeof input.name === "string" ? input.name.trim().replace(/\s+/g, " ") : "";
+  if (user.guest && !linked) requireTournament(guestName && guestName.length <= 60, "Enter a player name up to 60 characters.");
+  if (linked) Object.assign(linked, { userId: user.id, guest: user.guest, decks, inviteHash: undefined });
   else state.players.push({
-    id: randomUUID(), userId: user.id, name: user.name, decks,
+    id: randomUUID(), userId: user.id, guest: user.guest, name: user.guest ? guestName : user.name, decks,
     pendingRegistration: Boolean(state.externalId),
   });
 }
@@ -172,15 +180,18 @@ async function matchAction(row, user, input, backend) {
     currentGame(match).proposal = { result: input.result, by: "organizer" };
     return;
   }
-  actOnMatch(state, match, playerSeat(state, match, user.id), input);
+  actOnMatch(state, match, ownPlayer(state, user) && playerSeat(state, match, user.id), input);
 }
 
 export async function tournamentRoomForPlayer(payload) {
-  const user = await tournamentUser(payload?.accessToken);
+  const account = await tournamentUser(payload?.accessToken, false);
+  const guest = tournamentGuest(payload?.guestToken);
+  requireTournament(account || guest, "Join the tournament to play this game.", 401);
   const row = await loadTournament(payload?.tournamentId);
   requireTournament(row, "Tournament not found.", 404);
+  const user = tournamentActor(row, account, guest);
   const match = matchById(row.state, payload?.matchId);
-  const seat = playerSeat(row.state, match, user.id);
+  const seat = ownPlayer(row.state, user) && playerSeat(row.state, match, user.id);
   const game = currentGame(match);
   requireTournament(seat && row.state.phase === "started" && !match.superseded && match.status === "play"
     && !game?.proposal && game?.id === payload?.gameId && game.roomCode, "This tournament game is unavailable.", 403);
@@ -188,7 +199,7 @@ export async function tournamentRoomForPlayer(payload) {
   const deck = player.decks.find(entry => entry.id === game.decks[seat]);
   requireTournament(deck, "This game has no locked deck.", 409);
   return {
-    code: game.roomCode, seat, name: player.name, roomName: row.state.name, deck,
+    code: game.roomCode, seat, name: player.name, roomName: row.state.name, deck, guest: Boolean(user.guest),
     tournament: { id: row.id, matchId: match.id, gameId: game.id },
   };
 }
@@ -199,18 +210,19 @@ export function registerTournamentRoutes(app, backend) {
   router.use((_req, res, next) => {
     res.set({
       "Cache-Control": "private, no-store", "Referrer-Policy": "no-referrer",
-      "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Tournament-Invite",
+      "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Tournament-Invite, X-Tournament-Guest",
       "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
     });
     if (_req.method === "OPTIONS") { res.sendStatus(204); return; }
     next();
   });
   const identity = (req, required) => tournamentUser(req.get("authorization")?.match(/^Bearer (\S+)$/i)?.[1], required);
+  const guestIdentity = req => tournamentGuest(req.get("x-tournament-guest"));
   router.get("/", async (req, res) => {
-    const user = await identity(req, false);
+    const account = await identity(req, false);
     const offset = Number(req.query.offset || 0);
     requireTournament(Number.isSafeInteger(offset) && offset >= 0, "Invalid page.");
-    res.json(await listTournaments(user, offset, req.query.archive === "1"));
+    res.json(await listTournaments(account, guestIdentity(req), offset, req.query.archive === "1"));
   });
   router.post("/", async (req, res) => {
     const user = await identity(req);
@@ -230,8 +242,9 @@ export function registerTournamentRoutes(app, backend) {
     }
   });
   router.get("/:id", async (req, res) => {
-    const user = await identity(req, false);
+    const account = await identity(req, false);
     let row = await loadTournament(req.params.id);
+    const user = row && tournamentActor(row, account, guestIdentity(req));
     const token = req.get("x-tournament-invite");
     requireTournament(row && canView(row, user, token), "Tournament not found or an invitation is required.", 404);
     if (req.query.sync === "1" && (isOwner(row, user) || ownPlayer(row.state, user))
@@ -241,15 +254,18 @@ export function registerTournamentRoutes(app, backend) {
     res.json(tournamentView(row, user, token));
   });
   router.post("/:id", async (req, res) => {
-    const user = await identity(req);
+    const account = await identity(req, false);
+    const guest = guestIdentity(req);
+    requireTournament(account || guest, "Join as a guest or sign in with Discord to continue.", 401);
     const input = req.body ?? {};
     const token = req.get("x-tournament-invite");
     let share;
     if (input.action === "edit-deck" || input.action === "join") {
       const current = await loadTournament(req.params.id);
-      if (current?.state.externalId && canView(current, user, token)) {
+      const currentActor = current && tournamentActor(current, account, guest);
+      if (current?.state.externalId && canView(current, currentActor, token)) {
         const linked = Boolean(invitePlayer(current.state, token));
-        const enrolled = ownPlayer(current.state, user);
+        const enrolled = ownPlayer(current.state, currentActor);
         const needsRegistration = input.action === "edit-deck" ? enrolled : !linked && !enrolled;
         if (needsRegistration && current.state.phase === "registration") {
           await assertChallongeRegistration(current.owner_id, current.state.externalId);
@@ -258,6 +274,7 @@ export function registerTournamentRoutes(app, backend) {
     }
     let row = await updateTournament(req.params.id, async row => {
       const { state } = row;
+      const user = tournamentActor(row, account, guest);
       const owner = isOwner(row, user);
       const player = ownPlayer(state, user);
       requireTournament(canView(row, user, token), "Tournament not found or an invitation is required.", 404);
@@ -275,6 +292,7 @@ export function registerTournamentRoutes(app, backend) {
           break;
         }
         case "publish": {
+          requireTournament(!user.guest, "Sign in with Discord to publish in Public decks.", 403);
           requireTournament(player && state.phase !== "registration", "The lineup must be locked before publishing.");
           const deck = player.decks.find(entry => entry.id === input.deckId);
           requireTournament(deck && typeof input.published === "boolean", "Choose one of your tournament decks.");
@@ -315,7 +333,7 @@ export function registerTournamentRoutes(app, backend) {
     if (row.state.externalId && (input.action === "sync" || input.action === "join" || input.action === "use-remote" || match?.sync === "pending")) {
       row = await syncChallonge(row.id, true);
     }
-    res.json({ tournament: tournamentView(row, user, token), invite: share });
+    res.json({ tournament: tournamentView(row, tournamentActor(row, account, guest), token), invite: share });
   });
   router.use((error, _req, res, _next) => {
     if (error instanceof TournamentError) res.status(error.status).json({ error: error.message });

@@ -509,10 +509,10 @@ export class GameConnection {
       this.emitResume();
     } else this.socket?.emit("lobby:join", { name, code: normalizedCode, accessToken, fragmentImageId: savedFragmentImage() });
   }
-  joinTournament(tournamentId: string, matchId: string, gameId: string, accessToken: string) {
+  joinTournament(tournamentId: string, matchId: string, gameId: string, credentials: { accessToken?: string; guestToken?: string }) {
     this.resumeCode = null;
     this.watchCode = null;
-    this.socket?.emit("lobby:tournament", { tournamentId, matchId, gameId, accessToken, fragmentImageId: savedFragmentImage() });
+    this.socket?.emit("lobby:tournament", { tournamentId, matchId, gameId, ...credentials, fragmentImageId: savedFragmentImage() });
   }
   resume(code: string) { this.connect(code); }
   watch(code: string) {

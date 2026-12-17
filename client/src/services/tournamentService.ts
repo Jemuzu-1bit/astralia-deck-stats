@@ -76,6 +76,7 @@ export interface Tournament {
   syncing: boolean;
   organizer: boolean;
   viewerId?: string;
+  viewerIsGuest: boolean;
   canJoin: boolean;
   invitation?: string;
   players: TournamentPlayer[];
@@ -86,7 +87,7 @@ export interface Tournament {
 type TournamentDeckInput = Omit<Deck, "id" | "updatedAt">;
 type MatchAction = { matchId: string };
 export type TournamentAction =
-  | { action: "join"; decks: TournamentDeckInput[] }
+  | { action: "join"; decks: TournamentDeckInput[]; name?: string }
   | { action: "edit-deck"; deckId: string; version: number; deck: TournamentDeckInput }
   | { action: "publish"; deckId: string; published: boolean }
   | { action: "advance" | "sync" }
@@ -102,20 +103,43 @@ export type TournamentAction =
 
 type CreateTournament = Pick<Tournament, "id" | "name" | "description" | "format" | "rounds" | "visibility" | "mode"> & { reference: string };
 const endpoint = `${(import.meta.env.VITE_SERVER_URL || "").replace(/\/$/, "")}/api/game/tournaments`;
+const guestKey = "astralia.tournaments.guest.v1";
 
-export async function tournamentAccessToken() {
+async function tournamentAccessToken() {
   if (!supabase) return undefined;
   const { data, error } = await supabase.auth.getSession();
   if (error) throw new Error(error.message);
   return data.session?.access_token;
 }
 
+function readGuestToken(create: boolean): string | undefined {
+  try {
+    const stored = localStorage.getItem(guestKey);
+    if (stored && /^[a-f0-9]{64}$/.test(stored)) return stored;
+    if (!create) return undefined;
+    const bytes = crypto.getRandomValues(new Uint8Array(32));
+    const token = Array.from(bytes, byte => byte.toString(16).padStart(2, "0")).join("");
+    localStorage.setItem(guestKey, token);
+    return token;
+  } catch {
+    if (create) throw new Error("Enable browser storage to register and return as a guest.");
+    return undefined;
+  }
+}
+
+export async function tournamentCredentials(registerGuest = false) {
+  const accessToken = await tournamentAccessToken();
+  return { accessToken, guestToken: readGuestToken(registerGuest && !accessToken) };
+}
+
 async function request<T>(path = "", data?: unknown, invite?: string): Promise<T> {
-  const token = await tournamentAccessToken();
+  const registering = Boolean(data && typeof data === "object" && "action" in data && data.action === "join");
+  const { accessToken, guestToken } = await tournamentCredentials(registering);
   const response = await fetch(`${endpoint}${path}`, {
     method: data === undefined ? "GET" : "POST",
     headers: {
-      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+      ...(guestToken ? { "X-Tournament-Guest": guestToken } : {}),
       ...(data === undefined ? {} : { "Content-Type": "application/json" }),
       ...(invite ? { "X-Tournament-Invite": invite } : {}),
     },

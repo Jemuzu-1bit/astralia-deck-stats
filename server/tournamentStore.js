@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { requireTournament, TournamentError } from "./tournamentRules.js";
 
 export const tournamentIdPattern = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
@@ -30,6 +31,16 @@ export async function tournamentUser(accessToken, required = true) {
   return { id: user.id, name: name?.trim().slice(0, 60) || "Astralia player" };
 }
 
+export function tournamentGuest(token) {
+  if (typeof token !== "string" || !/^[a-f0-9]{64}$/.test(token)) return null;
+  const hash = createHash("sha256").update("astralia-tournament-guest:").update(token).digest();
+  // Use the member UUID column without storing the browser's bearer credential.
+  hash[6] = (hash[6] & 15) | 128;
+  hash[8] = (hash[8] & 63) | 128;
+  const hex = hash.subarray(0, 16).toString("hex");
+  return { id: `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`, guest: true };
+}
+
 export async function tournamentDb(resource, { method = "GET", data, query, prefer } = {}) {
   const { url, key } = config();
   const response = await fetch(`${url}/rest/v1/${resource}${query ? `?${new URLSearchParams(query)}` : ""}`, {
@@ -59,8 +70,11 @@ export async function loadTournament(id) {
   return row;
 }
 
-export async function listTournaments(user, offset, archive) {
-  const filters = user ? { or: `(visibility.eq.public,owner_id.eq.${user.id},member_ids.cs.{${user.id}})` } : { visibility: "eq.public" };
+export async function listTournaments(account, guest, offset, archive) {
+  const access = ["visibility.eq.public"];
+  if (account) access.push(`owner_id.eq.${account.id}`, `member_ids.cs.{${account.id}}`);
+  if (guest) access.push(`member_ids.cs.{${guest.id}}`);
+  const filters = access.length > 1 ? { or: `(${access.join(",")})` } : { visibility: "eq.public" };
   return tournamentDb("tournaments", { query: {
     select: "id,name,visibility,format,phase,created_at,external_id",
     order: "created_at.desc,id.desc", phase: archive ? "eq.complete" : "neq.complete", offset, limit: 30, ...filters,

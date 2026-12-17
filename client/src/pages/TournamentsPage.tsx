@@ -113,7 +113,7 @@ export default function TournamentsPage() {
         <h1>Tournaments</h1>
         <p>Register three Chronicles, ban one deck and win with the other two.</p>
         {user ? <button className={styles.primary} onClick={() => { draftId.current = ""; setFormError(""); setCreating(true); }}><ArchiveIcon name="plus" size={16} /> Create tournament</button>
-          : authReady && <p className={styles.muted}>Sign in with Discord to host or enter a tournament.</p>}
+          : authReady && <p className={styles.muted}>Sign in with Discord to host a tournament.</p>}
       </div>
     </header>
     <div className={styles.toolbar}>

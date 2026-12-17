@@ -4,7 +4,7 @@ import ArchiveIcon from "../components/ArchiveIcon";
 import ChronicleLabel from "../components/ChronicleLabel";
 import { gameConnection } from "../services/gameConnection";
 import {
-  matchStatus, resultLabel, tournamentAccessToken, type Tournament, type TournamentAction, type TournamentDeck,
+  matchStatus, resultLabel, tournamentCredentials, type Tournament, type TournamentAction, type TournamentDeck,
   type TournamentMatch, type TournamentResult,
 } from "../services/tournamentService";
 import styles from "./TournamentsPage.module.scss";
@@ -60,15 +60,15 @@ export default function TournamentMatchPanel({ match, tournament, busy, run, car
     setError("");
     setConnecting(true);
     try {
-      const token = await tournamentAccessToken();
-      if (!token) throw new Error("Sign in with Discord to join your game.");
+      const credentials = await tournamentCredentials();
+      if (!credentials.accessToken && !credentials.guestToken) throw new Error("Open this game from the browser you used to register.");
       const previous = gameConnection.getCurrentState();
       if (previous.code && previous.code !== game.roomCode) {
         if (previous.tournament?.matchId !== match.id) throw new Error("Leave your current room before joining this game.");
         gameConnection.leave();
       }
       gameConnection.connect();
-      cancelConnection.current = gameConnection.runWhenConnected(() => gameConnection.joinTournament(tournament.id, match.id, game.id, token));
+      cancelConnection.current = gameConnection.runWhenConnected(() => gameConnection.joinTournament(tournament.id, match.id, game.id, credentials));
       connectTimer.current = window.setTimeout(() => {
         cancelConnection.current?.();
         setConnecting(false);

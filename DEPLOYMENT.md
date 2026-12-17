@@ -64,7 +64,8 @@ delle stanze va migrato esplicitamente se cambia in future versioni.
 
 Prima di pubblicare il frontend, applica su Supabase la migrazione
 [`202612170001_tournaments.sql`](supabase/migrations/202612170001_tournaments.sql).
-I tornei autonomi usano Discord per gli account, Supabase per i dati e lo stesso
+Gli organizzatori usano Discord. Gli ospiti si iscrivono con un nome e i mazzi
+locali e ritrovano il proprio posto dallo stesso browser. Le partite usano il
 server di gioco delle room. Imposta `SUPABASE_TOURNAMENTS_KEY` sul server con
 una chiave segreta del progetto Supabase. Per lo sviluppo locale, il server legge
 le variabili da `client/.env.local`. Mantieni le chiavi del server senza

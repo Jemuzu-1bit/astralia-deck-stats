@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { once } from "node:events";
 import { createRequire } from "node:module";
@@ -147,7 +147,7 @@ test("Challonge refresh preserves local bans and archives stale pairings", () =>
   assert.deepEqual(tournament.matches.filter(entry => !entry.superseded).map(entry => entry.p2), [tournament.players[2].id]);
 });
 
-test("players enter a tournament, are seated with locked decks and both confirm the result", async t => {
+async function exerciseTournament(t, withGuest) {
   const savedEnv = { url: process.env.VITE_SUPABASE_URL, key: process.env.SUPABASE_TOURNAMENTS_KEY };
   process.env.VITE_SUPABASE_URL = "https://tournament-test.invalid";
   process.env.SUPABASE_TOURNAMENTS_KEY = "local-test-key";
@@ -155,7 +155,10 @@ test("players enter a tournament, are seated with locked decks and both confirm 
     id: randomUUID(), user_metadata: { name }, identities: [{ provider: "discord" }],
   }]));
   const realFetch = globalThis.fetch;
+  const guestToken = randomBytes(32).toString("hex");
+  const credentials = name => name === "two" && withGuest ? { guestToken } : { accessToken: name };
   let stored;
+  let listingFilter;
   t.mock.method(globalThis, "fetch", async (resource, options) => {
     const url = new URL(resource);
     if (url.hostname !== "tournament-test.invalid") return realFetch(resource, options);
@@ -163,6 +166,7 @@ test("players enter a tournament, are seated with locked decks and both confirm 
     if (url.pathname === "/rest/v1/player_profiles") return Response.json([]);
     if (url.pathname === "/rest/v1/tournaments") {
       if (options.method === "POST") stored = { ...JSON.parse(options.body), revision: 1 };
+      if (url.searchParams.has("offset")) listingFilter = url.searchParams.get("or");
       return Response.json(stored ? [stored] : []);
     }
     if (url.pathname === "/rest/v1/rpc/save_tournament") {
@@ -188,9 +192,15 @@ test("players enter a tournament, are seated with locked decks and both confirm 
   const origin = `http://127.0.0.1:${instance.server.address().port}`;
   const id = randomUUID();
   async function request(name, data, { root = false, token } = {}) {
+    const auth = credentials(name);
     const response = await realFetch(`${origin}/api/game/tournaments${root ? "" : `/${id}`}`, {
       method: data ? "POST" : "GET",
-      headers: { "Content-Type": "application/json", ...(name ? { Authorization: `Bearer ${name}` } : {}), ...(token ? { "X-Tournament-Invite": token } : {}) },
+      headers: {
+        "Content-Type": "application/json",
+        ...(auth.accessToken ? { Authorization: `Bearer ${auth.accessToken}` } : {}),
+        ...(auth.guestToken ? { "X-Tournament-Guest": auth.guestToken } : {}),
+        ...(token ? { "X-Tournament-Invite": token } : {}),
+      },
       body: data && JSON.stringify(data),
     });
     return { status: response.status, json: await response.json() };
@@ -203,11 +213,33 @@ test("players enter a tournament, are seated with locked decks and both confirm 
   assert.equal((await request("one", { id, name: "Fixture Swiss", visibility: "private", format: "swiss", rounds: 1, mode: "independent" }, { root: true })).status, 201);
   assert.equal((await request("spectator")).status, 404);
   const { invite } = await action("one", { action: "invite" });
-  for (const name of ["one", "two"]) await action(name, { action: "join", decks: ["blue", "red", "green"].map(draft) }, invite);
+  const lineup = ["blue", "red", "green"].map(draft);
+  for (const name of ["one", "two"]) await action(name, { action: "join", name, decks: lineup }, invite);
+  if (withGuest) {
+    const registration = (await request("two")).json;
+    assert.equal(registration.viewerIsGuest, true);
+    assert.equal(registration.players.find(player => player.own).name, "two");
+    const storedGuest = stored.state.players.find(player => player.guest);
+    assert.match(storedGuest.userId, /^[a-f0-9]{8}-[a-f0-9]{4}-8[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/);
+    assert.ok(!JSON.stringify(stored).includes(guestToken));
+    await request("two", undefined, { root: true });
+    assert.ok(listingFilter.includes(`member_ids.cs.{${storedGuest.userId}}`));
+    const playerDeck = registration.players.find(player => player.own).decks[0];
+    await action("two", { action: "edit-deck", deckId: playerDeck.id, version: playerDeck.updatedAt, deck: { ...playerDeck, name: "Guest tournament copy" } });
+    assert.equal((await request("two", { action: "advance" })).status, 403);
+    assert.equal((await request("two", { action: "invite" })).status, 403);
+    assert.equal((await request("two", {}, { root: true })).status, 401);
+  }
   const registration = (await request("one")).json;
   const original = registration.players.find(player => player.own).decks[0];
   await action("one", { action: "edit-deck", deckId: original.id, version: original.updatedAt, deck: { ...original, name: "Tournament copy" } });
   let tournament = (await action("one", { action: "advance" })).tournament;
+  if (withGuest) {
+    assert.equal((await request("spectator", undefined, { token: invite })).status, 404);
+    assert.equal((await request("two")).json.viewerIsGuest, true);
+    const deckId = tournament.players.find(player => player.name === "two").decks[0].id;
+    assert.equal((await request("two", { action: "publish", deckId, published: true })).status, 403);
+  }
   let match = tournament.matches[0];
   const participantNames = { p1: tournament.players.find(player => player.id === match.p1).name, p2: tournament.players.find(player => player.id === match.p2).name };
   assert.equal((await request("one", { action: "edit-deck", deckId: original.id, version: original.updatedAt, deck: original })).status, 409);
@@ -230,7 +262,7 @@ test("players enter a tournament, are seated with locked decks and both confirm 
     await once(socket, "connect");
     const event = once(socket, "lobby:joined");
     assert.equal((await socket.timeout(4000).emitWithAck("lobby:tournament", {
-      tournamentId: id, matchId: match.id, gameId: game.id, accessToken: participantNames[seat],
+      tournamentId: id, matchId: match.id, gameId: game.id, ...credentials(participantNames[seat]),
     })).ok, true);
     assert.equal((await event)[0].code, game.roomCode);
   }
@@ -249,4 +281,7 @@ test("players enter a tournament, are seated with locked decks and both confirm 
   assert.equal(Math.max(...confirmed.map(result => result.tournament.matches[0].games.length)), 2);
   assert.equal(stored.state.matches[0].games[0].result, "draw");
   assert.equal(stored.state.matches[0].games.length, 2);
-});
+}
+
+test("Discord players enter tournaments and both confirm the result", t => exerciseTournament(t, false));
+test("a guest registers, returns to a private tournament, plays and confirms without Discord", t => exerciseTournament(t, true));

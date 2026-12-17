@@ -9,6 +9,7 @@ import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDec
 import type { AuthSession } from "../hooks/useAuthSession";
 import { getAllCards } from "../services/cardDataService";
 import { createCloudDeck, listCloudDecks } from "../services/cloudDeckService";
+import { listDecks, saveLocalDeck } from "../services/deckService";
 import { exportTournament } from "../services/tournamentExport";
 import {
   formatLabel, getTournament, isFullTournamentDeck, matchStatus, phaseLabel, resultLabel, tournamentAction,
@@ -63,7 +64,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     return () => { active = false; };
   }, []);
 
-  const activeUser = Boolean(user);
+  const activeUser = Boolean(user || tournament?.viewerId);
   useEffect(() => {
     if (!authReady) return;
     let active = true;
@@ -108,9 +109,10 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     setBusy(true);
     setError("");
     try {
-      const copy = await createCloudDeck({
+      const input = {
         name: deck.name, description: deck.description, faction: deck.faction, protagonist: deck.protagonist, persona: deck.persona, deck: deck.deck,
-      });
+      };
+      const copy = user ? await createCloudDeck(input) : await saveLocalDeck(input);
       setNotice(`“${copy.name}” was copied to My decks.`);
     } catch (error) { setError(error instanceof Error ? error.message : "Could not copy this deck."); }
     finally { setBusy(false); }
@@ -132,7 +134,6 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     <Link className={styles.back} to="/tournaments"><ArchiveIcon name="return" size={16} /> Tournaments</Link>
     {loading && <p role="status">Loading tournament…</p>}
     {error && <p className={styles.error} role="alert">{error}</p>}
-    {!user && !loading && <p>Sign in with Discord to open a private tournament invitation.</p>}
     {!loading && <button className={styles.button} onClick={() => { setError(""); setLoading(true); setRefresh(value => value + 1); }}>Retry</button>}
   </div>;
 
@@ -160,8 +161,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <h1>{tournament.name}</h1>
         {tournament.description && <p>{tournament.description}</p>}
         <div className={styles.heroActions}>
-          {tournament.canJoin && user && <button className={styles.primary} onClick={() => setJoining(true)}><ArchiveIcon name="plus" size={16} /> {tournament.invitation ? "Claim your place" : "Register decks"}</button>}
-          {tournament.canJoin && !user && <span>Sign in with Discord to enter.</span>}
+          {tournament.canJoin && <button className={styles.primary} onClick={() => setJoining(true)}><ArchiveIcon name="plus" size={16} /> {tournament.invitation ? "Claim your place" : user ? "Register decks" : "Join as guest"}</button>}
           {yourOpenMatch && <button className={styles.primary} onClick={() => openMatch(yourOpenMatch.id)}><ArchiveIcon name="play" size={16} /> Your match</button>}
           {tournament.externalUrl && <a className={styles.button} href={tournament.externalUrl} target="_blank" rel="noreferrer">Open Challonge <ArchiveIcon name="arrow" size={16} /></a>}
         </div>
@@ -214,7 +214,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
               {player.own && isFullTournamentDeck(deck) && <>
                 {registration && <button className={styles.button} disabled={busy} onClick={() => setEditing(deck)}><ArchiveIcon name="edit" size={14} /> Edit lineup</button>}
                 <button className={styles.button} disabled={busy} onClick={() => void copyDeck(deck)}>Copy to My decks</button>
-                {!registration && <button className={styles.button} disabled={busy} onClick={() => run({ action: "publish", deckId: deck.id, published: !deck.published })}>{deck.published ? "Unpublish" : "Publish"}</button>}
+                {!registration && !tournament.viewerIsGuest && <button className={styles.button} disabled={busy} onClick={() => run({ action: "publish", deckId: deck.id, published: !deck.published })}>{deck.published ? "Unpublish" : "Publish"}</button>}
               </>}
             </div>
           </div>)}
@@ -242,7 +242,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <td>{standing.points ?? "—"}</td><td>{standing.wins}</td><td>{standing.draws}</td><td>{standing.losses}</td><td>{standing.tiebreak ?? "—"}</td><td>{standing.byes}</td>
       </tr>)}</tbody>
     </table></div> : <div className={styles.empty}><h2>Standings are not available yet</h2></div>)}
-    {joining && <Registration onClose={() => setJoining(false)} onJoin={async decks => { await act({ action: "join", decks }); setJoining(false); setTab("players"); }} />}
+    {joining && <Registration account={Boolean(user)} invitation={tournament.invitation} onClose={() => setJoining(false)}
+      onJoin={async (decks, name) => { await act({ action: "join", decks, name }); setJoining(false); setTab("players"); }} />}
     {editing && <DeckCreationModal initialDeck={editing} tournament onClose={() => setEditing(null)} saveDeck={async input => {
       const updated = await act({ action: "edit-deck", deckId: editing.id, version: editing.updatedAt, deck: input });
       const saved = updated.players.find(player => player.own)?.decks.find(deck => deck.id === editing.id);
@@ -268,7 +269,12 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   </div>;
 }
 
-function Registration({ onClose, onJoin }: { onClose: () => void; onJoin: (decks: Deck[]) => Promise<void> }) {
+function Registration({ account, invitation, onClose, onJoin }: {
+  account: boolean;
+  invitation?: string;
+  onClose: () => void;
+  onJoin: (decks: Deck[], name?: string) => Promise<void>;
+}) {
   const [decks, setDecks] = useState<Deck[]>();
   const [catalog, setCatalog] = useState<Map<string, Card>>(new Map());
   const [slots, setSlots] = useState(["", "", ""]);
@@ -276,12 +282,13 @@ function Registration({ onClose, onJoin }: { onClose: () => void; onJoin: (decks
   const [saving, setSaving] = useState(false);
   useEffect(() => {
     let active = true;
-    void Promise.all([listCloudDecks(), getAllCards({ includePrintings: true })]).then(([result, cards]) => {
+    const savedDecks = account ? listCloudDecks() : Promise.resolve(listDecks());
+    void Promise.all([savedDecks, getAllCards({ includePrintings: true })]).then(([result, cards]) => {
       if (active) { setDecks(result); setCatalog(new Map(cards.map(card => [card.id.toLowerCase(), card]))); }
     })
       .catch(error => { if (active) setError(error instanceof Error ? error.message : "Could not load My decks."); });
     return () => { active = false; };
-  }, []);
+  }, [account]);
   const eligible = (decks ?? []).filter(deck => checkTournamentDeck(deck, id => {
     const card = catalog.get(id);
     return card && tournamentCardData(card);
@@ -291,15 +298,19 @@ function Registration({ onClose, onJoin }: { onClose: () => void; onJoin: (decks
     event.preventDefault();
     const lineup = selected.filter((deck): deck is Deck => Boolean(deck));
     if (lineup.length !== 3) return;
+    const name = new FormData(event.currentTarget).get("guestName");
     setError("");
     setSaving(true);
-    try { await onJoin(lineup); }
+    try { await onJoin(lineup, typeof name === "string" ? name : undefined); }
     catch (error) { setError(error instanceof Error ? error.message : "Could not register these decks."); }
     finally { setSaving(false); }
   }
   return <ModalDialog title="Register three decks" ariaId="tournament-registration" onClose={() => { if (!saving) onClose(); }}>
     <form className={styles.form} onSubmit={submit}>
       <p>Choose three different Chronicles from <Link to="/my-decks">My decks</Link>. Edit your tournament copies until the tournament starts.</p>
+      {!account && <p className={styles.muted}>Use this browser to return to the tournament and play your matches.</p>}
+      {!account && !invitation && <label>Player name<input name="guestName" autoComplete="nickname" required maxLength={60} disabled={saving} /></label>}
+      {invitation && <p>Registering as <strong>{invitation}</strong>.</p>}
       {slots.map((id, index) => <label key={index}>Deck {index + 1}<select required value={id} disabled={saving || !decks}
         onChange={event => setSlots(current => current.map((slot, position) => position === index ? event.target.value : slot))}>
         <option value="">{decks ? "Choose an eligible deck" : "Loading My decks…"}</option>
