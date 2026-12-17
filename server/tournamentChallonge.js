@@ -156,7 +156,10 @@ export async function setupChallongeTournament(userId, options) {
         url: reference, name: options.name, game_name: "Astralia Chronicles", tournament_type: options.format,
         private: options.visibility === "private", description: options.description,
         registration_options: { open_signup: false },
-        ...(options.format === "swiss" ? { swiss_options: { rounds: options.rounds, pts_for_match_win: 3, pts_for_match_tie: 1, pts_for_game_win: 0, pts_for_game_tie: 0 } } : {}),
+        ...(options.format === "swiss" ? { swiss_options: {
+          ...(options.rounds != null ? { rounds: options.rounds } : {}),
+          pts_for_match_win: 3, pts_for_match_tie: 1, pts_for_game_win: 0, pts_for_game_tie: 0,
+        } } : {}),
       },
     } });
     remote = result.data;
@@ -222,6 +225,10 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
   tournament.name = attributes.name?.slice(0, 100) || tournament.name;
   tournament.description = attributes.description?.slice(0, 3000) ?? tournament.description;
   tournament.format = attributes.tournament_type;
+  if (tournament.format === "swiss" && Object.hasOwn(attributes.swiss_options ?? {}, "rounds")) {
+    const rounds = attributes.swiss_options.rounds;
+    tournament.rounds = Number.isInteger(rounds) && rounds > 0 ? rounds : null;
+  }
   tournament.remoteStandings = standings ?? tournament.remoteStandings;
   if (typeof attributes.private === "boolean") tournament.visibility = attributes.private ? "private" : "public";
   if (attributes.state === "complete") tournament.phase = "complete";

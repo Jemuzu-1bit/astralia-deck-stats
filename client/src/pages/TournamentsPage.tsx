@@ -89,13 +89,14 @@ export default function TournamentsPage() {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
+    const rounds = form.get("rounds");
     setWorking(true);
     setFormError("");
     if (!draftId.current) draftId.current = crypto.randomUUID();
     try {
       const tournament = await createTournament({
         id: draftId.current, mode, name: String(form.get("name") ?? ""), description: String(form.get("description") ?? ""),
-          format, rounds: Number(form.get("rounds") || 4),
+        format, rounds: rounds ? Number(rounds) : null,
         visibility: (form.get("visibility") || "private") as TournamentVisibility, reference: String(form.get("reference") ?? ""),
       });
       navigate(`/tournaments/${tournament.id}`);
@@ -156,9 +157,10 @@ export default function TournamentsPage() {
             <label>Description<textarea name="description" rows={2} maxLength={3000} /></label>
             <div className={styles.formGrid}>
               <label>Format<select value={format} onChange={event => setFormat(event.target.value as TournamentFormat)}><option value="swiss">Swiss</option><option value="single elimination">Single elimination</option></select></label>
-              {format === "swiss" && <label>Swiss rounds<input name="rounds" type="number" min={1} max={15} defaultValue={4} required /></label>}
+              {format === "swiss" && mode === "independent" && <label>Swiss rounds<input name="rounds" type="number" min={1} max={15} placeholder="Automatic" /></label>}
               <label>Visibility<select name="visibility" defaultValue="public"><option value="public">Public</option><option value="private">Private</option></select></label>
             </div>
+            {format === "swiss" && mode === "challonge" && <p className={styles.muted}>Set the number of rounds on Challonge before starting.</p>}
           </>}
         {formError && <p className={styles.error} role="alert">{formError}</p>}
         <div className={styles.actions}>

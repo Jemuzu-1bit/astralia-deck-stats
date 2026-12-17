@@ -70,6 +70,7 @@ export interface Tournament {
   visibility: TournamentVisibility;
   mode: TournamentMode;
   rounds: number;
+  automaticRounds: boolean;
   externalUrl?: string;
   syncedAt?: number;
   syncError?: string | null;
@@ -91,6 +92,7 @@ export type TournamentAction =
   | { action: "edit-deck"; deckId: string; version: number; deck: TournamentDeckInput }
   | { action: "publish"; deckId: string; published: boolean }
   | { action: "advance" | "sync" }
+  | { action: "set-rounds"; rounds: number | null }
   | { action: "visibility"; visibility: TournamentVisibility }
   | { action: "invite"; playerId?: string }
   | (MatchAction & { action: "prepare" | "contest-order" | "use-remote" })
@@ -101,7 +103,10 @@ export type TournamentAction =
   | (MatchAction & { action: "resolve-order"; seat: TournamentSeat })
   | (MatchAction & { action: "resolve"; scope: "game" | "match"; result: TournamentResult; p1?: number; p2?: number });
 
-type CreateTournament = Pick<Tournament, "id" | "name" | "description" | "format" | "rounds" | "visibility" | "mode"> & { reference: string };
+type CreateTournament = Pick<Tournament, "id" | "name" | "description" | "format" | "visibility" | "mode"> & {
+  reference: string;
+  rounds: number | null;
+};
 const endpoint = `${(import.meta.env.VITE_SERVER_URL || "").replace(/\/$/, "")}/api/game/tournaments`;
 const guestKey = "astralia.tournaments.guest.v1";
 

@@ -122,6 +122,13 @@ function swissPairs(rows) {
   return fallback;
 }
 
+export function plannedTournamentRounds(tournament) {
+  if (tournament.externalId) return tournament.format === "swiss" ? tournament.rounds ?? 0 : 0;
+  if (tournament.format === "swiss" && tournament.rounds != null) return tournament.rounds;
+  const activePlayers = tournament.players.filter(player => player.active !== false).length;
+  return Math.ceil(Math.log2(Math.max(1, activePlayers)));
+}
+
 export function advanceTournament(tournament) {
   requireTournament(tournament.phase !== "complete", "This tournament has finished.");
   const activeMatches = tournament.matches.filter(match => !match.superseded);
@@ -133,6 +140,7 @@ export function advanceTournament(tournament) {
   if (tournament.phase === "registration") {
     requireTournament(rows.length >= 2, "At least two players must register.");
     requireTournament(tournament.players.every(player => player.decks.length === 3), "Every player needs three eligible decks.");
+    if (tournament.format === "swiss") tournament.rounds = plannedTournamentRounds(tournament);
     tournament.phase = "started";
   }
   let pairs;

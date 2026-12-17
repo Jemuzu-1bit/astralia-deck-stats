@@ -1,7 +1,7 @@
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import express from "express";
 import {
-  actOnMatch, advanceTournament, availableDecks, currentGame, matchById, participant, playerSeat,
+  actOnMatch, advanceTournament, availableDecks, currentGame, matchById, participant, plannedTournamentRounds, playerSeat,
   requireTournament, resolveMatch, standings, tournamentDeck, TournamentError, tournamentFormats, wins,
 } from "./tournamentRules.js";
 import { assertChallongeRegistration, challongeConnected, connectChallonge, finishChallongeAuth, mergeChallonge, setupChallongeTournament, syncChallonge } from "./tournamentChallonge.js";
@@ -68,7 +68,8 @@ export function tournamentView(row, user, token) {
   const matches = state.matches.filter(match => !match.superseded || organizer);
   return {
     id: row.id, revision: row.revision, name: state.name, description: state.description, format: state.format,
-    visibility: state.visibility, phase: state.phase, mode: state.mode, rounds: state.rounds,
+    visibility: state.visibility, phase: state.phase, mode: state.mode, rounds: plannedTournamentRounds(state),
+    automaticRounds: !state.externalId && state.format === "swiss" && state.rounds == null,
     externalUrl: state.externalUrl, syncedAt: state.syncedAt, syncError: state.syncError,
     syncing: state.syncLeaseUntil > Date.now(),
     organizer, viewerId: viewer?.id, viewerIsGuest: Boolean(viewer?.guest), canJoin, invitation: invitation?.name,
@@ -95,16 +96,22 @@ export function tournamentView(row, user, token) {
   };
 }
 
+function validateSwissRounds(rounds) {
+  requireTournament(rounds === null || (Number.isInteger(rounds) && rounds >= 1 && rounds <= 15),
+    "Use automatic rounds or enter a number from 1 to 15.");
+}
+
 async function createTournament(user, input) {
   requireTournament(tournamentIdPattern.test(input.id), "Invalid tournament identifier.");
   requireTournament(["independent", "challonge", "import"].includes(input.mode), "Choose how to create the tournament.");
   const name = typeof input.name === "string" ? input.name.trim() : "";
   const description = typeof input.description === "string" ? input.description.trim().slice(0, 3000) : "";
-  const options = { ...input, name, description };
+  const rounds = input.format === "swiss" && input.mode !== "import" ? input.rounds ?? null : null;
+  const options = { ...input, name, description, rounds };
   if (input.mode !== "import") {
     requireTournament(name && name.length <= 100 && tournamentFormats.includes(input.format), "Enter a name and a valid format.");
     requireTournament(["private", "public"].includes(input.visibility), "Choose the tournament visibility.");
-    requireTournament(Number.isInteger(input.rounds) && input.rounds >= 1 && input.rounds <= 15, "Enter between one and fifteen rounds.");
+    validateSwissRounds(rounds);
   }
   const existing = await loadTournament(input.id);
   if (existing) {
@@ -112,7 +119,7 @@ async function createTournament(user, input) {
     return existing;
   }
   const state = {
-    name, description, mode: input.mode, format: input.format, rounds: input.rounds || 4,
+    name, description, mode: input.mode, format: input.format, rounds,
     visibility: input.visibility || "private", phase: "registration", players: [], matches: [],
   };
   if (input.mode !== "independent") {
@@ -322,6 +329,12 @@ export function registerTournamentRoutes(app, backend) {
         case "advance":
           requireTournament(owner && !state.externalId, "Manage rounds on the tournament’s host.", 403);
           advanceTournament(state);
+          break;
+        case "set-rounds":
+          requireTournament(owner && !state.externalId && state.format === "swiss" && state.phase === "registration",
+            "The organizer can set Swiss rounds before the tournament starts.", 403);
+          validateSwissRounds(input.rounds);
+          state.rounds = input.rounds;
           break;
         case "sync":
           requireTournament(owner && state.externalId, "Only the organizer can request synchronization.", 403);

@@ -7,7 +7,7 @@ import { test } from "node:test";
 import Papa from "papaparse";
 import { getCardIdentity } from "../client/src/data/officialCardPrintings.js";
 import { createGameServer } from "./createGameServer.js";
-import { actOnMatch, advanceTournament, availableDecks, currentGame, newMatch, resolveMatch, standings, tournamentDeck } from "./tournamentRules.js";
+import { actOnMatch, advanceTournament, availableDecks, currentGame, newMatch, plannedTournamentRounds, resolveMatch, standings, tournamentDeck } from "./tournamentRules.js";
 import { mergeChallonge } from "./tournamentChallonge.js";
 
 const requireFromClient = createRequire(new URL("../client/package.json", import.meta.url));
@@ -126,9 +126,30 @@ test("Swiss pairings award rotating byes and avoid repeat opponents when possibl
   assert.equal(standings(tournament).reduce((sum, player) => sum + player.byes, 0), 2);
 });
 
+test("automatic Swiss rounds follow active attendance and lock at the start", () => {
+  for (const [players, rounds] of [[0, 0], [1, 0], [2, 1], [3, 2], [4, 2], [5, 3], [8, 3], [9, 4], [16, 4], [17, 5]]) {
+    const tournament = { format: "swiss", rounds: null, players: Array.from({ length: players }, () => ({})) };
+    tournament.players.push({ active: false });
+    assert.equal(plannedTournamentRounds(tournament), rounds, `${players} active players`);
+  }
+  const tournament = fixture("swiss", 5);
+  tournament.rounds = null;
+  advanceTournament(tournament);
+  assert.equal(tournament.rounds, 3);
+  tournament.players[4].active = false;
+  assert.equal(plannedTournamentRounds(tournament), 3);
+
+  const manual = fixture("swiss", 5);
+  manual.rounds = 2;
+  advanceTournament(manual);
+  assert.equal(manual.rounds, 2);
+});
+
 test("Challonge refresh preserves local bans and archives stale pairings", () => {
   const tournament = fixture("swiss", 3);
-  const remote = { id: "123", attributes: { name: "Challonge Swiss", url: "astralia", state: "underway", tournament_type: "swiss" } };
+  const remote = { id: "123", attributes: {
+    name: "Challonge Swiss", url: "astralia", state: "underway", tournament_type: "swiss", swiss_options: { rounds: 4 },
+  } };
   const players = tournament.players.map((player, index) => {
     player.externalId = String(index + 1);
     return { id: player.externalId, attributes: { name: player.name } };
@@ -140,6 +161,7 @@ test("Challonge refresh preserves local bans and archives stale pairings", () =>
     player1: { data: { id: "1" } }, player2: { data: { id: player2 } },
   } } });
   mergeChallonge(tournament, { remote, players, matches: [remoteMatch("2")] });
+  assert.equal(plannedTournamentRounds(tournament), 4);
   assert.equal(tournament.matches[0].bans.p1, match.bans.p1);
   mergeChallonge(tournament, { remote, players, matches: [remoteMatch("3")] });
   mergeChallonge(tournament, { remote, players, matches: [remoteMatch("3")] });
@@ -210,7 +232,13 @@ async function exerciseTournament(t, withGuest) {
     assert.equal(status, 200, json.error);
     return json;
   }
-  assert.equal((await request("one", { id, name: "Fixture Swiss", visibility: "private", format: "swiss", rounds: 1, mode: "independent" }, { root: true })).status, 201);
+  const created = await request("one", {
+    id, name: "Fixture Swiss", visibility: "private", format: "swiss", mode: "independent",
+    ...(withGuest ? {} : { rounds: 1 }),
+  }, { root: true });
+  assert.equal(created.status, 201);
+  assert.equal(created.json.automaticRounds, withGuest);
+  assert.equal(created.json.rounds, withGuest ? 0 : 1);
   assert.equal((await request("spectator")).status, 404);
   const lineup = ["blue", "red", "green"].map(draft);
   assert.equal((await request("one")).json.canJoin, true);
@@ -237,9 +265,18 @@ async function exerciseTournament(t, withGuest) {
     assert.equal((await request("two", {}, { root: true })).status, 401);
   }
   const registration = (await request("one")).json;
+  assert.equal(registration.rounds, 1);
+  if (withGuest) {
+    assert.equal((await request("two", { action: "set-rounds", rounds: 3 })).status, 403);
+    assert.equal((await action("one", { action: "set-rounds", rounds: 3 })).tournament.rounds, 3);
+    assert.equal((await action("one", { action: "set-rounds", rounds: null })).tournament.automaticRounds, true);
+  }
   const original = registration.players.find(player => player.own).decks[0];
   await action("one", { action: "edit-deck", deckId: original.id, version: original.updatedAt, deck: { ...original, name: "Tournament copy" } });
   let tournament = (await action("one", { action: "advance" })).tournament;
+  assert.equal(tournament.automaticRounds, false);
+  assert.equal(tournament.rounds, 1);
+  assert.equal((await request("one", { action: "set-rounds", rounds: 2 })).status, 403);
   if (withGuest) {
     assert.equal((await request("spectator", undefined, { token: invite })).status, 404);
     assert.equal((await request("two")).json.viewerIsGuest, true);

@@ -169,7 +169,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     </header>
     <div className={styles.stats}>
       <div><small>Players</small><strong>{activePlayers.length}</strong></div>
-      <div><small>Rounds</small><strong>{roundNumbers.length}{tournament.format === "swiss" && !tournament.externalUrl ? ` / ${tournament.rounds}` : ""}</strong></div>
+      <div><small>{tournament.automaticRounds ? "Estimated rounds" : "Rounds"}</small>
+        <strong>{registration && tournament.automaticRounds ? tournament.rounds || "—" : `${roundNumbers.length}${tournament.rounds ? ` / ${tournament.rounds}` : ""}`}</strong></div>
       <div><small>Matches complete</small><strong>{activeMatches.filter(match => match.result).length} / {activeMatches.length}</strong></div>
       {tournament.externalUrl && <div><small>Challonge sync</small><strong className={styles.syncStatus}>{tournament.syncing ? "Syncing…" : tournament.syncError ? "Needs attention" : tournament.syncedAt ? new Date(tournament.syncedAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "Waiting"}</strong></div>}
     </div>
@@ -191,6 +192,18 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <button className={styles.button} onClick={() => download("json")}><ArchiveIcon name="download" size={16} /> JSON</button>
         <button className={styles.button} onClick={() => download("xlsx")}><ArchiveIcon name="download" size={16} /> Excel</button>
       </div>
+      {registration && !tournament.externalUrl && tournament.format === "swiss" && <form className={styles.resultForm}
+        key={tournament.automaticRounds ? "automatic" : tournament.rounds} onSubmit={event => {
+          event.preventDefault();
+          const value = new FormData(event.currentTarget).get("rounds");
+          run({ action: "set-rounds", rounds: value ? Number(value) : null });
+        }}>
+        <label>Swiss rounds<input name="rounds" type="number" min={1} max={15} placeholder="Automatic"
+          defaultValue={tournament.automaticRounds ? "" : tournament.rounds} disabled={busy} /></label>
+        <button className={styles.button} disabled={busy}>Save rounds</button>
+        {!tournament.automaticRounds && <button type="button" className={styles.button} disabled={busy}
+          onClick={() => run({ action: "set-rounds", rounds: null })}>Use automatic rounds</button>}
+      </form>}
     </details>}
     <nav className={styles.tabs} aria-label="Tournament sections">
       {tabs.map(item => <button key={item.value} aria-pressed={tab === item.value} onClick={() => setTab(item.value)}>{item.label}</button>)}
@@ -265,6 +278,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
       secondary={{ label: "Cancel", onClick: () => setStartConfirm(false) }}
       primary={{ label: "Lock lineups and start", onClick: () => { setStartConfirm(false); setTab("matches"); run({ action: "advance" }); } }}>
       The three registered decks will be locked for the whole tournament.
+      {tournament.format === "swiss" && <p>Swiss rounds: {tournament.rounds}.</p>}
     </ModalDialog>}
   </div>;
 }
