@@ -212,9 +212,15 @@ async function exerciseTournament(t, withGuest) {
   }
   assert.equal((await request("one", { id, name: "Fixture Swiss", visibility: "private", format: "swiss", rounds: 1, mode: "independent" }, { root: true })).status, 201);
   assert.equal((await request("spectator")).status, 404);
-  const { invite } = await action("one", { action: "invite" });
   const lineup = ["blue", "red", "green"].map(draft);
-  for (const name of ["one", "two"]) await action(name, { action: "join", name, decks: lineup }, invite);
+  assert.equal((await request("one")).json.canJoin, true);
+  const { tournament: enrolledOrganizer } = await action("one", { action: "join", decks: lineup });
+  assert.ok(enrolledOrganizer.viewerId);
+  assert.equal(enrolledOrganizer.organizer, true);
+  assert.equal(enrolledOrganizer.canJoin, false);
+  assert.equal((await request("two", { action: "join", name: "two", decks: lineup })).status, 404);
+  const { invite } = await action("one", { action: "invite" });
+  await action("two", { action: "join", name: "two", decks: lineup }, invite);
   if (withGuest) {
     const registration = (await request("two")).json;
     assert.equal(registration.viewerIsGuest, true);

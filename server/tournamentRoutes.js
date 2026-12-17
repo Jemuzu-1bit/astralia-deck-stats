@@ -21,6 +21,8 @@ const isOwner = (row, user) => Boolean(user && !user.guest && user.id === row.ow
 const canView = (row, user, token) => row.state.visibility === "public" || isOwner(row, user) || ownPlayer(row.state, user)
   || row.state.phase !== "complete" && invitePlayer(row.state, token)
   || row.state.phase === "registration" && inviteOpen(row.state, token);
+const registrationOpen = (row, user, token) => row.state.phase === "registration" && row.state.mode !== "import"
+  && (row.state.visibility === "public" || isOwner(row, user) || inviteOpen(row.state, token));
 
 function tournamentActor(row, account, guest) {
   if (isOwner(row, account) || ownPlayer(row.state, account)) return account;
@@ -61,7 +63,7 @@ export function tournamentView(row, user, token) {
   const invitation = invitePlayer(state, token);
   const canJoin = Boolean(!viewer && (
     invitation && state.phase !== "complete"
-    || state.phase === "registration" && state.mode !== "import" && (state.visibility === "public" || inviteOpen(state, token))
+    || registrationOpen(row, user, token)
   ));
   const matches = state.matches.filter(match => !match.superseded || organizer);
   return {
@@ -129,9 +131,8 @@ function enterTournament(row, user, input) {
   const { state } = row;
   requireTournament(!ownPlayer(state, user), "You already have a place in this tournament.", 409);
   const linked = invitePlayer(state, input.invite);
-  const open = state.phase === "registration" && state.mode !== "import"
-    && (state.visibility === "public" || inviteOpen(state, input.invite));
-  requireTournament((linked && state.phase !== "complete") || open, "Registration is unavailable. Ask the organizer for an invitation.", 403);
+  requireTournament((linked && state.phase !== "complete") || registrationOpen(row, user, input.invite),
+    "Registration is unavailable. Ask the organizer for an invitation.", 403);
   requireTournament(Array.isArray(input.decks) && input.decks.length === 3, "Choose three tournament decks.");
   const decks = input.decks.map(deck => tournamentDeck(deck));
   requireTournament(new Set(decks.map(deck => deck.faction)).size === 3, "Choose three different Chronicles.");
