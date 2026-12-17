@@ -79,6 +79,8 @@ export interface Tournament {
   viewerId?: string;
   viewerIsGuest: boolean;
   canJoin: boolean;
+  canRegisterNew: boolean;
+  canClaimChallongeEntry: boolean;
   invitation?: string;
   players: TournamentPlayer[];
   matches: TournamentMatch[];
@@ -88,7 +90,7 @@ export interface Tournament {
 type TournamentDeckInput = Omit<Deck, "id" | "updatedAt">;
 type MatchAction = { matchId: string };
 export type TournamentAction =
-  | { action: "join"; decks: TournamentDeckInput[]; name?: string }
+  | { action: "join"; decks: TournamentDeckInput[]; name?: string; challongePlayerId?: string }
   | { action: "edit-deck"; deckId: string; version: number; deck: TournamentDeckInput }
   | { action: "publish"; deckId: string; published: boolean }
   | { action: "advance" | "sync" }

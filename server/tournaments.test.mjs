@@ -328,3 +328,153 @@ async function exerciseTournament(t, withGuest) {
 
 test("Discord players enter tournaments and both confirm the result", t => exerciseTournament(t, false));
 test("a guest registers, returns to a private tournament, plays and confirms without Discord", t => exerciseTournament(t, true));
+
+test("linked organizers and guests register through Astralia without duplicating Challonge entries", async t => {
+  const environment = {
+    VITE_SUPABASE_URL: "https://linked-test.invalid",
+    SUPABASE_TOURNAMENTS_KEY: "fixture-db-key",
+    CHALLONGE_CLIENT_ID: "fixture-app",
+    CHALLONGE_CLIENT_SECRET: "fixture-oauth-secret",
+    CHALLONGE_REDIRECT_URI: "https://astralia.test/tournaments",
+    TOURNAMENT_CREDENTIAL_SECRET: randomBytes(32).toString("hex"),
+  };
+  for (const [key, value] of Object.entries(environment)) {
+    const previous = process.env[key];
+    t.after(() => { if (previous === undefined) delete process.env[key]; else process.env[key] = previous; });
+    process.env[key] = value;
+  }
+  const users = Object.fromEntries(["organizer", "discord-player"].map(name => [name, {
+    id: randomUUID(), user_metadata: { name }, identities: [{ provider: "discord" }],
+  }]));
+  const accounts = new Map();
+  const tournaments = new Map();
+  const makeRemote = (id, attrs) => ({ id, attributes: {
+    tournament_type: "swiss", name: "Challonge private cup", url: "private-cup", private: true, state: "pending", ...attrs,
+  } });
+  const remoteTournaments = new Map([["7001", makeRemote("7001", {})]]);
+  const remotePlayers = new Map([["7001", [
+    { id: "11", attributes: { name: "Organizer on Challonge" } },
+    { id: "12", attributes: { name: "Invited Challenger" } },
+  ]]]);
+  const postedPlayers = [];
+  const originalFetch = globalThis.fetch;
+  t.mock.method(globalThis, "fetch", async (resource, options) => {
+    const url = new URL(resource);
+    if (url.hostname === "linked-test.invalid") {
+      if (url.pathname === "/auth/v1/user") return Response.json(users[options.headers.Authorization.split(" ")[1]] || {});
+      if (url.pathname === "/rest/v1/tournament_challonge_accounts") {
+        const values = options.body && JSON.parse(options.body);
+        const id = values?.user_id ?? url.searchParams.get("user_id")?.slice(3);
+        const account = accounts.get(id);
+        if (options.method === "GET") return Response.json(account ? [account] : []);
+        if (url.searchParams.has("oauth_state") && account?.oauth_state !== url.searchParams.get("oauth_state").slice(3)) return Response.json([]);
+        const next = { ...account, ...values };
+        accounts.set(id, next);
+        return options.headers.Prefer === "return=representation"
+          ? Response.json([next]) : new Response(null, { status: 204 });
+      }
+      if (url.pathname === "/rest/v1/tournaments") {
+        if (options.method === "POST") {
+          const row = { ...JSON.parse(options.body), revision: 1 };
+          tournaments.set(row.id, row);
+          return Response.json([row]);
+        }
+        const id = url.searchParams.get("id")?.slice(3);
+        const externalId = url.searchParams.get("external_id")?.slice(3);
+        const row = id ? tournaments.get(id) : [...tournaments.values()].find(entry => entry.external_id === externalId);
+        return Response.json(row ? [row] : []);
+      }
+      if (url.pathname === "/rest/v1/rpc/save_tournament") {
+        const { p_id, p_revision, p_state } = JSON.parse(options.body);
+        const row = tournaments.get(p_id);
+        if (row.revision !== p_revision) return Response.json(false);
+        tournaments.set(p_id, { ...row, state: p_state, revision: row.revision + 1 });
+        return Response.json(true);
+      }
+    } else if (url.hostname === "api.challonge.com") {
+      if (url.pathname === "/oauth/token") {
+        assert.equal(options.body.get("redirect_uri"), environment.CHALLONGE_REDIRECT_URI);
+        return Response.json({ access_token: "fixture-access", refresh_token: "fixture-refresh", expires_in: 3600 });
+      }
+      if (url.pathname === "/v2.1/tournaments.json") {
+        if (options.method === "GET") return Response.json({ data: [...remoteTournaments.values()] });
+        const row = makeRemote("7002", JSON.parse(options.body).data.attributes);
+        remoteTournaments.set(row.id, row);
+        remotePlayers.set(row.id, []);
+        return Response.json({ data: row });
+      }
+      const match = /^\/v2\.1\/tournaments\/(\d+)(?:\/(participants\/standings|participants|matches))?\.json$/.exec(url.pathname);
+      if (match) {
+        const [, id, resourceType] = match;
+        if (!resourceType) return Response.json({ data: remoteTournaments.get(id) });
+        if (resourceType === "matches" || resourceType === "participants/standings") return Response.json({ data: [] });
+        const entries = remotePlayers.get(id);
+        if (options.method === "GET") return Response.json({ data: entries });
+        const attributes = JSON.parse(options.body).data.attributes;
+        assert.deepEqual(Object.keys(attributes).sort(), ["misc", "name"]);
+        const player = { id: String(100 + postedPlayers.length), attributes };
+        postedPlayers.push({ id, name: attributes.name });
+        entries.push(player);
+        return Response.json({ data: player });
+      }
+    } else return originalFetch(resource, options);
+    throw new Error(`Unhandled fixture request: ${url.pathname}`);
+  });
+  const { server, close } = await createGameServer({ serveStatic: false });
+  t.after(close);
+  server.listen(0, "127.0.0.1");
+  await once(server, "listening");
+  const base = `http://127.0.0.1:${server.address().port}/api/game/tournaments`;
+  async function send(path, data, { account, guest = undefined, invite = undefined } = {}, expected = 200) {
+    const answer = await originalFetch(`${base}${path}`, { method: "POST", headers: {
+      "Content-Type": "application/json",
+      ...(account ? { Authorization: `Bearer ${account}` } : {}),
+      ...(guest ? { "X-Tournament-Guest": guest } : {}),
+      ...(invite ? { "X-Tournament-Invite": invite } : {}),
+    }, body: JSON.stringify(data) });
+    const result = await answer.json();
+    assert.equal(answer.status, expected, result.error);
+    return result;
+  }
+  const owner = { account: "organizer" };
+  const { url } = await send("/challonge", { action: "connect" }, owner);
+  await send("/challonge", { action: "finish", code: "fixture-code", state: new URL(url).searchParams.get("state") }, owner);
+
+  const mode = "import";
+  const imported = await send("", { mode, id: randomUUID(), reference: "7001" }, owner, 201);
+  const repeated = await send("", { mode, id: randomUUID(), reference: "7001" }, owner, 201);
+  assert.equal(repeated.id, imported.id);
+  assert.equal(imported.canClaimChallongeEntry, true);
+  const path = `/${imported.id}`;
+  const decks = ["blue", "red", "green"].map(draft);
+  const [organizer, other] = imported.players;
+  const { invite } = await send(path, { action: "invite" }, owner);
+  const guest = { guest: randomBytes(32).toString("hex"), invite };
+  await send(path, { action: "join", decks, challongePlayerId: other.id }, guest, 403);
+  await send(path, { action: "join", decks, challongePlayerId: organizer.id }, owner);
+  assert.deepEqual(postedPlayers, []);
+  await send(path, { action: "join", decks, name: "Guest Nova" }, guest);
+  await send(path, { action: "join", decks, name: "Manually supplied name" }, { account: "discord-player", invite });
+  assert.deepEqual(postedPlayers, [{ id: "7001", name: "Guest Nova" }, { id: "7001", name: "discord-player" }]);
+  const personal = await send(path, { action: "invite", playerId: other.id }, owner);
+  const { tournament: claimed } = await send(path, { action: "join", decks }, { guest: randomBytes(32).toString("hex"), invite: personal.invite });
+  assert.equal(claimed.viewerId, other.id);
+  assert.equal(postedPlayers.length, 2);
+
+  const created = await send("", { mode: "challonge", id: randomUUID(), format: "swiss", name: "Created cup", visibility: "private" }, owner, 201);
+  assert.equal(created.canRegisterNew, true);
+  await send(`/${created.id}`, { action: "join", decks }, owner);
+  assert.deepEqual(postedPlayers.at(-1), { id: "7002", name: "organizer" });
+
+  remoteTournaments.set("7003", makeRemote("7003", { state: "underway", private: false }));
+  remotePlayers.set("7003", [{ id: "13", attributes: { name: "Already in the bracket" } }]);
+  const underway = await send("", { mode, id: randomUUID(), reference: "7003" }, owner, 201);
+  assert.equal(underway.canRegisterNew, false);
+  assert.equal(underway.canClaimChallongeEntry, true);
+  await send(`/${underway.id}`, { action: "join", name: "Late guest", decks }, guest, 403);
+  const { tournament: selfClaim } = await send(`/${underway.id}`, {
+    action: "join", decks, challongePlayerId: underway.players[0].id,
+  }, owner);
+  assert.equal(selfClaim.viewerId, underway.players[0].id);
+  assert.equal(postedPlayers.length, 3);
+});

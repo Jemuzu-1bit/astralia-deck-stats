@@ -70,6 +70,11 @@ export async function loadTournament(id) {
   return row;
 }
 
+export async function loadLinkedTournament(externalId) {
+  const [row] = await tournamentDb("tournaments", { query: { external_id: `eq.${externalId}`, select: rowFields } });
+  return row;
+}
+
 export async function listTournaments(account, guest, offset, archive) {
   const access = ["visibility.eq.public"];
   if (account) access.push(`owner_id.eq.${account.id}`, `member_ids.cs.{${account.id}}`);

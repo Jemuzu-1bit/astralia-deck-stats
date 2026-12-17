@@ -5,24 +5,34 @@ import {
   requireTournament, resolveMatch, standings, tournamentDeck, TournamentError, tournamentFormats, wins,
 } from "./tournamentRules.js";
 import { assertChallongeRegistration, challongeConnected, connectChallonge, finishChallongeAuth, mergeChallonge, setupChallongeTournament, syncChallonge } from "./tournamentChallonge.js";
-import { listTournaments, loadTournament, tournamentDb, tournamentGuest, tournamentIdPattern, tournamentUser, updateTournament } from "./tournamentStore.js";
+import { listTournaments, loadLinkedTournament, loadTournament, tournamentDb, tournamentGuest, tournamentIdPattern, tournamentUser, updateTournament } from "./tournamentStore.js";
 import { decodeRoom } from "./roomStore.js";
 
 const hash = value => createHash("sha256").update(value).digest("base64url");
 const inviteToken = () => randomBytes(24).toString("base64url");
 const inviteHash = value => typeof value === "string" && /^[\w-]{32}$/.test(value) ? hash(value) : null;
 const ownPlayer = (state, user) => user && state.players.find(player => player.userId === user.id && Boolean(player.guest) === Boolean(user.guest));
+const unclaimedChallongePlayer = player => Boolean(player?.externalId && player.active !== false && !player.userId);
 const invitePlayer = (state, token) => {
   const digest = inviteHash(token);
-  return digest && state.players.find(player => player.active !== false && !player.userId && player.inviteHash === digest);
+  return digest && state.players.find(player => unclaimedChallongePlayer(player) && player.inviteHash === digest);
 };
 const inviteOpen = (state, token) => Boolean(inviteHash(token) && inviteHash(token) === state.joinHash);
 const isOwner = (row, user) => Boolean(user && !user.guest && user.id === row.owner_id);
 const canView = (row, user, token) => row.state.visibility === "public" || isOwner(row, user) || ownPlayer(row.state, user)
   || row.state.phase !== "complete" && invitePlayer(row.state, token)
   || row.state.phase === "registration" && inviteOpen(row.state, token);
-const registrationOpen = (row, user, token) => row.state.phase === "registration" && row.state.mode !== "import"
+const registrationOpen = (row, user, token) => row.state.phase === "registration"
   && (row.state.visibility === "public" || isOwner(row, user) || inviteOpen(row.state, token));
+
+function registrationEntry(row, user, input) {
+  const invited = invitePlayer(row.state, input.invite);
+  if (input.challongePlayerId === undefined) return invited;
+  requireTournament(isOwner(row, user) && row.state.externalId && !invited, "Use a personal invitation to claim your Challonge entry.", 403);
+  const player = participant(row.state, input.challongePlayerId);
+  requireTournament(unclaimedChallongePlayer(player), "Choose an unclaimed Challonge entry.", 409);
+  return player;
+}
 
 function tournamentActor(row, account, guest) {
   if (isOwner(row, account) || ownPlayer(row.state, account)) return account;
@@ -61,9 +71,12 @@ export function tournamentView(row, user, token) {
   const organizer = isOwner(row, user);
   const viewer = ownPlayer(state, user);
   const invitation = invitePlayer(state, token);
+  const canRegisterNew = !viewer && registrationOpen(row, user, token);
+  const canClaimChallongeEntry = organizer && !viewer && state.phase !== "complete" && Boolean(state.externalId)
+    && state.players.some(unclaimedChallongePlayer);
   const canJoin = Boolean(!viewer && (
     invitation && state.phase !== "complete"
-    || registrationOpen(row, user, token)
+    || canRegisterNew || canClaimChallongeEntry
   ));
   const matches = state.matches.filter(match => !match.superseded || organizer);
   return {
@@ -72,7 +85,8 @@ export function tournamentView(row, user, token) {
     automaticRounds: !state.externalId && state.format === "swiss" && state.rounds == null,
     externalUrl: state.externalUrl, syncedAt: state.syncedAt, syncError: state.syncError,
     syncing: state.syncLeaseUntil > Date.now(),
-    organizer, viewerId: viewer?.id, viewerIsGuest: Boolean(viewer?.guest), canJoin, invitation: invitation?.name,
+    organizer, viewerId: viewer?.id, viewerIsGuest: Boolean(viewer?.guest), canJoin, canRegisterNew, canClaimChallongeEntry,
+    invitation: invitation?.name,
     players: state.players.map(player => ({
       id: player.id, name: player.name, claimed: Boolean(player.userId), active: player.active !== false,
       pendingRegistration: player.pendingRegistration, own: viewer?.id === player.id,
@@ -125,20 +139,31 @@ async function createTournament(user, input) {
   if (input.mode !== "independent") {
     const data = await setupChallongeTournament(user.id, options);
     mergeChallonge(state, data);
-    if (input.mode === "import") state.description = data.remote.attributes.description?.slice(0, 3000) || "";
+    const linked = await loadLinkedTournament(state.externalId);
+    if (linked) {
+      requireTournament(isOwner(linked, user), "This Challonge tournament is already linked to another organizer.", 409);
+      return linked;
+    }
   }
-  const [row] = await tournamentDb("tournaments", { method: "POST", prefer: "return=representation", data: {
-    id: input.id, owner_id: user.id, name: state.name, format: state.format,
-    phase: state.phase, visibility: state.visibility, external_id: state.externalId, state,
-  } });
-  return row;
+  try {
+    const [row] = await tournamentDb("tournaments", { method: "POST", prefer: "return=representation", data: {
+      id: input.id, owner_id: user.id, name: state.name, format: state.format,
+      phase: state.phase, visibility: state.visibility, external_id: state.externalId, state,
+    } });
+    return row;
+  } catch (error) {
+    if (error.status !== 409 || !state.externalId) throw error;
+    const linked = await loadLinkedTournament(state.externalId);
+    if (linked && isOwner(linked, user)) return linked;
+    throw error;
+  }
 }
 
 function enterTournament(row, user, input) {
   const { state } = row;
   requireTournament(!ownPlayer(state, user), "You already have a place in this tournament.", 409);
-  const linked = invitePlayer(state, input.invite);
-  requireTournament((linked && state.phase !== "complete") || registrationOpen(row, user, input.invite),
+  const linked = registrationEntry(row, user, input);
+  requireTournament(linked ? state.phase !== "complete" : registrationOpen(row, user, input.invite),
     "Registration is unavailable. Ask the organizer for an invitation.", 403);
   requireTournament(Array.isArray(input.decks) && input.decks.length === 3, "Choose three tournament decks.");
   const decks = input.decks.map(deck => tournamentDeck(deck));
@@ -272,9 +297,9 @@ export function registerTournamentRoutes(app, backend) {
       const current = await loadTournament(req.params.id);
       const currentActor = current && tournamentActor(current, account, guest);
       if (current?.state.externalId && canView(current, currentActor, token)) {
-        const linked = Boolean(invitePlayer(current.state, token));
         const enrolled = ownPlayer(current.state, currentActor);
-        const needsRegistration = input.action === "edit-deck" ? enrolled : !linked && !enrolled;
+        const needsRegistration = input.action === "edit-deck" ? enrolled
+          : !enrolled && !registrationEntry(current, currentActor, { ...input, invite: token });
         if (needsRegistration && current.state.phase === "registration") {
           await assertChallongeRegistration(current.owner_id, current.state.externalId);
         }
@@ -313,10 +338,10 @@ export function registerTournamentRoutes(app, backend) {
           share = inviteToken();
           if (input.playerId) {
             const invited = participant(state, input.playerId);
-            requireTournament(invited?.externalId && invited.active !== false && !invited.userId, "Choose an unclaimed Challonge participant.");
+            requireTournament(unclaimedChallongePlayer(invited), "Choose an unclaimed Challonge participant.");
             invited.inviteHash = hash(share);
           } else {
-            requireTournament(state.phase === "registration" && state.mode !== "import", "Registrations are closed.");
+            requireTournament(state.phase === "registration", "Registrations are closed.");
             state.joinHash = hash(share);
           }
           break;

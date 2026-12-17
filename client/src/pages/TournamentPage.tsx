@@ -10,6 +10,8 @@ import type { AuthSession } from "../hooks/useAuthSession";
 import { getAllCards } from "../services/cardDataService";
 import { createCloudDeck, listCloudDecks } from "../services/cloudDeckService";
 import { listDecks, saveLocalDeck } from "../services/deckService";
+import { savedPlayerName, savePlayerName } from "../services/playerNamePreference";
+import { supabase } from "../services/supabaseClient";
 import { exportTournament } from "../services/tournamentExport";
 import {
   formatLabel, getTournament, isFullTournamentDeck, matchStatus, phaseLabel, resultLabel, tournamentAction,
@@ -34,6 +36,7 @@ export default function TournamentPage() {
 function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth: AuthSession }) {
   const [params, setParams] = useSearchParams();
   const invite = params.get("invite") ?? undefined;
+  const returnToRegistration = params.get("register") === "1";
   const selectedMatch = params.get("match");
   const [tab, setTab] = useState<Tab>(selectedMatch ? "matches" : "players");
   const [tournament, setTournament] = useState<Tournament>();
@@ -105,6 +108,29 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   function run(input: TournamentAction) {
     void act(input).catch(error => setError(error.message));
   }
+  async function registerWithDiscord() {
+    if (!supabase) return;
+    setBusy(true);
+    setError("");
+    try {
+      const callback = new URL(window.location.href);
+      callback.searchParams.set("register", "1");
+      callback.hash = "";
+      const { error } = await supabase.auth.signInWithOAuth({ provider: "discord", options: { redirectTo: callback.href } });
+      if (error) throw error;
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not connect to Discord.");
+      setBusy(false);
+    }
+  }
+  function closeRegistration() {
+    setJoining(false);
+    if (returnToRegistration) setParams(current => {
+      const next = new URLSearchParams(current);
+      next.delete("register");
+      return next;
+    }, { replace: true });
+  }
   async function copyDeck(deck: FullTournamentDeck) {
     setBusy(true);
     setError("");
@@ -144,6 +170,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const yourOpenMatch = activeMatches.find(match => match.seat && !match.result);
   const roundNumbers = [...new Set(activeMatches.map(match => match.round))].sort((a, b) => b - a);
   const activePlayers = tournament.players.filter(player => player.active);
+  const challongeEntries = tournament.canClaimChallongeEntry && !tournament.invitation
+    ? activePlayers.filter(player => !player.claimed) : [];
   const cardName = (cardId: string | null | undefined) => cardId ? catalog.get(cardId.toLowerCase()) ?? cardId : "";
   const registration = tournament.phase === "registration";
   const hasOpenMatches = activeMatches.some(match => !match.result);
@@ -161,7 +189,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <h1>{tournament.name}</h1>
         {tournament.description && <p>{tournament.description}</p>}
         <div className={styles.heroActions}>
-          {tournament.canJoin && <button className={styles.primary} onClick={() => setJoining(true)}><ArchiveIcon name="plus" size={16} /> {tournament.invitation ? "Claim your place" : user ? "Register decks" : "Join as guest"}</button>}
+          {tournament.canJoin && <button className={styles.primary} onClick={() => setJoining(true)} disabled={busy}><ArchiveIcon name="plus" size={16} /> {user ? tournament.invitation || !tournament.canRegisterNew ? "Claim your place" : "Register decks" : "Join as guest"}</button>}
+          {tournament.canJoin && !user && supabase && <button className={styles.button} onClick={() => void registerWithDiscord()} disabled={busy}>Continue with Discord</button>}
           {yourOpenMatch && <button className={styles.primary} onClick={() => openMatch(yourOpenMatch.id)}><ArchiveIcon name="play" size={16} /> Your match</button>}
           {tournament.externalUrl && <a className={styles.button} href={tournament.externalUrl} target="_blank" rel="noreferrer">Open Challonge <ArchiveIcon name="arrow" size={16} /></a>}
         </div>
@@ -188,7 +217,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
             onClick={() => registration ? setStartConfirm(true) : run({ action: "advance" })}>{nextLabel}</button>}
         </>}
         {tournament.externalUrl && <button className={styles.button} disabled={busy || tournament.syncing} onClick={() => run({ action: "sync" })}><ArchiveIcon name="refresh" size={16} /> Sync Challonge</button>}
-        {registration && tournament.mode !== "import" && <button className={styles.button} disabled={busy} onClick={() => run({ action: "invite" })}>Create registration link</button>}
+        {registration && <button className={styles.button} disabled={busy} onClick={() => run({ action: "invite" })}>Create registration link</button>}
         <button className={styles.button} onClick={() => download("json")}><ArchiveIcon name="download" size={16} /> JSON</button>
         <button className={styles.button} onClick={() => download("xlsx")}><ArchiveIcon name="download" size={16} /> Excel</button>
       </div>
@@ -255,8 +284,15 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
         <td>{standing.points ?? "—"}</td><td>{standing.wins}</td><td>{standing.draws}</td><td>{standing.losses}</td><td>{standing.tiebreak ?? "—"}</td><td>{standing.byes}</td>
       </tr>)}</tbody>
     </table></div> : <div className={styles.empty}><h2>Standings are not available yet</h2></div>)}
-    {joining && <Registration account={Boolean(user)} invitation={tournament.invitation} onClose={() => setJoining(false)}
-      onJoin={async (decks, name) => { await act({ action: "join", decks, name }); setJoining(false); setTab("players"); }} />}
+    {tournament.canJoin && (joining || (user && returnToRegistration)) && <Registration
+      account={Boolean(user)} invitation={tournament.invitation} challongeEntries={challongeEntries}
+      canRegisterNew={tournament.canRegisterNew} locked={!registration} onClose={closeRegistration}
+      onJoin={async (decks, entry) => {
+        await act({ action: "join", decks, ...entry });
+        if (!user && entry.name) savePlayerName(entry.name);
+        closeRegistration();
+        setTab("players");
+      }} />}
     {editing && <DeckCreationModal initialDeck={editing} tournament onClose={() => setEditing(null)} saveDeck={async input => {
       const updated = await act({ action: "edit-deck", deckId: editing.id, version: editing.updatedAt, deck: input });
       const saved = updated.players.find(player => player.own)?.decks.find(deck => deck.id === editing.id);
@@ -283,11 +319,14 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   </div>;
 }
 
-function Registration({ account, invitation, onClose, onJoin }: {
+function Registration({ account, invitation, challongeEntries, canRegisterNew, locked, onClose, onJoin }: {
   account: boolean;
   invitation?: string;
+  challongeEntries: { id: string; name: string }[];
+  canRegisterNew: boolean;
+  locked: boolean;
   onClose: () => void;
-  onJoin: (decks: Deck[], name?: string) => Promise<void>;
+  onJoin: (decks: Deck[], entry: { name?: string; challongePlayerId?: string }) => Promise<void>;
 }) {
   const [decks, setDecks] = useState<Deck[]>();
   const [catalog, setCatalog] = useState<Map<string, Card>>(new Map());
@@ -312,19 +351,31 @@ function Registration({ account, invitation, onClose, onJoin }: {
     event.preventDefault();
     const lineup = selected.filter((deck): deck is Deck => Boolean(deck));
     if (lineup.length !== 3) return;
-    const name = new FormData(event.currentTarget).get("guestName");
+    const form = new FormData(event.currentTarget);
+    const name = form.get("guestName");
+    const entry = form.get("challongeEntry");
     setError("");
     setSaving(true);
-    try { await onJoin(lineup, typeof name === "string" ? name : undefined); }
+    try {
+      await onJoin(lineup, {
+        name: typeof name === "string" ? name : undefined,
+        challongePlayerId: typeof entry === "string" && entry !== "new" ? entry : undefined,
+      });
+    }
     catch (error) { setError(error instanceof Error ? error.message : "Could not register these decks."); }
     finally { setSaving(false); }
   }
   return <ModalDialog title="Register three decks" ariaId="tournament-registration" onClose={() => { if (!saving) onClose(); }}>
     <form className={styles.form} onSubmit={submit}>
-      <p>Choose three different Chronicles from <Link to="/my-decks">My decks</Link>. Edit your tournament copies until the tournament starts.</p>
+      <p>Choose three different Chronicles from <Link to="/my-decks">My decks</Link>. {locked ? "Your lineup will be locked when you register." : "Edit your tournament copies until the tournament starts."}</p>
       {!account && <p className={styles.muted}>Use this browser to return to the tournament and play your matches.</p>}
-      {!account && !invitation && <label>Player name<input name="guestName" autoComplete="nickname" required maxLength={60} disabled={saving} /></label>}
+      {!account && !invitation && <label>Player name<input name="guestName" autoComplete="nickname" defaultValue={savedPlayerName()} required maxLength={60} disabled={saving} /></label>}
       {invitation && <p>Registering as <strong>{invitation}</strong>.</p>}
+      {challongeEntries.length > 0 && <label>Challonge entry<select name="challongeEntry" defaultValue="" required disabled={saving}>
+        <option value="" disabled>Choose your entry</option>
+        {canRegisterNew && <option value="new">Add my Discord name to Challonge</option>}
+        {challongeEntries.map(entry => <option value={entry.id} key={entry.id}>{entry.name}</option>)}
+      </select></label>}
       {slots.map((id, index) => <label key={index}>Deck {index + 1}<select required value={id} disabled={saving || !decks}
         onChange={event => setSlots(current => current.map((slot, position) => position === index ? event.target.value : slot))}>
         <option value="">{decks ? "Choose an eligible deck" : "Loading My decks…"}</option>

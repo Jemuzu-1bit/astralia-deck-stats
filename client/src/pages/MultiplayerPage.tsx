@@ -4,6 +4,7 @@ import ArchiveIcon from "../components/ArchiveIcon";
 import type { AuthSession } from "../hooks/useAuthSession";
 import { getPlayerProfile } from "../domain/playerProfile";
 import { gameConnection, type PublicRoom } from "../services/gameConnection";
+import { savedPlayerName, savePlayerName } from "../services/playerNamePreference";
 import { supabase } from "../services/supabaseClient";
 import styles from "./MultiplayerPage.module.scss";
 
@@ -11,7 +12,7 @@ export default function MultiplayerPage() {
   const navigate = useNavigate();
   const { user, authReady } = useOutletContext<AuthSession>();
   const [params] = useSearchParams();
-  const [name, setName] = useState(() => localStorage.getItem("astralia.playerName") || "");
+  const [name, setName] = useState(savedPlayerName);
   const [rooms, setRooms] = useState<PublicRoom[]>([]);
   const [loading, setLoading] = useState(true);
   const [listError, setListError] = useState<string | null>(null);
@@ -80,7 +81,7 @@ export default function MultiplayerPage() {
     if (asPlayer && !effectiveName) { setError("Enter your player name first."); return; }
     if (!gameConnection.isConnected()) { gameConnection.connect(); setError("Connecting to the game server. Please try again."); return; }
     if (activeRoom.code) { setError("Return to your current room and leave it before joining another."); return; }
-    if (asPlayer) localStorage.setItem("astralia.playerName", effectiveName.slice(0, 24));
+    if (asPlayer) savePlayerName(effectiveName.slice(0, 24));
     pending.current = true;
     setBusy(true);
     if (pendingTimer.current) clearTimeout(pendingTimer.current);
