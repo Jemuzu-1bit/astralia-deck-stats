@@ -287,7 +287,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
       }} />}
     {editing && <DeckCreationModal initialDeck={editing} tournament onClose={() => setEditing(null)} saveDeck={async input => {
       const updated = await act({ action: "edit-deck", deckId: editing.id, version: editing.updatedAt, deck: input });
-      const saved = updated.players.find(player => player.own)?.decks.find(deck => deck.id === editing.id);
+      const saved = updated.players.find(player => player.id === updated.viewerId)?.decks.find(deck => deck.id === editing.id);
       if (!saved || !isFullTournamentDeck(saved)) throw new Error("The updated deck is unavailable.");
       return saved;
     }} />}

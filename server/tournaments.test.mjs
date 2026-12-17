@@ -586,10 +586,11 @@ test("linked organizers and guests register through Astralia without duplicating
   assert.equal(removedPlayer.decks.length, 3);
   assert.equal(refreshedRoster.players.filter(player => player.active).length, 3);
   assert.equal(postedPlayers.length, 2);
+  await send(path, { action: "join", decks, name: "Guest Nova" }, guest, 409);
 
   const created = await send("", { mode: "challonge", id: randomUUID(), format: "swiss", name: "Created cup", visibility: "private" }, owner, 201);
   assert.equal(created.canRegisterNew, true);
-  await send(`/${created.id}`, { action: "join", decks }, owner);
+  const { tournament: firstRegistration } = await send(`/${created.id}`, { action: "join", decks }, owner);
   assert.deepEqual(postedPlayers.at(-1), { id: "7002", name: "organizer" });
 
   remoteTournaments.set("7003", makeRemote("7003", { state: "underway", private: false }));
@@ -618,4 +619,36 @@ test("linked organizers and guests register through Astralia without duplicating
   assert.equal(corrected.matches.find(match => match.id === semi.id).sync, "synced");
   assert.equal(corrected.matches.find(match => match.id === oldFinal.id).superseded, true);
   assert.equal(corrected.matches.find(match => match.round === 2 && !match.superseded).p1, semi.p2);
+
+  const createdPath = `/${created.id}`;
+  remotePlayers.set("7002", []);
+  const { tournament: afterWithdrawal } = await send(createdPath, { action: "sync" }, owner);
+  assert.equal(afterWithdrawal.organizer, true);
+  assert.equal(afterWithdrawal.players.find(player => player.id === firstRegistration.viewerId).active, false);
+  assert.equal(afterWithdrawal.canJoin, true);
+  assert.equal(afterWithdrawal.canRegisterNew, true);
+  const { tournament: newRegistration } = await send(createdPath, { action: "join", decks }, owner);
+  assert.notEqual(newRegistration.viewerId, firstRegistration.viewerId);
+  assert.equal(newRegistration.organizer, true);
+  assert.equal(newRegistration.canJoin, false);
+  assert.deepEqual(newRegistration.players.filter(player => player.active).map(player => player.id), [newRegistration.viewerId]);
+  const archived = newRegistration.players.find(player => player.id === firstRegistration.viewerId);
+  assert.equal(archived.own, true);
+  assert.deepEqual(archived.decks, firstRegistration.players.find(player => player.id === firstRegistration.viewerId).decks);
+  assert.equal(remotePlayers.get("7002").length, 1);
+  await send(createdPath, { action: "join", decks }, owner, 409);
+
+  remoteTournaments.get("7002").attributes.state = "underway";
+  remotePlayers.set("7002", [{ id: "77", attributes: { name: "Organizer’s replacement" } }]);
+  const { tournament: relink } = await send(createdPath, { action: "sync" }, owner);
+  assert.equal(relink.canRegisterNew, false);
+  assert.equal(relink.canClaimChallongeEntry, true);
+  await send(createdPath, { action: "join", decks }, owner, 403);
+  const replacement = relink.players.find(player => player.active);
+  const { tournament: claimedAgain } = await send(createdPath, { action: "join", decks, challongePlayerId: replacement.id }, owner);
+  assert.equal(claimedAgain.viewerId, replacement.id);
+  assert.equal(claimedAgain.canJoin, false);
+  assert.equal(remotePlayers.get("7002").length, 1);
+  const { tournament: publishedArchive } = await send(createdPath, { action: "publish", deckId: archived.decks[0].id, published: true }, owner);
+  assert.equal(publishedArchive.players.find(player => player.id === archived.id).decks[0].published, true);
 });

@@ -19,6 +19,9 @@ const invitePlayer = (state, token) => {
 };
 const inviteOpen = (state, token) => Boolean(inviteHash(token) && inviteHash(token) === state.joinHash);
 const isOwner = (row, user) => Boolean(user && !user.guest && user.id === row.owner_id);
+const blocksRegistration = (row, user, player = ownPlayer(row.state, user)) => Boolean(player
+  && (player.active !== false || !row.state.externalId || !isOwner(row, user)));
+const formerRegistration = (player, user) => player.active === false && !player.userId && player.formerUserId === user.id;
 const canView = (row, user, token) => row.state.visibility === "public" || isOwner(row, user) || ownPlayer(row.state, user)
   || row.state.phase !== "complete" && invitePlayer(row.state, token)
   || row.state.phase === "registration" && inviteOpen(row.state, token);
@@ -70,11 +73,12 @@ export function tournamentView(row, user, token) {
   const state = row.state;
   const organizer = isOwner(row, user);
   const viewer = ownPlayer(state, user);
+  const registered = blocksRegistration(row, user, viewer);
   const invitation = invitePlayer(state, token);
-  const canRegisterNew = !viewer && registrationOpen(row, user, token);
-  const canClaimChallongeEntry = organizer && !viewer && state.phase !== "complete" && Boolean(state.externalId)
+  const canRegisterNew = !registered && registrationOpen(row, user, token);
+  const canClaimChallongeEntry = organizer && !registered && state.phase !== "complete" && Boolean(state.externalId)
     && state.players.some(unclaimedChallongePlayer);
-  const canJoin = Boolean(!viewer && (
+  const canJoin = Boolean(!registered && (
     invitation && state.phase !== "complete"
     || canRegisterNew || canClaimChallongeEntry
   ));
@@ -89,7 +93,7 @@ export function tournamentView(row, user, token) {
     invitation: invitation?.name,
     players: state.players.map(player => ({
       id: player.id, name: player.name, claimed: Boolean(player.userId), active: player.active !== false,
-      pendingRegistration: player.pendingRegistration, own: viewer?.id === player.id,
+      pendingRegistration: player.pendingRegistration, own: viewer?.id === player.id || (organizer && formerRegistration(player, user)),
       decks: player.decks.map(deck => visibleDeck(deck, organizer || viewer?.id === player.id)),
     })),
     standings: tournamentStandings(state),
@@ -168,7 +172,8 @@ async function createTournament(user, input) {
 
 function enterTournament(row, user, input) {
   const { state } = row;
-  requireTournament(!ownPlayer(state, user), "You already have a place in this tournament.", 409);
+  const previous = ownPlayer(state, user);
+  requireTournament(!blocksRegistration(row, user, previous), "You already have a place in this tournament.", 409);
   const linked = registrationEntry(row, user, input);
   requireTournament(linked ? state.phase !== "complete" : registrationOpen(row, user, input.invite),
     "Registration is unavailable. Ask the organizer for an invitation.", 403);
@@ -177,8 +182,14 @@ function enterTournament(row, user, input) {
   requireTournament(new Set(decks.map(deck => deck.faction)).size === 3, "Choose three different Chronicles.");
   const guestName = typeof input.name === "string" ? input.name.trim().replace(/\s+/g, " ") : "";
   if (user.guest && !linked) requireTournament(guestName && guestName.length <= 60, "Enter a player name up to 60 characters.");
-  if (linked) Object.assign(linked, { userId: user.id, guest: user.guest, decks, inviteHash: undefined });
-  else state.players.push({
+  if (previous) {
+    previous.formerUserId = previous.userId;
+    delete previous.userId;
+  }
+  if (linked) {
+    Object.assign(linked, { userId: user.id, guest: user.guest, decks, inviteHash: undefined });
+    delete linked.formerUserId;
+  } else state.players.push({
     id: randomUUID(), userId: user.id, guest: user.guest, name: user.guest ? guestName : user.name, decks,
     pendingRegistration: Boolean(state.externalId),
   });
@@ -320,8 +331,8 @@ export function registerTournamentRoutes(app, backend) {
       const currentActor = current && tournamentActor(current, account, guest);
       if (current?.state.externalId && canView(current, currentActor, token)) {
         const enrolled = ownPlayer(current.state, currentActor);
-        const needsRegistration = input.action === "edit-deck" ? enrolled
-          : !enrolled && !registrationEntry(current, currentActor, { ...input, invite: token });
+        const needsRegistration = input.action === "edit-deck" ? enrolled && enrolled.active !== false
+          : !blocksRegistration(current, currentActor, enrolled) && !registrationEntry(current, currentActor, { ...input, invite: token });
         if (needsRegistration && current.state.phase === "registration") {
           await assertChallongeRegistration(current.owner_id, current.state.externalId);
         }
@@ -350,8 +361,9 @@ export function registerTournamentRoutes(app, backend) {
         }
         case "publish": {
           requireTournament(!user.guest, "Sign in with Discord to publish in Public decks.", 403);
-          requireTournament(player && state.phase !== "registration", "The lineup must be locked before publishing.");
-          const deck = player.decks.find(entry => entry.id === input.deckId);
+          requireTournament(state.phase !== "registration", "The lineup must be locked before publishing.");
+          const ownLineups = state.players.filter(entry => entry === player || (owner && formerRegistration(entry, user)));
+          const deck = ownLineups.flatMap(entry => entry.decks).find(entry => entry.id === input.deckId);
           requireTournament(deck && typeof input.published === "boolean", "Choose one of your tournament decks.");
           if (deck.published === input.published) return { skip: true };
           deck.published = input.published;
