@@ -69,6 +69,7 @@ export async function listCloudDecks(): Promise<Deck[]> {
   const { data, error } = await client().from("decks")
     .select("id, owner_id, name, description, faction, protagonist_id, content, background_image_path, updated_at, revision, visibility, published_at")
     .eq("owner_id", user.id)
+    .is("tournament_id", null)
     .order("updated_at", { ascending: false });
   if (error) throw error;
   return Promise.all((data as DeckRow[]).map(mapRow));

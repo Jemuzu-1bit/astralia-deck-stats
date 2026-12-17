@@ -60,6 +60,31 @@ stanze. Versioni compatibili dello stesso ambiente devono mantenere lo stesso
 prefisso per poter riprendere le sessioni dopo un deploy. Il formato attuale
 delle stanze va migrato esplicitamente se cambia in future versioni.
 
+## Tornei
+
+Prima di pubblicare il frontend, applica su Supabase la migrazione
+[`202612170001_tournaments.sql`](supabase/migrations/202612170001_tournaments.sql).
+I tornei autonomi usano Discord per gli account, Supabase per i dati e lo stesso
+server di gioco delle room. Imposta `SUPABASE_TOURNAMENTS_KEY` sul server con
+una chiave segreta del progetto Supabase. Per lo sviluppo locale, il server legge
+le variabili da `client/.env.local`. Mantieni le chiavi del server senza
+prefisso `VITE_` e autorizza i percorsi `/tournaments` e `/tournaments/**` nelle
+Redirect URLs di Supabase per il ritorno dal login Discord.
+
+Per attivare creazione e importazione su Challonge, registra un'app OAuth nel
+[Developer Portal Challonge](https://connect.challonge.com) e imposta sul server
+`CHALLONGE_CLIENT_ID`, `CHALLONGE_CLIENT_SECRET`, `CHALLONGE_REDIRECT_URI` e
+`TOURNAMENT_CREDENTIAL_SECRET`. Quest'ultima è una chiave casuale di almeno
+32 caratteri, usata per cifrare i token salvati. L'URI di ritorno deve essere
+identico a quello registrato su Challonge, per esempio
+`https://<dominio-del-sito>/tournaments`.
+
+Challonge gestisce il tabellone dei tornei collegati. Il sito sincronizza lo stato
+mentre un partecipante consulta il torneo, quando invia un risultato o quando
+l'organizzatore seleziona **Sync Challonge**. I risultati in attesa di invio
+restano salvati in Supabase e i conflitti sono visibili nella pagina del match.
+Se si raggiunge il limite dell'API, il sito attende prima di riprovare.
+
 ## Comportamento del backend
 
 - Ogni comando lavora su una copia della stanza. Uno script Lua salva lo stato

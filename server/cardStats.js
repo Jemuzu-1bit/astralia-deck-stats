@@ -32,7 +32,7 @@ if (cardDataPath) {
     const key = row.id.toLowerCase();
     if (face === 1 && row.type?.trim().toLowerCase() === "fragment" && row.imageId) fragmentImageIds.add(row.imageId);
     if (face === 1) cardNames.set(key, row.name);
-    if (face === 1) cardCosts.set(key, { cost: printedStat(row.cost), section: row.mainDeck });
+    if (face === 1) cardCosts.set(key, { cost: printedStat(row.cost), section: row.mainDeck, faction: row.faction?.toLowerCase() });
     const faces = cardStats.get(key) || {};
     faces[face] = { atk: printedStat(row.atk), hp: printedStat(row.hp) };
     cardStats.set(key, faces);
@@ -50,6 +50,10 @@ export function getCardName(id) {
 export function getPrintedCost(id, section) {
   const entry = cardCosts.get(String(id || "").toLowerCase());
   return entry?.section === section ? entry.cost : undefined;
+}
+
+export function getTournamentCard(id) {
+  return cardCosts.get(String(id || "").toLowerCase());
 }
 
 export function setPrintedStats(card) {

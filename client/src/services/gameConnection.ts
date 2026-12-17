@@ -82,6 +82,7 @@ export interface GameActivity {
 }
 
 export interface LobbyState {
+  tournament?: { id: string; matchId: string; gameId: string };
   visibility?: "public" | "private";
   roomName?: string;
   instanceId?: string;
@@ -507,6 +508,11 @@ export class GameConnection {
       this.resumeCode = normalizedCode;
       this.emitResume();
     } else this.socket?.emit("lobby:join", { name, code: normalizedCode, accessToken, fragmentImageId: savedFragmentImage() });
+  }
+  joinTournament(tournamentId: string, matchId: string, gameId: string, accessToken: string) {
+    this.resumeCode = null;
+    this.watchCode = null;
+    this.socket?.emit("lobby:tournament", { tournamentId, matchId, gameId, accessToken, fragmentImageId: savedFragmentImage() });
   }
   resume(code: string) { this.connect(code); }
   watch(code: string) {

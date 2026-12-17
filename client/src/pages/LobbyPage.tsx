@@ -89,15 +89,18 @@ export default function LobbyPage() {
     if (!deck) return;
     gameConnection.setDeck(deck.id, deck.name, deck.faction, deck.protagonist ?? null, deck.persona, deck.deck);
   }
-  function leave() { gameConnection.leave(); navigate("/multiplayer"); }
+  function leave() {
+    gameConnection.leave();
+    navigate(state.tournament ? `/tournaments/${state.tournament.id}?match=${state.tournament.matchId}` : "/multiplayer");
+  }
   const ready = Boolean(state.host?.connected && state.guest?.connected && state.host.deckId && state.guest.deckId);
   const bothConnected = state.host?.connected && state.guest?.connected;
   const selectedChronicle = getChronicle(decks.find(deck => deck.id === selectedDeck)?.faction ?? "");
 
   return <div className={styles.root}>
-    <header className={styles.header}><div><span className={styles.eyebrow}>{state.visibility === "public" ? "PUBLIC ROOM" : "PRIVATE ROOM"}</span><h1>{state.roomName || "Match lobby"}</h1><p>{isSpectator ? "You are watching. The host will start the match when both players are ready." : "Choose your deck and get ready for your next match."}</p></div><nav className={styles.headerActions}><Link to="/help" target="_blank" rel="noopener noreferrer">Getting started</Link><button onClick={leave}>Leave room</button></nav></header>
+    <header className={styles.header}><div><span className={styles.eyebrow}>{state.tournament ? "TOURNAMENT MATCH" : state.visibility === "public" ? "PUBLIC ROOM" : "PRIVATE ROOM"}</span><h1>{state.roomName || "Match lobby"}</h1><p>{state.tournament ? "The table uses the decks selected for this tournament game." : isSpectator ? "You are watching. The host will start the match when both players are ready." : "Choose your deck and get ready for your next match."}</p></div><nav className={styles.headerActions}><Link to="/help" target="_blank" rel="noopener noreferrer">Getting started</Link><button onClick={leave}>Leave room</button></nav></header>
     {error && <div className={styles.error} role="alert">{error}</div>}
-    <div className={styles.roomDetails}><div><span>ROOM CODE</span><strong className={styles.code}>{state.code || "------"}</strong></div><p><ArchiveIcon name={state.visibility === "public" ? "multiplayer" : "lock"} size={18} />{state.visibility === "public" ? "Visible in public rooms" : "Invite players and spectators with this code"}</p><span className={styles.spectators}><ArchiveIcon name="eye" size={18} />{state.spectatorCount ?? 0} watching</span></div>
+    <div className={styles.roomDetails}><div><span>{state.tournament ? "ACCESS" : "ROOM CODE"}</span><strong className={styles.code}>{state.tournament ? "Paired players" : state.code || "------"}</strong></div><p><ArchiveIcon name={state.visibility === "public" ? "multiplayer" : "lock"} size={18} />{state.tournament ? "Join from the tournament match page" : state.visibility === "public" ? "Visible in public rooms" : "Invite players and spectators with this code"}</p>{!state.tournament && <span className={styles.spectators}><ArchiveIcon name="eye" size={18} />{state.spectatorCount ?? 0} watching</span>}</div>
     <main className={styles.players}>
       {(["host", "guest"] as const).map((seat) => {
         const player = state[seat];
@@ -120,7 +123,7 @@ export default function LobbyPage() {
                 <strong style={{ color: playerColor }}>{player.deckName || "No deck selected"}</strong>
               </div>
             </div>
-            {isMe && <>
+            {isMe && !state.tournament && <>
               <label className={styles.deckLabel} htmlFor="lobby-deck">Your saved decks</label>
               <select id="lobby-deck" disabled={decksLoading} value={selectedDeck || player.deckId || ""} style={{ colorScheme: "dark", borderColor: selectedChronicle?.color ?? playerColor }} onChange={event => chooseDeck(event.target.value)}>
                 <option value="" disabled>{decksLoading ? "Loading decks..." : "Choose your deck"}</option>
@@ -131,7 +134,7 @@ export default function LobbyPage() {
               </select>
               {!decksLoading && !decks.length && <p>No saved decks yet. <Link to="/my-decks?new=1">Build your first deck</Link>, then return to this room.</p>}
             </>}
-          </> : <div className={styles.waiting}><p>{state.visibility === "public" ? "Your room is listed. An opponent can join from Multiplayer." : "Share the room code to invite your opponent."}</p></div>}
+          </> : <div className={styles.waiting}><p>{state.tournament ? "Waiting for the other tournament player." : state.visibility === "public" ? "Your room is listed. An opponent can join from Multiplayer." : "Share the room code to invite your opponent."}</p></div>}
           {isMe && <fieldset className={styles.fragmentField} disabled={!player?.connected}>
             <legend>Fragment artwork</legend>
             {fragmentPrintings === null ? <p role="status">Loading artwork…</p>

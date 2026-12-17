@@ -111,7 +111,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
     if (socket.data.roomCode) return fail(socket, "Leave the current room first.");
     const code = String(payload?.code || "").trim().toUpperCase();
     const room = rooms.get(code);
-    if (!room) return fail(socket, "Invalid or expired join code.");
+    if (!room || room.tournament) return fail(socket, "Invalid or expired join code.");
     if (room.started) return fail(socket, "This match has started. Watch it instead.");
     if (room.guest) return fail(socket, "This lobby is full.");
     room.guest = newPlayer(socket, payload?.name, "guest", payload?.fragmentImageId);
@@ -123,7 +123,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   function watchRoom(socket, payload) {
     const code = String(payload?.code || "").trim().toUpperCase();
     const room = rooms.get(code);
-    if (!room) return fail(socket, "Invalid or expired match code.");
+    if (!room || room.tournament) return fail(socket, "Invalid or expired match code.");
     if (socket.data.roomCode && socket.data.roomCode !== code) return fail(socket, "Leave the current room first.");
     if (currentPlayer(socket, room)) return fail(socket, "You are already playing in this match.");
     if (!room.spectators.has(socket.id) && room.spectators.size >= MAX_SPECTATORS) return fail(socket, "This match has reached its spectator limit.");
@@ -152,6 +152,25 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
 
   socket.on("lobby:host", (name) => createRoom(socket, name));
   socket.on("lobby:join", (payload) => joinRoom(socket, payload));
+  socket.on("lobby:tournament", (payload) => {
+    if (socket.data.roomCode && socket.data.roomCode !== roomCode) return fail(socket, "Leave the current room first.");
+    const role = payload.seat === "p1" ? "host" : "guest";
+    const room = current ?? { code: roomCode, instanceId: makeId(), visibility: "private",
+      roomName: payload.roomName, createdAt: now, host: null, guest: null,
+      tournament: payload.tournament, spectators: new Set(), started: false, lastActivity: now };
+    if (room.tournament?.gameId !== payload.tournament.gameId) return fail(socket, "This tournament room is unavailable.");
+    if (!room[role]) {
+      const deck = payload.deck;
+      room[role] = Object.assign(newPlayer(socket, payload.name, role, payload.fragmentImageId), deckData({
+        deckId: deck.id, deckName: deck.name, faction: deck.faction, protagonistId: deck.protagonist,
+        personaCards: deck.persona, mainDeckCards: deck.deck,
+      }));
+    }
+    rooms.set(roomCode, room);
+    attachPlayer(socket, room, room[role]);
+    socket.emit("lobby:joined", { code: roomCode, role, token: room[role].token });
+    emitState();
+  });
   socket.on("lobby:watch", (payload) => watchRoom(socket, payload));
   socket.on("lobby:resume", (payload) => resumeRoom(socket, payload));
   socket.on("lobby:prepareHandoff", (payload) => {
@@ -198,12 +217,12 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setFaction", (faction) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (!player || room.started) return;
+    if (!player || room.started || room.tournament) return;
     player.faction = faction || null; player.deckId = null; player.deckName = null; room.lastActivity = now; emitState(room);
   });
   socket.on("lobby:setDeck", (data) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (!player || room.started) return;
+    if (!player || room.started || room.tournament) return;
     Object.assign(player, deckData(typeof data === "string" ? { deckId: data } : data)); room.lastActivity = now; emitState(room);
   });
   socket.on("lobby:setFragmentImage", (imageId) => {
@@ -215,7 +234,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setHand", (cards) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (player && room.started) {
+    if (player && room.started && !room.tournament) {
       player.handCards = Array.isArray(cards) ? cards.slice(0, 100).map(String) : [];
       if (player.table) player.table.hand = player.handCards.map(cardInstance);
       emitState(room);
@@ -223,7 +242,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setDeckCards", (cards) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (player && room.started) {
+    if (player && room.started && !room.tournament) {
       player.deckCards = Array.isArray(cards) ? cards.slice(0, 100).map(String) : [];
       if (player.table) player.table.deck = player.deckCards.map(cardInstance);
       emitState(room);
@@ -231,7 +250,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setPersonaCards", (cards) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (player && room.started) {
+    if (player && room.started && !room.tournament) {
       player.personaCards = Array.isArray(cards) ? cards.slice(0, 30).map(String) : [];
       if (player.table) player.table.persona = player.personaCards.map(cardInstance);
       emitState(room);
@@ -239,7 +258,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setGraveyardCards", (cards) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (player && room.started) {
+    if (player && room.started && !room.tournament) {
       player.graveyardCards = Array.isArray(cards) ? cards.slice(0, 100).map(String) : [];
       if (player.table) player.table.graveyard = player.graveyardCards.map(cardInstance);
       emitState(room);
@@ -247,7 +266,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:setOblivionCards", (cards) => {
     const room = currentRoom(socket); const player = currentPlayer(socket, room);
-    if (player && room.started) {
+    if (player && room.started && !room.tournament) {
       player.oblivionCards = Array.isArray(cards) ? cards.slice(0, 100).map(String) : [];
       if (player.table) player.table.oblivion = player.oblivionCards.map(cardInstance);
       emitState(room);
@@ -305,6 +324,21 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   });
   socket.on("lobby:leave", () => {
     const room = currentRoom(socket); if (!room) return;
+    if (room.tournament) {
+      const player = currentPlayer(socket, room);
+      if (!player) return;
+      delete room.presence?.[socket.id];
+      player.connected = false;
+      player.socketId = null;
+      room.deckRequest = null;
+      room.deckRequestResult = null;
+      room.lastActivity = now;
+      delete socket.data.roomCode;
+      delete socket.data.role;
+      delete socket.data.sessionToken;
+      emitState();
+      return;
+    }
     if (room.host?.socketId === socket.id) {
       io.to(room.code).emit("lobby:closed", "The host ended this match.");
       effects.push({ type: "detach", ids: memberIds(room), code: room.code });
@@ -343,7 +377,7 @@ export function runRoomCommand(initialRoom, actor, event, payload, roomCode, now
   // open. A still-authenticated socket may reclaim its vacant seat, but never
   // replace a seat now occupied by another tab.
   if (current && actor.data.sessionToken
-    && !["disconnect", "maintenance", "lobby:leave", "lobby:host", "lobby:join", "lobby:watch", "lobby:resume"].includes(event)) {
+    && !["disconnect", "maintenance", "lobby:leave", "lobby:host", "lobby:join", "lobby:tournament", "lobby:watch", "lobby:resume"].includes(event)) {
     const player = [current.host, current.guest].find((entry) => entry?.token === actor.data.sessionToken);
     if (player && !player.socketId) {
       attachPlayer(socket, current, player);

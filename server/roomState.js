@@ -61,6 +61,7 @@ export function publicState(room, viewerId) {
     code: room.code,
     visibility: room.visibility === "public" ? "public" : "private",
     roomName: room.roomName || "Private room",
+    ...(room.tournament ? { tournament: room.tournament } : {}),
     viewerRole: viewer?.role ?? (isSpectator ? "spectator" : null),
     spectatorCount: room.spectators.size,
     activityLog: room.activityLog || [],

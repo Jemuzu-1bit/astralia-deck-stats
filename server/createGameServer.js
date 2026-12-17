@@ -7,9 +7,11 @@ import { Server } from "socket.io";
 import { MemoryBackend, RoomStore, decodeRoom } from "./roomStore.js";
 import { publicState } from "./roomState.js";
 import { getRoomPlayerProfile } from "./roomPlayerProfile.js";
+import { registerTournamentRoutes, tournamentRoomForPlayer } from "./tournamentRoutes.js";
+import { TournamentError } from "./tournamentRules.js";
 
 const directory = path.dirname(fileURLToPath(import.meta.url));
-const codePattern = /^[A-F0-9]{6}$/;
+const codePattern = /^(?:[A-F0-9]{6}|T[A-F0-9]{16})$/;
 const handoffEvents = new Set(["lobby:prepareHandoff", "lobby:handoff"]);
 
 export async function createGameServer({ backend, socketPath = "/socket.io", serveStatic = true } = {}) {
@@ -26,6 +28,7 @@ export async function createGameServer({ backend, socketPath = "/socket.io", ser
   catch (error) { await backend.close(); throw error; }
   const store = new RoomStore(backend);
   const app = express();
+  registerTournamentRoutes(app, backend);
   const server = http.createServer(app);
   const io = new Server(server, {
     path: socketPath,
@@ -84,7 +87,9 @@ export async function createGameServer({ backend, socketPath = "/socket.io", ser
     const execute = async (event, payload, commandId) => {
       const membershipGeneration = socket.data.membershipGeneration || 0;
       let code = socket.data.roomCode;
+      const tournamentRoom = event === "lobby:tournament" ? await tournamentRoomForPlayer(payload) : null;
       if (event === "lobby:host") code = crypto.randomBytes(3).toString("hex").toUpperCase();
+      else if (tournamentRoom) code = tournamentRoom.code;
       else if (["lobby:join", "lobby:watch", "lobby:resume", "lobby:handoff"].includes(event)) code = String(payload?.code || "").trim().toUpperCase();
       if (!codePattern.test(code || "")) {
         if (event !== "disconnect" && event !== "heartbeat" && !handoffEvents.has(event)) {
@@ -92,9 +97,10 @@ export async function createGameServer({ backend, socketPath = "/socket.io", ser
         }
         return;
       }
-      const joining = event === "lobby:host" || event === "lobby:join";
+      const joining = event === "lobby:host" || event === "lobby:join" || Boolean(tournamentRoom);
       const profile = joining && !socket.data.roomCode ? await getRoomPlayerProfile(payload?.accessToken) : null;
-      const roomPayload = joining && payload && typeof payload === "object"
+      const roomPayload = tournamentRoom ? { ...tournamentRoom, fragmentImageId: payload.fragmentImageId }
+        : joining && payload && typeof payload === "object"
         ? { name: payload.name, code: payload.code, visibility: payload.visibility, roomName: payload.roomName, fragmentImageId: payload.fragmentImageId }
         : payload;
       let result;
@@ -162,8 +168,9 @@ export async function createGameServer({ backend, socketPath = "/socket.io", ser
           : { ok: true, handoff: true };
       }).then((response) => {
         if (typeof acknowledge === "function") acknowledge(response);
-      }).catch(() => {
-        if (!handoffEvents.has(event)) socket.emit("lobby:error", "The game server is temporarily unavailable. Please try again.");
+      }).catch((error) => {
+        if (!handoffEvents.has(event)) socket.emit("lobby:error", error instanceof TournamentError
+          ? error.message : "The game server is temporarily unavailable. Please try again.");
         if (typeof acknowledge === "function") acknowledge({ ok: false });
       });
     });

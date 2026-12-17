@@ -4,6 +4,7 @@ import type { Deck } from "../types/Deck";
 import type { Card } from "../types/Card";
 import { COPIES_PER_CARD, FACTIONS, SECTION_LABELS, SECTION_LIMITS, countSelectedCards, getCardDeckSection, otherDeckSection, type DeckCardSection, type DeckSection, type CardSelection } from "../domain/deckBuilder";
 import { getCardPrintingGroup } from "../data/cardDataReader";
+import { checkTournamentDeck, tournamentCardData } from "../domain/tournamentDeck";
 import { CHRONICLES, getChronicle } from "../data/chronicles";
 import { VERTICAL_DECK_COVER_ASPECT } from "../domain/deckCover";
 import { getCardImagePath } from "../services/cardImageService";
@@ -31,6 +32,7 @@ interface DeckCreationModalProps {
   initialFaction?: string;
   onSaved?: (deck: Deck) => void;
   saveDeck?: (deck: Omit<Deck, "id" | "updatedAt">, initialDeck?: Deck) => Promise<Deck>;
+  tournament?: boolean;
 }
 
 const collectionTabs = ["protagonist", "persona", "deck"] as const;
@@ -61,7 +63,8 @@ function getSavedCollectionZoom() {
   return MIN_COLLECTION_ZOOM;
 }
 
-export default function DeckCreationModal({ onClose, initialDeck, initialFaction, onSaved, saveDeck }: DeckCreationModalProps) {
+export default function DeckCreationModal({ onClose, initialDeck, initialFaction, onSaved, saveDeck, tournament = false }: DeckCreationModalProps) {
+  const visibleDeckSections = tournament ? collectionTabs : deckSections;
   const [activeDrag, setActiveDrag] = useState<CollectionCardDrag | DeckCardDrag | null>(null);
   const collectionDrag = activeDrag && "card" in activeDrag ? activeDrag : null;
   const deckDrag = activeDrag && "item" in activeDrag ? activeDrag : null;
@@ -92,9 +95,20 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
   const selections: Record<DeckSection, CardSelection> = { protagonist: protagonistSelection ? { [protagonistSelection.card.id]: protagonistSelection } : {}, ...deckSelections };
   const totals = { protagonist: protagonistSelection ? 1 : 0, persona: countSelectedCards(deckSelections.persona), deck: countSelectedCards(deckSelections.deck), sideboard: countSelectedCards(deckSelections.sideboard) };
   const complete = collectionTabs.every(section => totals[section] === SECTION_LIMITS[section]);
+  const selectedCards = Object.values(selections).flatMap(selection => Object.values(selection));
+  const validation = complete ? checkTournamentDeck({
+    faction: selectedFaction ?? "",
+    protagonist: protagonistSelection?.card.id,
+    persona: Object.values(deckSelections.persona).map(entry => entry.card.id),
+    deck: Object.values(deckSelections.deck).map(entry => ({ id: entry.card.id, qty: entry.qty })),
+  }, id => {
+    const card = selectedCards.find(entry => entry.card.id.toLowerCase() === id)?.card;
+    return card && tournamentCardData(card);
+  }) : null;
+  const eligible = complete && validation?.issue === null;
   const chronicle = selectedFaction ? getChronicle(selectedFaction) : undefined;
   const canEdit = !isOverview && !saving && !loadingDeck && !cardOptions.loading && !loadError && !cardOptions.error;
-  const canSave = canEdit && !dragging && horizontalCoverAspect === null;
+  const canSave = canEdit && !dragging && horizontalCoverAspect === null && (!tournament || eligible);
   const openCoverCropper = () => {
     const heroContent = deckHeroContent.current;
     const hero = heroContent?.parentElement;
@@ -118,7 +132,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
     const home = getCardDeckSection(card);
     if (!home) return [];
     const printings = getPrintings(card);
-    const destinations: DeckSection[] = home === "protagonist" ? [home] : [home, "sideboard"];
+    const destinations: DeckSection[] = home === "protagonist" || tournament ? [home] : [home, "sideboard"];
     return destinations.map(section => {
       const full = totals[section] >= SECTION_LIMITS[section];
       let disabledReason: string | undefined;
@@ -136,6 +150,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
     });
   };
   const moveDestinations = (from: DeckCardSection, card: Card): DeckCardSection[] => {
+    if (tournament) return [];
     const to = otherDeckSection(from, card);
     return canEdit && to && totals[to] < SECTION_LIMITS[to] ? [from, to] : [from];
   };
@@ -165,14 +180,14 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
     try { localStorage.setItem(COLLECTION_ZOOM_KEY, String(nextZoom)); } catch { /* Keep the in-memory preference. */ }
   };
   const openDeckCard = (section: DeckSection, card: Card) => {
-    const entries = deckSections.flatMap(target => Object.values(selections[target])
+    const entries = visibleDeckSections.flatMap(target => Object.values(selections[target])
       .map(item => ({ section: target, card: item.card })));
     const index = entries.findIndex(entry => entry.section === section && entry.card.id === card.id);
     if (index >= 0) openCardDetails(card, entries.map(entry => entry.card), index);
   };
 
   const renderDeckSections = (overview = false) => <div className={`${styles.deckSections} ${overview ? styles.overviewSections : ""}`}>
-    {deckSections.map(target => <div key={target} className={styles.deckSection} data-collection-destination={collectionDrag?.destinations.includes(target) || undefined}>
+    {visibleDeckSections.map(target => <div key={target} className={styles.deckSection} data-collection-destination={collectionDrag?.destinations.includes(target) || undefined}>
       <SortableDeckSection section={target} title={SECTION_LABELS[target]}
         selection={selections[target]} viewMode={overview ? "grid" : deckView} overview={overview} readOnly={isOverview}
         acceptsCollectionDrop={!overview && view === "cards"}
@@ -199,9 +214,9 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
         <div className={styles.heading}><ArchiveIcon name="decks" /><div><span>ASTRALIA / YOUR WORKSPACE</span><h2 id="builder-title" title={selectedFaction ? deckTitle : undefined}>{selectedFaction ? deckTitle : "Deck builder"}</h2></div></div>
         <div className={styles.headerActions}>
           {selectedFaction && <>
-            <span className={styles.draftLabel}>{complete ? "Deck complete" : "Draft deck"}</span>
+            <span className={styles.draftLabel} title={validation?.issue ?? undefined}>{eligible ? "Tournament eligible" : complete ? "Tournament ineligible" : "Draft deck"}</span>
             {isOverview ? <button type="button" className={styles.save} onClick={() => browseCards()}>Edit deck</button>
-              : <button type="button" className={styles.save} onClick={() => void handleSave()} disabled={!canSave}><ArchiveIcon name="check" size={16} />{saving ? "Saving…" : "Save deck"}</button>}
+              : <button type="button" className={styles.save} onClick={() => void handleSave()} disabled={!canSave}><ArchiveIcon name="check" size={16} />{saving ? "Saving…" : tournament ? "Save tournament deck" : "Save deck"}</button>}
           </>}
           <button className={styles.close} onClick={onClose} aria-label="Close deck builder"><ArchiveIcon name="close" /></button>
         </div>
@@ -374,7 +389,7 @@ export default function DeckCreationModal({ onClose, initialDeck, initialFaction
             {(saveError || loadError) && <p className={styles.error} role="alert">{saveError || loadError}</p>}
             <div className={styles.deckToolbar}><span>Deck cards</span><CardViewToggle label="Deck cards view" value={deckView} onChange={setDeckView} /></div>
             {renderDeckSections()}
-            <div className={styles.deckFooter}><span>Up to {COPIES_PER_CARD} copies per Main Deck card and 1 per Persona across the deck and Sideboard</span><button className={styles.analysisLink} onClick={() => { setView("stats"); setMobileView("browse"); }}><ArchiveIcon name="chart" size={15} /> View deck statistics <ArchiveIcon name="arrow" size={14} /></button></div>
+            <div className={styles.deckFooter}><span>Up to {COPIES_PER_CARD} copies per Main Deck card and 1 per Persona{tournament ? "" : " across the deck and Sideboard"}</span><button className={styles.analysisLink} onClick={() => { setView("stats"); setMobileView("browse"); }}><ArchiveIcon name="chart" size={15} /> View deck statistics <ArchiveIcon name="arrow" size={14} /></button></div>
           </aside>
         </div>
         <DragOverlay zIndex={10050} adjustScale={false} dropAnimation={null} style={{ pointerEvents: "none" }}>

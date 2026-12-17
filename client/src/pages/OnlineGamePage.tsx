@@ -426,7 +426,14 @@ export default function OnlineGamePage() {
       <nav aria-label="Match navigation">
         <button type="button" aria-expanded={activityLogOpen} aria-controls="match-activity-log" onClick={() => setActivityLogOpen((open) => !open)}><ArchiveIcon name="book" size={16} /> Log</button>
         <button type="button" onClick={() => setGameMenuOpen(true)}><ArchiveIcon name="settings" size={16} /> Settings</button>
-        <button type="button" onClick={() => { gameConnection.leave(); navigate("/"); }}><ArchiveIcon name="logout" size={16} /> Leave match</button>
+        <button type="button" onClick={() => {
+          if (state.tournament) {
+            navigate(`/tournaments/${state.tournament.id}?match=${state.tournament.matchId}`);
+          } else {
+            gameConnection.leave();
+            navigate("/");
+          }
+        }}><ArchiveIcon name={state.tournament ? "check" : "logout"} size={16} /> {state.tournament ? "Tournament result" : "Leave match"}</button>
       </nav>
     </header>
     {showReconnectNotice && <div className={styles.deckRequestNotice} role="status">Reconnecting to game… Your actions will resume automatically.</div>}

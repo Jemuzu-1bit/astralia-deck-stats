@@ -19,7 +19,7 @@ import cards from "./DeckCard.module.scss";
 import community from "./PublicDeckCollection.module.scss";
 import profile from "../pages/ProfilePage.module.scss";
 
-export default function PublicDeckCollection({ ownerId, featuredDeckId }: { ownerId?: string; featuredDeckId?: string }) {
+export default function PublicDeckCollection({ ownerId, featuredDeckId, deckId }: { ownerId?: string; featuredDeckId?: string; deckId?: string }) {
   const { user, authReady } = useOutletContext<AuthSession>();
   const { hash } = useLocation();
   const userId = user?.id;
@@ -63,7 +63,7 @@ export default function PublicDeckCollection({ ownerId, featuredDeckId }: { owne
   useEffect(() => {
     if (!supabase) { setLoading(false); return; }
     let current = true;
-    const query = JSON.stringify([search, faction, page, ownerId, sort, userId]);
+    const query = JSON.stringify([search, faction, page, ownerId, deckId, sort, userId]);
     const queryChanged = previousQuery.current !== query;
     if (queryChanged) {
       previousQuery.current = query;
@@ -73,14 +73,14 @@ export default function PublicDeckCollection({ ownerId, featuredDeckId }: { owne
     }
     setError(null);
     const timer = window.setTimeout(() => {
-      void listPublicDecks({ search, faction, page, ownerId, sort }).then(result => {
+      void listPublicDecks({ search, faction, page, ownerId, deckId, sort }).then(result => {
         if (current) { setDecks(result.decks); setHasMore(result.hasMore); }
       }).catch(() => {
         if (current) setError("Could not load public decks. Please try again.");
       }).finally(() => { if (current) setLoading(false); });
     }, queryChanged ? 250 : 0);
     return () => { current = false; window.clearTimeout(timer); };
-  }, [search, faction, page, ownerId, sort, userId, reload]);
+  }, [search, faction, page, ownerId, deckId, sort, userId, reload]);
 
   const updateEngagement = (id: string, update: (deck: PublicDeck) => PublicDeck) => {
     if (!active.current) return;

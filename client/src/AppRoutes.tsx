@@ -11,6 +11,8 @@ import ProfilePage from "./pages/ProfilePage";
 import PublicDecksPage from "./pages/PublicDecksPage";
 import PublicProfilePage from "./pages/PublicProfilePage";
 import AdminDashboardPage from "./pages/AdminDashboardPage";
+import TournamentsPage from "./pages/TournamentsPage";
+import TournamentPage from "./pages/TournamentPage";
 
 export default function AppRoutes() {
   return (
@@ -26,6 +28,8 @@ export default function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<ProfilePage editing />} />
         <Route path="/multiplayer" element={<MultiplayerPage />} />
+        <Route path="/tournaments" element={<TournamentsPage />} />
+        <Route path="/tournaments/:id" element={<TournamentPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
         <Route path="/lobby/:code" element={<LobbyPage />} />
       </Route>

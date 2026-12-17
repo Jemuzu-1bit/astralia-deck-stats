@@ -31,7 +31,7 @@ export default function DiscordProfile({ user, authReady, authError, isAdmin = f
         ? await supabase.auth.signOut()
         : await supabase.auth.signInWithOAuth({
           provider: "discord",
-          options: { redirectTo: `${window.location.origin}/my-decks` },
+          options: { redirectTo: `${window.location.origin}${location.pathname.startsWith("/tournaments") ? location.pathname + location.search : "/my-decks"}` },
         });
       if (result.error) setError(result.error.message);
     } catch (error) {

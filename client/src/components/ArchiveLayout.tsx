@@ -33,7 +33,7 @@ export default function ArchiveLayout() {
   const adminAccess = useAdminAccess(authSession.user?.id);
   const [settings, setSettings] = useState(false);
   const [shortcuts, setShortcuts] = useState(false);
-  const title = location.pathname === "/admin" ? "Admin dashboard" : location.pathname === "/multiplayer" ? "Multiplayer" : location.pathname.startsWith("/lobby") ? "Match lobby" : location.pathname === "/public-decks" ? "Public decks" : location.pathname.startsWith("/players/") ? "Player profile" : location.pathname === "/profile/edit" ? "Edit profile" : location.pathname === "/profile" ? "My profile" : location.pathname === "/my-decks" ? "My decks" : location.pathname === "/cards" ? "Card library" : location.pathname === "/help" ? "Getting started" : "Overview";
+  const title = location.pathname === "/admin" ? "Admin dashboard" : location.pathname === "/multiplayer" ? "Multiplayer" : location.pathname.startsWith("/tournaments") ? "Tournaments" : location.pathname.startsWith("/lobby") ? "Match lobby" : location.pathname === "/public-decks" ? "Public decks" : location.pathname.startsWith("/players/") ? "Player profile" : location.pathname === "/profile/edit" ? "Edit profile" : location.pathname === "/profile" ? "My profile" : location.pathname === "/my-decks" ? "My decks" : location.pathname === "/cards" ? "Card library" : location.pathname === "/help" ? "Getting started" : "Overview";
   return <div className={styles.layout}>
     <aside className={styles.sidebar}>
       <div className={styles.sidebarNavigation}>
@@ -49,6 +49,7 @@ export default function ArchiveLayout() {
           <NavLink to="/multiplayer" className={({ isActive }) => isActive || location.pathname.startsWith("/lobby") ? styles.active : undefined}><ArchiveIcon name="multiplayer" /><span>Multiplayer</span></NavLink>
           {lobbyPath && <NavLink to={lobbyPath} end className={styles.backToLobby}><ArchiveIcon name="return" size={16} /><span>Back to Lobby</span></NavLink>}
         </div>
+        <NavLink to="/tournaments" className={({ isActive }) => isActive ? styles.active : undefined}><ArchiveIcon name="trophy" /><span>Tournaments</span></NavLink>
         <NavLink to="/help" className={({ isActive }) => isActive ? styles.active : undefined}><ArchiveIcon name="book" /><span>Getting started</span></NavLink>
       </nav>
       </div>
