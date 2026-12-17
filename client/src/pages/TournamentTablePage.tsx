@@ -28,7 +28,6 @@ function TournamentTable({ id, matchId }: { id: string; matchId: string }) {
   const [retry, setRetry] = useState(0);
   const [reporting, setReporting] = useState<string>();
   const pendingAction = useRef(false);
-  const syncTime = useRef(0);
   const match = tournament?.matches.find(entry => entry.id === matchId);
   const game = match?.games.at(-1);
   const gameId = game?.id;
@@ -51,9 +50,7 @@ function TournamentTable({ id, matchId }: { id: string; matchId: string }) {
       if (pending || pendingAction.current || document.visibilityState === "hidden") return;
       pending = true;
       try {
-        const sync = Date.now() >= syncTime.current + 120000;
-        if (sync) syncTime.current = Date.now();
-        const detail = await getTournament(id, undefined, sync);
+        const detail = await getTournament(id, undefined, true);
         if (active) {
           setTournament(current => current && current.revision > detail.revision ? current : detail);
           setLoadError("");

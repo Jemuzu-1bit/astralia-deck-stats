@@ -15,7 +15,7 @@ import { supabase } from "../services/supabaseClient";
 import { exportTournament } from "../services/tournamentExport";
 import {
   formatLabel, getTournament, isFullTournamentDeck, matchStatus, phaseLabel, resultLabel, tournamentAction, tournamentMatchPath,
-  type FullTournamentDeck, type Tournament, type TournamentAction,
+  type FullTournamentDeck, type Tournament, type TournamentAction, type TournamentPlayer,
 } from "../services/tournamentService";
 import type { Deck } from "../types/Deck";
 import type { Card } from "../types/Card";
@@ -53,7 +53,6 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const [shareLink, setShareLink] = useState("");
   const [startConfirm, setStartConfirm] = useState(false);
   const busyRef = useRef(false);
-  const lastExternalRefresh = useRef(0);
 
   useEffect(() => {
     let active = true;
@@ -71,10 +70,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     const load = async () => {
       if (pending || busyRef.current || document.visibilityState === "hidden") return;
       pending = true;
-      const externalRefresh = activeUser && Date.now() >= lastExternalRefresh.current + 120000;
-      if (externalRefresh) lastExternalRefresh.current = Date.now();
       try {
-        const detail = await getTournament(id, invite, externalRefresh);
+        const detail = await getTournament(id, invite, true);
         if (active) setTournament(current => current && current.revision > detail.revision ? current : detail);
       } catch (error) {
         if (active) setError(error instanceof Error ? error.message : "Could not load the tournament.");
@@ -85,7 +82,9 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     };
     void load();
     const interval = window.setInterval(() => void load(), activeUser ? 3500 : 15000);
-    return () => { active = false; window.clearInterval(interval); };
+    const onVisible = () => { if (!document.hidden) void load(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { active = false; window.clearInterval(interval); document.removeEventListener("visibilitychange", onVisible); };
   }, [authReady, activeUser, id, invite, refresh]);
 
   async function act(input: TournamentAction) {
@@ -156,14 +155,41 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
   const yourOpenMatch = activeMatches.find(match => match.seat && !match.result && (!match.remoteState || match.remoteState === "open"));
   const roundNumbers = [...new Set(activeMatches.map(match => match.round))].sort((a, b) => b - a);
   const activePlayers = tournament.players.filter(player => player.active);
+  const withdrawnPlayers = tournament.players.filter(player => !player.active);
   const challongeEntries = tournament.canClaimChallongeEntry && !tournament.invitation
     ? activePlayers.filter(player => !player.claimed) : [];
   const cardName = (cardId: string | null | undefined) => cardId ? catalog.get(cardId.toLowerCase()) ?? cardId : "";
   const registration = tournament.phase === "registration";
+  const { organizer, phase, viewerIsGuest } = tournament;
   const hasOpenMatches = activeMatches.some(match => !match.result);
   const nextLabel = registration ? "Start tournament" : tournament.format === "swiss"
     ? roundNumbers[0] >= tournament.rounds ? "Finish tournament" : "Generate next round"
     : activeMatches.filter(match => match.round === roundNumbers[0]).length === 1 ? "Finish tournament" : "Generate next round";
+
+  function playerCard(player: TournamentPlayer) {
+    return <article key={player.id} className={styles.player}>
+      <header><h2>{player.name} {player.own && <span className={styles.muted}>(you)</span>}</h2>
+        {player.pendingRegistration && <span className={styles.muted}>Waiting for Challonge</span>}
+        {player.active && !player.claimed && phase !== "complete" && organizer &&
+          <button className={styles.button} disabled={busy} onClick={() => run({ action: "invite", playerId: player.id })}>Create player invite</button>}
+      </header>
+      {!player.decks.length ? <p className={styles.muted}>Awaiting lineup</p> : <div className={styles.deckGrid}>
+        {player.decks.map(deck => <div key={deck.id} className={styles.deckTile}>
+          <div className={styles.deckHeading}><ArchiveIcon name="decks" size={16} /><ChronicleLabel faction={deck.faction} /></div>
+          <strong>{deck.name}</strong><small>{cardName(deck.protagonist)}</small>
+          <div className={styles.actions}>
+            {isFullTournamentDeck(deck) && <button className={styles.button} onClick={() => setViewing(deck)}>View cards</button>}
+            {deck.published && <Link className={styles.button} to={`/public-decks?deck=${deck.id}`}>Public deck <ArchiveIcon name="arrow" size={14} /></Link>}
+            {player.own && isFullTournamentDeck(deck) && <>
+              {registration && player.active && <button className={styles.button} disabled={busy} onClick={() => setEditing(deck)}><ArchiveIcon name="edit" size={14} /> Edit lineup</button>}
+              <button className={styles.button} disabled={busy} onClick={() => void copyDeck(deck)}>Copy to My decks</button>
+              {!registration && !viewerIsGuest && <button className={styles.button} disabled={busy} onClick={() => run({ action: "publish", deckId: deck.id, published: !deck.published })}>{deck.published ? "Unpublish" : "Publish"}</button>}
+            </>}
+          </div>
+        </div>)}
+      </div>}
+    </article>;
+  }
 
   return <div className={styles.page}>
     <Link className={styles.back} to="/tournaments"><ArchiveIcon name="return" size={16} /> Tournaments</Link>
@@ -179,6 +205,8 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
           {tournament.canJoin && !user && supabase && <button className={styles.button} onClick={() => void registerWithDiscord()} disabled={busy}>Continue with Discord</button>}
           {yourOpenMatch && <Link className={styles.primary} to={tournamentMatchPath(id, yourOpenMatch.id)}><ArchiveIcon name="play" size={16} /> Your match</Link>}
           {tournament.externalUrl && <a className={styles.button} href={tournament.externalUrl} target="_blank" rel="noreferrer">Open Challonge <ArchiveIcon name="arrow" size={16} /></a>}
+          {tournament.externalUrl && tournament.organizer && <button className={styles.button} disabled={busy || tournament.syncing}
+            onClick={() => run({ action: "sync" })}><ArchiveIcon name="refresh" size={16} /> Sync Challonge</button>}
         </div>
       </div>
     </header>
@@ -202,7 +230,6 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
           {tournament.phase !== "complete" && <button className={styles.primary} disabled={busy || hasOpenMatches || (registration && activePlayers.length < 2)}
             onClick={() => registration ? setStartConfirm(true) : run({ action: "advance" })}>{nextLabel}</button>}
         </>}
-        {tournament.externalUrl && <button className={styles.button} disabled={busy || tournament.syncing} onClick={() => run({ action: "sync" })}><ArchiveIcon name="refresh" size={16} /> Sync Challonge</button>}
         {registration && <button className={styles.button} disabled={busy} onClick={() => run({ action: "invite" })}>Create registration link</button>}
         <button className={styles.button} onClick={() => download("json")}><ArchiveIcon name="download" size={16} /> JSON</button>
         <button className={styles.button} onClick={() => download("xlsx")}><ArchiveIcon name="download" size={16} /> Excel</button>
@@ -224,30 +251,12 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
       {tabs.map(item => <button key={item.value} aria-pressed={tab === item.value} onClick={() => setTab(item.value)}>{item.label}</button>)}
     </nav>
     {tab === "players" && <section className={styles.players}>
-      {!tournament.players.length && <div className={styles.empty}><ArchiveIcon name="multiplayer" size={28} /><h2>Players will appear here when they register</h2></div>}
-      {tournament.players.map(player => <article key={player.id} className={styles.player}>
-        <header><h2>{player.name} {player.own && <span className={styles.muted}>(you)</span>}</h2>
-          {player.pendingRegistration && <span className={styles.muted}>Waiting for Challonge</span>}
-          {!player.active && <span className={styles.muted}>Withdrawn on Challonge</span>}
-          {player.active && !player.claimed && tournament.phase !== "complete" && tournament.organizer &&
-            <button className={styles.button} disabled={busy} onClick={() => run({ action: "invite", playerId: player.id })}>Create player invite</button>}
-        </header>
-        {!player.decks.length ? <p className={styles.muted}>Awaiting lineup</p> : <div className={styles.deckGrid}>
-          {player.decks.map(deck => <div key={deck.id} className={styles.deckTile}>
-            <div className={styles.deckHeading}><ArchiveIcon name="decks" size={16} /><ChronicleLabel faction={deck.faction} /></div>
-            <strong>{deck.name}</strong><small>{cardName(deck.protagonist)}</small>
-            <div className={styles.actions}>
-              {isFullTournamentDeck(deck) && <button className={styles.button} onClick={() => setViewing(deck)}>View cards</button>}
-              {deck.published && <Link className={styles.button} to={`/public-decks?deck=${deck.id}`}>Public deck <ArchiveIcon name="arrow" size={14} /></Link>}
-              {player.own && isFullTournamentDeck(deck) && <>
-                {registration && <button className={styles.button} disabled={busy} onClick={() => setEditing(deck)}><ArchiveIcon name="edit" size={14} /> Edit lineup</button>}
-                <button className={styles.button} disabled={busy} onClick={() => void copyDeck(deck)}>Copy to My decks</button>
-                {!registration && !tournament.viewerIsGuest && <button className={styles.button} disabled={busy} onClick={() => run({ action: "publish", deckId: deck.id, published: !deck.published })}>{deck.published ? "Unpublish" : "Publish"}</button>}
-              </>}
-            </div>
-          </div>)}
-        </div>}
-      </article>)}
+      {!activePlayers.length && <div className={styles.empty}><ArchiveIcon name="multiplayer" size={28} /><h2>{withdrawnPlayers.length ? "No active players" : "Players will appear here when they register"}</h2></div>}
+      {activePlayers.map(playerCard)}
+      {withdrawnPlayers.length > 0 && <details className={styles.tools}>
+        <summary>Withdrawn on Challonge ({withdrawnPlayers.length})</summary>
+        <div className={styles.players}>{withdrawnPlayers.map(playerCard)}</div>
+      </details>}
     </section>}
     {tab === "matches" && <section className={styles.rounds}>
       {!roundNumbers.length && <div className={styles.empty}><ArchiveIcon name="trophy" size={28} /><h2>Pairings will appear when the tournament starts</h2></div>}
@@ -263,7 +272,7 @@ function TournamentDetail({ id, auth: { user, authReady } }: { id: string; auth:
     </section>}
     {tab === "standings" && (tournament.standings.length ? <div className={styles.tableWrap}><table>
       <caption>Standings</caption><thead><tr>{["Rank", "Player", "Points", "Wins", "Draws", "Losses", "Tiebreak", "Byes"].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead>
-      <tbody>{tournament.standings.map(standing => <tr key={standing.id}><td>{standing.rank}</td><th scope="row">{standing.name}</th>
+      <tbody>{tournament.standings.map(standing => <tr key={standing.id}><td>{standing.rank}</td><th scope="row">{standing.name}{players.get(standing.id)?.active === false && <small className={styles.muted}> · Withdrawn</small>}</th>
         <td>{standing.points ?? "—"}</td><td>{standing.wins}</td><td>{standing.draws}</td><td>{standing.losses}</td><td>{standing.tiebreak ?? "—"}</td><td>{standing.byes}</td>
       </tr>)}</tbody>
     </table></div> : <div className={styles.empty}><h2>Standings are not available yet</h2></div>)}

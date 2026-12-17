@@ -195,6 +195,8 @@ export async function assertChallongeRegistration(userId, remoteId) {
 }
 
 const relationship = (attributes, role) => attributes.relationships?.[role]?.data?.id ?? attributes[`${role}_id`];
+const activeParticipantIds = players => new Set(players.filter(player => player.attributes.states?.active !== false)
+  .map(player => String(player.id)));
 const size = (attributes, role) => attributes.points_by_participant?.find(
   value => String(value.participant_id) === String(relationship(attributes, role)),
 )?.scores;
@@ -233,12 +235,12 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
   if (typeof attributes.private === "boolean") tournament.visibility = attributes.private ? "private" : "public";
   if (attributes.state === "complete") tournament.phase = "complete";
   else if (startedStates.includes(attributes.state)) tournament.phase = "started";
-  const active = new Set(players.map(player => String(player.id)));
+  const active = activeParticipantIds(players);
   for (const player of tournament.players) if (player.externalId) player.active = active.has(player.externalId);
   for (const entry of players) {
     const existing = tournament.players.find(player => player.externalId === String(entry.id)
       || (player.pendingRegistration && entry.attributes.misc === `astralia:${player.id}`));
-    const fields = { externalId: String(entry.id), name: (entry.attributes.name || "Player").slice(0, 60), active: entry.attributes.states?.active !== false, pendingRegistration: false };
+    const fields = { externalId: String(entry.id), name: (entry.attributes.name || "Player").slice(0, 60), active: active.has(String(entry.id)), pendingRegistration: false };
     if (existing) Object.assign(existing, fields);
     else tournament.players.push({ id: randomUUID(), ...fields, decks: [] });
   }
@@ -256,13 +258,19 @@ export function mergeChallonge(tournament, { remote, players, matches, standings
       match = undefined;
     }
     if (!p1 && !p2 || (!p1 || !p2) && attrs.state !== "complete") continue;
+    const withdrawn = [p1, p2].some(id => participant(tournament, id)?.active === false);
+    if (withdrawn && attrs.state !== "complete") {
+      if (match) match.superseded = true;
+      continue;
+    }
     if (!match) {
       match = newMatch(attrs.round, p1 || p2, p1 ? p2 || null : null, String(entry.id));
       tournament.matches.push(match);
     }
+    const overridesCompletedMatch = match.overrideRemote && match.remoteState === "complete";
     match.remoteState = attrs.state;
     const result = externalResult(entry);
-    if (["pending", "conflict"].includes(match.sync) && !match.preferRemote) {
+    if (["pending", "conflict"].includes(match.sync) && !match.preferRemote && (!withdrawn || overridesCompletedMatch)) {
       if ((!match.result && attrs.state === "open")
         || (result && result.result === match.result && result.p1 === wins(match, "p1") && result.p2 === wins(match, "p2"))) {
         match.sync = "synced";
@@ -335,6 +343,7 @@ export async function syncChallonge(id, force = false) {
       });
       players.push(data);
     }
+    const active = activeParticipantIds(players);
     for (const match of state.matches.filter(entry => entry.sync === "pending" && !entry.superseded && !entry.preferRemote)) {
       const index = matches.findIndex(entry => String(entry.id) === match.externalId);
       if (index < 0) continue;
@@ -344,6 +353,8 @@ export async function syncChallonge(id, force = false) {
       const sameSeats = ["p1", "p2"].every((seat, seatIndex) => participant(state, match[seat])?.externalId
         === String(relationship(remote.attributes, `player${seatIndex + 1}`)));
       if (!sameSeats || (remote.attributes.state !== "open" && !match.overrideRemote)) continue;
+      const withdrawn = ["p1", "p2"].some(seat => !active.has(participant(state, match[seat])?.externalId));
+      if (withdrawn && (remote.attributes.state !== "complete" || match.remoteState !== "complete")) continue;
       requireTournament(!match.overrideRemote || detail.data.attributes.state !== "complete",
         "Reopen the completed tournament on Challonge, then sync this correction again.", 409);
       const path = `/matches/${encodeURIComponent(match.externalId)}`;

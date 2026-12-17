@@ -206,6 +206,37 @@ test("Challonge refresh preserves local bans and archives stale pairings", () =>
   assert.deepEqual(tournament.matches.filter(entry => !entry.superseded).map(entry => entry.p2), [tournament.players[2].id]);
 });
 
+test("Challonge withdrawals close open pairings and preserve recorded results and decks", () => {
+  const tournament = fixture("swiss", 3);
+  const remote = { id: "123", attributes: { url: "astralia", state: "underway", tournament_type: "swiss" } };
+  const players = tournament.players.map((player, index) => {
+    player.externalId = String(index + 1);
+    return { id: player.externalId, attributes: { name: player.name, states: { active: true } } };
+  });
+  const [present, withdrawn, deleted] = tournament.players;
+  const open = (id, opponent) => ({ id, attributes: { round: 1, state: "open", player1_id: "1", player2_id: opponent } });
+  const matches = [open("4", "2"), open("5", "3")];
+  mergeChallonge(tournament, { remote, players, matches });
+  const [first, second] = tournament.matches;
+  Object.assign(first, { result: "p2", sync: "pending", overrideRemote: true });
+  mergeChallonge(tournament, { remote, players: [players[0], { ...players[1], attributes: {
+    ...players[1].attributes, states: { active: false },
+  } }], matches });
+  assert.equal(present.active, true);
+  assert.equal(withdrawn.active, false);
+  assert.equal(deleted.active, false);
+  assert.equal(withdrawn.decks.length, 3);
+  assert.equal(first.superseded, true);
+  assert.equal(second.superseded, true);
+
+  const completed = { ...matches[0], attributes: { ...matches[0].attributes, state: "complete", winner_id: "1" } };
+  mergeChallonge(tournament, { remote, players: [players[0]], matches: [completed] });
+  assert.equal(first.superseded, false);
+  assert.equal(first.result, "p1");
+  assert.equal(first.p2, withdrawn.id);
+  assert.equal(second.superseded, true);
+});
+
 async function exerciseTournament(t, withGuest) {
   const savedEnv = { url: process.env.VITE_SUPABASE_URL, key: process.env.SUPABASE_TOURNAMENTS_KEY };
   process.env.VITE_SUPABASE_URL = "https://tournament-test.invalid";
@@ -540,6 +571,20 @@ test("linked organizers and guests register through Astralia without duplicating
   const personal = await send(path, { action: "invite", playerId: other.id }, owner);
   const { tournament: claimed } = await send(path, { action: "join", decks }, { guest: randomBytes(32).toString("hex"), invite: personal.invite });
   assert.equal(claimed.viewerId, other.id);
+  assert.equal(postedPlayers.length, 2);
+
+  const beforeRemoval = tournaments.get(imported.id);
+  const remove = remotePlayers.get("7001").findIndex(entry => entry.attributes.name === "Guest Nova");
+  assert.ok(remove >= 0);
+  remotePlayers.get("7001").splice(remove, 1);
+  beforeRemoval.state.nextSyncAt = Date.now() - 1;
+  const refreshed = await originalFetch(`${base}${path}?sync=1`, { headers: { Authorization: "Bearer organizer" } });
+  assert.equal(refreshed.status, 200);
+  const refreshedRoster = await refreshed.json();
+  const removedPlayer = refreshedRoster.players.find(player => player.name === "Guest Nova");
+  assert.equal(removedPlayer.active, false);
+  assert.equal(removedPlayer.decks.length, 3);
+  assert.equal(refreshedRoster.players.filter(player => player.active).length, 3);
   assert.equal(postedPlayers.length, 2);
 
   const created = await send("", { mode: "challonge", id: randomUUID(), format: "swiss", name: "Created cup", visibility: "private" }, owner, 201);
