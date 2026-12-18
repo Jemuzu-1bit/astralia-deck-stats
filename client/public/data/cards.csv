@@ -991,3 +991,24 @@ sp_01_007_pr,SP-01-007 PR,First Aid Team,Blue,Deck,2,Character,Medic,Seasonal Pr
 • Return target Pilot from your graveyard to your hand.",sp_01_007_pr
 sp_01_008_pr,SP-01-008 PR,Vision of Catastrophe,Purple,Deck,1,Action,,Seasonal Promos,,,advent,FALSE,1,FALSE,"[ADVENT]
 Look at the top 4 cards of your deck. If there is an Aberration, reveal it, and add it to your hand. Then put the rest of the cards on the bottom of your deck.",sp_01_008_pr
+aor_01_001_xr,AOR-01-001 XR,"Nevi, Warden of Magisterium",Green,Protagonist,3,Protagonist,Scholar,Anthem of Rebellion,,18,"turn start, heal",FALSE,1,TRUE,"[TURN START]: Put target Scroll that costs equal to or less than the Turn Count from your Persona Deck into play.
+FRAZZLE: [HEAL 1] target Scroll.
+FRAZZLE, FRAZZLE: Return target Scroll from your graveyard to your Persona Deck.",aor_01_001_xr
+aor_02_001_xr,AOR-02-001 XR,"Innocenzio II, Holy Pontiff",Red,Protagonist,4,Protagonist,Pontiff,Anthem of Rebellion,,18,"shield, heal",FALSE,1,TRUE,"Whenever you play a card by paying less than its cost, choose 1:
+• Target Character gets [SHIELD 2] against the next source of damage this turn.
+• [HEAL 2] target Character.
+Whenever you play a Vestige by paying its full cost, add two Dogmas from your Persona Deck to your hand. Otherwise, add one.",aor_02_001_xr
+aor_03_001_xr,AOR-03-001 XR,"Yaoichi Yuki, Producer",Blue,Protagonist,5,Protagonist,AI,Anthem of Rebellion,,18,"turn start, override",FALSE,1,TRUE,"[TURN START]: Place 1 Renown counter on this card for each face down card in its subslots.
+Whenever a card with [OVERRIDE] would be put in your graveyard from play, put it into this card’s subslots face down instead.
+Remove X Renown counters: Shatter target Character that costs X.
+Remove 20 Renown counters: You win the game.",aor_03_001_xr
+aor_04_001_xr,AOR-04-001 XR,"Miyako, Collector of Tattoos",Pink,Protagonist,8,Protagonist,Assassin,Anthem of Rebellion,,18,"assault, summon",FALSE,1,TRUE,"Summons get +1 ATK, +1 HP and [ASSAULT].
+Whenever a Character you control triggers its [SUMMONING] ability, obliviate it.
+FRAZZLE, FRAZZLE: Target Summon gets +2 ATK and +2 HP until end of turn.",aor_04_001_xr
+aor_05_001_xr,AOR-05-001 XR,"Tianxiao, Genius Inventor",Purple,Protagonist,2,Protagonist,Engineer,Anthem of Rebellion,,18,,FALSE,1,TRUE,"Whenever you activate a Recollection’s ability, you may spend additional Fragments equal to the cost of that card. If you do, copy that ability for every legal target.
+PAY 2: Put target Reflection from your Persona Deck into play. Its ATK and HP become 1.",aor_05_001_xr
+aor_05_023_a_cr,AOR-05-023A CR,"Hajime, the Last Fighter",Purple,Deck,7,Character,Machinist,Anthem of Rebellion,4,4,,FALSE,1,FALSE,"For each Reflection in your graveyard, this card gets +1 ATK and +1 HP, and gains all of their keywords.",aor_05_023_a_cr
+aor_05_023_b_cr,AOR-05-023B CR,"Hajime, the Last Fighter",Purple,Deck,7,Character,Machinist,Anthem of Rebellion,4,4,,FALSE,1,FALSE,"For each Reflection in your graveyard, this card gets +1 ATK and +1 HP, and gains all of their keywords.",aor_05_023_b_cr
+aor_05_023_c_cr,AOR-05-023C CR,"Hajime, the Last Fighter",Purple,Deck,7,Character,Machinist,Anthem of Rebellion,4,4,,FALSE,1,FALSE,"For each Reflection in your graveyard, this card gets +1 ATK and +1 HP, and gains all of their keywords.",aor_05_023_c_cr
+aor_05_023_d_cr,AOR-05-023D CR,"Hajime, the Last Fighter",Purple,Deck,7,Character,Machinist,Anthem of Rebellion,4,4,,FALSE,1,FALSE,"For each Reflection in your graveyard, this card gets +1 ATK and +1 HP, and gains all of their keywords.",aor_05_023_d_cr
+aor_05_023_e_cr,AOR-05-023E CR,"Hajime, the Last Fighter",Purple,Deck,7,Character,Machinist,Anthem of Rebellion,4,4,,FALSE,1,FALSE,"For each Reflection in your graveyard, this card gets +1 ATK and +1 HP, and gains all of their keywords.",aor_05_023_e_cr

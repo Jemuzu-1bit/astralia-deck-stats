@@ -1,5 +1,15 @@
 // Printings sourced from the Astralia Chronicles card catalogue.
 export const officialPrintingBaseIds = new Map([
+  ["aor_01_001_xr", "aor_01_001_ex"],
+  ["aor_02_001_xr", "aor_02_001_ex"],
+  ["aor_03_001_xr", "aor_03_001_ex"],
+  ["aor_04_001_xr", "aor_04_001_ex"],
+  ["aor_05_001_xr", "aor_05_001_ex"],
+  ["aor_05_023_a_cr", "aor_05_023_n"],
+  ["aor_05_023_b_cr", "aor_05_023_n"],
+  ["aor_05_023_c_cr", "aor_05_023_n"],
+  ["aor_05_023_d_cr", "aor_05_023_n"],
+  ["aor_05_023_e_cr", "aor_05_023_n"],
   ["ks_01_001_pr", "dcs_01_001ex"],
   ["ks_01_002_pr", "dcs_02_002ex"],
   ["ks_01_003_pr", "dcs_03_002ex"],

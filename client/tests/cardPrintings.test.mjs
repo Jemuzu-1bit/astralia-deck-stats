@@ -116,6 +116,33 @@ test("the collection finds a printing by rarity and set and the builder can sear
   }, () => [standard, promo]), [standard]);
 });
 
+test("the AOR rarity filters find every XR and CR printing and CR copies share the base limit", async () => {
+  const cards = await getAllCards({ includePrintings: true });
+  const filters = {
+    searchText: "", selectedSets: ["AOR"], selectedCosts: [],
+    selectedTypes: [], selectedSubtypes: [], selectedKeywords: [], selectedAtks: [], selectedHps: [],
+  };
+  const xr = filterCards(cards, { ...filters, selectedRarities: ["XR"] });
+  assert.deepEqual(xr.map(card => card.id).sort(), [
+    "aor_01_001_xr", "aor_02_001_xr", "aor_03_001_xr", "aor_04_001_xr", "aor_05_001_xr",
+  ]);
+  assert.ok(xr.every(card => card.mainDeck === "Protagonist"));
+
+  const cr = filterCards(cards, { ...filters, selectedRarities: ["CR"] }).sort((a, b) => a.id.localeCompare(b.id));
+  assert.deepEqual(cr.map(card => card.id), [
+    "aor_05_023_a_cr", "aor_05_023_b_cr", "aor_05_023_c_cr", "aor_05_023_d_cr", "aor_05_023_e_cr",
+  ]);
+  const { front: base } = await getCardFaces("aor_05_023_n");
+  const getPrintings = () => [base, ...cr];
+  assert.ok(cr.every(card => getCardIdentity(card) === base.id));
+  assert.deepEqual(filterCards([base], { ...filters, selectedRarities: ["CR"] }, getPrintings), [base]);
+
+  let selections = { deck: {}, persona: {}, sideboard: {} };
+  for (const card of [base, ...cr.slice(0, 3)]) selections = addDeckCard(selections, "deck", card);
+  assert.equal(addDeckCard(selections, "sideboard", cr[3]), selections);
+  assert.deepEqual(changeSelectionPrinting(selections.deck, cr[4]), { [cr[4].id]: { card: cr[4], qty: 4 } });
+});
+
 test("the builder combines set, rarity, type and cost filters on grouped printings", async () => {
   const { front: alternate } = await getCardFaces("ls_01_005_ssr");
   const { front: standard } = await getCardFaces(getCardPrintingGroup(alternate));
