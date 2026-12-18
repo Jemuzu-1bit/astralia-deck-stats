@@ -51,7 +51,7 @@ export default function SoloSetupPage() {
     <header className={styles.header}>
       <div>
         <h1>Solo play</h1>
-        <p>Choose two saved decks and play both sides. You can switch sides at any time.</p>
+        <p>Choose two saved decks and play both sides from the same view. Flip the board whenever you want a different perspective.</p>
       </div>
     </header>
     {accountDecks?.error && <p className={styles.error} role="alert">{accountDecks.error}</p>}

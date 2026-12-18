@@ -1,4 +1,5 @@
 import { runRoomCommand } from "./roomCommands.js";
+import { findCard } from "./gameTable.js";
 import { renewPresence } from "./roomLifecycle.js";
 import { publicState } from "./roomState.js";
 
@@ -8,7 +9,7 @@ const opposite = role => role === "host" ? "guest" : "host";
 
 export function createSoloRoom(decks, fragmentImageId) {
   let room = null;
-  let controlling = "host";
+  let perspective = "host";
   const actors = {
     host: { id: seats.host, data: {} },
     guest: { id: seats.guest, data: {} },
@@ -37,30 +38,27 @@ export function createSoloRoom(decks, fragmentImageId) {
   }
   const error = run("host", "lobby:startRequest");
   if (!room?.started) throw new Error(error || "Could not start the solo match.");
-  controlling = room.turnRole ?? "host";
 
   function getState() {
-    return structuredClone(publicState(room, seats[controlling]));
+    const state = publicState(room, seats[perspective]);
+    const other = opposite(perspective);
+    state[other] = publicState(room, seats[other])[other];
+    return structuredClone(state);
   }
 
   return {
     getState,
-    switchSide() {
-      controlling = opposite(controlling);
+    flipBoard() {
+      perspective = opposite(perspective);
       return getState();
     },
-    send(event, payload) {
-      const previousTurn = room.turnRole;
-      const error = run(controlling, event, payload);
-      if (event === "game:chooseStarter" && !previousTurn && !error) {
-        run(opposite(controlling), event, payload);
+    send(event, payload, seat) {
+      const cardSeat = payload?.uid && Object.keys(seats).find(role => findCard(room[role].table, payload.uid));
+      const role = event === "game:endTurn" ? room.turnRole ?? "host" : seat || cardSeat || "host";
+      const error = run(role, event, payload);
+      if (event === "game:chooseStarter" && !room.turnRole && !error) {
+        run(opposite(role), event, payload);
       }
-      if (event === "game:requestDeckAction" && room.deckRequest) {
-        run(opposite(controlling), "game:respondDeckAction", {
-          id: room.deckRequest.id, accepted: true, allowReorder: true,
-        });
-      }
-      if (room.turnRole && room.turnRole !== previousTurn) controlling = room.turnRole;
       return { state: getState(), error };
     },
   };

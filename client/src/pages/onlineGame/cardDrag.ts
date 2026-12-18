@@ -1,19 +1,21 @@
-import { createContext, useId } from "react";
+import { createContext, useContext, useId } from "react";
 import { useDroppable, type CollisionDetection } from "@dnd-kit/core";
 import type { DeckPosition, GameCard, GameTable, GameZone } from "../../services/gameConnection";
-import { findSlottedCard } from "./model";
+import { findSlottedCard, type BoardSide } from "./model";
 
 type SlotPosition = "main" | "sub";
-export type GameDrop = { zone: GameZone; slot?: number; position?: DeckPosition; inspectionId?: string; targetUid?: string; slotPosition?: SlotPosition };
+export type GameDrop = { zone: GameZone; slot?: number; position?: DeckPosition; inspectionId?: string; targetUid?: string; slotPosition?: SlotPosition; owner?: BoardSide };
 export type CardDragPreview =
   | { kind: "reorder"; uid: string; targetUid: string }
   | { kind: "placement"; uid: string; zone: "battle" | "protagonist"; slot?: number; slotPosition: SlotPosition };
 export type DraggedGameCard = { uid: string; image: string; surface: string };
 export const DraggedCardContext = createContext<string | null>(null);
+export const DropOwnerContext = createContext<BoardSide | undefined>(undefined);
 
 export function useGameDrop(target?: GameDrop) {
   const id = useId();
-  const { setNodeRef } = useDroppable({ id, disabled: !target, data: { target } });
+  const owner = useContext(DropOwnerContext);
+  const { setNodeRef } = useDroppable({ id, disabled: !target, data: { target: target ? { ...target, owner } : undefined } });
   return { ref: setNodeRef, "data-game-drop": target ? id : undefined };
 }
 

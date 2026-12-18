@@ -89,16 +89,17 @@ export function DeckStack({ count }: { count: number }) {
   </div>;
 }
 
-export function DeckZone({ count, local, owner, onDraw, onMenu }: {
+export function DeckZone({ count, local, label, owner, onDraw, onMenu }: {
   count: number;
   local: boolean;
+  label?: string;
   owner: "self" | "opponent";
   onDraw: () => void;
   onMenu?: (event: MouseEvent<HTMLDivElement>) => void;
 }) {
   const drop = useGameDrop(local ? { zone: "deck" } : undefined);
   const interactive = local || Boolean(onMenu);
-  const deckLabel = local ? "Your main deck" : onMenu ? "Opponent main deck" : "Main deck";
+  const deckLabel = label ?? (local ? "Your main deck" : onMenu ? "Opponent main deck" : "Main deck");
   const clickHint = local ? "Click to draw one card." : onMenu ? "Click to request a deck action." : "";
   return <div
     {...drop}

@@ -3,13 +3,13 @@ import { useCallback, useEffect, useRef, useState, type RefObject } from "react"
 import type { GameActions } from "../../services/gameActions";
 import type { DeckPosition, GameTable } from "../../services/gameConnection";
 import { getSlotPreview, isSameSlotPreview, type CardDragPreview, type DraggedGameCard, type GameDrop } from "./cardDrag";
-import { findSlottedCard, tableCards } from "./model";
+import { findSlottedCard, type BoardSide } from "./model";
 import { useCardMotion, type DropOrigin } from "./useCardMotion";
 
 export function useGameCardDrag(
   connection: GameActions,
   rootRef: RefObject<HTMLDivElement | null>,
-  table: GameTable,
+  cardTable: (uid: string) => { table: GameTable; owner?: BoardSide } | null,
   enabled: boolean,
   onPickup: () => void,
   moveInspectedCard: (uid: string, position: DeckPosition, requestId: string) => boolean,
@@ -54,7 +54,10 @@ export function useGameCardDrag(
 
   const onDragOver = ({ over }: DragOverEvent) => {
     if (!source.current || source.current.surface === "deck-inspection") return;
-    const next = getSlotPreview(table, source.current.uid, over?.data.current?.target as GameDrop | undefined);
+    const sourceTable = cardTable(source.current.uid);
+    const target = over?.data.current?.target as GameDrop | undefined;
+    const next = sourceTable && sourceTable.owner === target?.owner
+      ? getSlotPreview(sourceTable.table, source.current.uid, target) : null;
     if (isSameSlotPreview(next, preview)) return;
     captureCards();
     setPreview(next);
@@ -75,13 +78,14 @@ export function useGameCardDrag(
       setActive(null);
       return;
     }
-    const slotted = findSlottedCard(table, card.uid);
+    const sourceTable = enabled ? cardTable(card.uid) : null;
+    if (!sourceTable || sourceTable.owner !== target?.owner) target = undefined;
+    const slotted = sourceTable ? findSlottedCard(sourceTable.table, card.uid) : null;
     const sameSlot = slotted && slotted.zone === target?.zone && slotted.slot === target.slot;
-    const slotPreview = getSlotPreview(table, card.uid, target);
-    const entry = enabled && tableCards(table).find(({ uid }) => uid === card.uid);
+    const slotPreview = sourceTable ? getSlotPreview(sourceTable.table, card.uid, target) : null;
     const unchanged = slotPreview?.kind === "placement" && sameSlot
       && slotted.index === (slotPreview.slotPosition === "main" ? 0 : 1);
-    if (!entry || !target || unchanged || (!slotPreview && (sameSlot || target.slotPosition))) {
+    if (!target || unchanged || (!slotPreview && (sameSlot || target.slotPosition))) {
       captureCards(origin);
       setPreview(null);
     } else if (slotPreview?.kind === "reorder") {

@@ -4,13 +4,14 @@ import { getImagePath } from "../../services/cardImageService";
 import { DEFAULT_FRAGMENT_IMAGE_ID } from "../../services/fragmentAppearance";
 import { normalizeShortcut, useGameShortcuts } from "../gameShortcuts";
 import fragmentCard from "../../assets/fragment.png";
-import { STATUS_COUNTERS, type CardStat } from "./model";
+import { STATUS_COUNTERS, type BoardSide, type CardStat } from "./model";
 import styles from "../OnlineGamePage.module.scss";
 
-export function FragmentDock({ connection, fragments, imageId, readOnly = false }: {
+export function FragmentDock({ connection, fragments, imageId, owner = "self", readOnly = false }: {
   connection: GameActions;
   fragments: boolean[];
   imageId?: string | null;
+  owner?: BoardSide;
   readOnly?: boolean;
 }) {
   const FRAGMENT_KEYS = useGameShortcuts().fragment;
@@ -18,7 +19,7 @@ export function FragmentDock({ connection, fragments, imageId, readOnly = false 
   const spent = fragments.length - available;
   const artwork = getImagePath("", imageId ?? DEFAULT_FRAGMENT_IMAGE_ID);
 
-  return <section className={styles.fragmentDock} data-fragment-dock aria-label={`Fragments, ${available} available and ${spent} spent`}>
+  return <section className={styles.fragmentDock} data-fragment-dock={readOnly ? undefined : owner} aria-label={`Fragments, ${available} available and ${spent} spent`}>
     <div className={styles.fragmentHeader}>
       <div>
         <strong>Fragment</strong>

@@ -69,6 +69,7 @@ export function CardRail({ items, label, searchQuery, sortByName = false, faceUp
       onMenu={(event, card, resolved, canFlip, panel) => onMenu?.(event, card, resolved, canFlip, panel)}
       onFrazzleAdjust={slotControls.onFrazzleAdjust}
       onStatAdjust={slotControls.onStatAdjust}
+      onCounterAdjust={slotControls.onCounterAdjust}
       onAttachTarget={slotControls.onAttachTarget}
     /> : <CardThumb
       key={entry.gameCard.uid}

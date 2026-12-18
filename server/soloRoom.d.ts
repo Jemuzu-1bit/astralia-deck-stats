@@ -5,6 +5,6 @@ export type SoloDeck = Pick<Deck, "id" | "name" | "faction" | "protagonist" | "p
 
 export function createSoloRoom(decks: [SoloDeck, SoloDeck], fragmentImageId: string | null): {
   getState(): LobbyState;
-  switchSide(): LobbyState;
-  send(event: string, payload: unknown): { state: LobbyState; error?: string };
+  flipBoard(): LobbyState;
+  send(event: string, payload: unknown, seat?: "host" | "guest"): { state: LobbyState; error?: string };
 };

@@ -5,10 +5,27 @@ import { savedFragmentImage } from "./fragmentAppearance";
 import { GameActions } from "./gameActions";
 import type { LobbyState } from "./gameConnection";
 
+type Seat = "host" | "guest";
+
+class SoloSeatActions extends GameActions {
+  constructor(dispatch: (event: string, data?: unknown) => void) {
+    super();
+    this.dispatch = dispatch;
+  }
+
+  private readonly dispatch: (event: string, data?: unknown) => void;
+
+  protected sendAction(event: string, data?: unknown) { this.dispatch(event, data); }
+}
+
 export class SoloGame extends GameActions {
   private readonly room: ReturnType<typeof createSoloRoom>;
   private readonly listeners = new Set<(state: LobbyState) => void>();
   private readonly errorListeners = new Set<(error: string) => void>();
+  private readonly seats = {
+    host: new SoloSeatActions((event, data) => this.dispatch(event, data, "host")),
+    guest: new SoloSeatActions((event, data) => this.dispatch(event, data, "guest")),
+  };
 
   private constructor(decks: [SoloDeck, SoloDeck]) {
     super();
@@ -29,12 +46,16 @@ export class SoloGame extends GameActions {
     this.errorListeners.add(listener);
     return () => { this.errorListeners.delete(listener); };
   }
-  switchSide() {
-    const state = this.room.switchSide();
+  flipBoard() {
+    const state = this.room.flipBoard();
     this.listeners.forEach(listener => listener(state));
   }
+  forSeat(seat: Seat) { return this.seats[seat]; }
   protected sendAction(event: string, data?: unknown) {
-    const { state, error } = this.room.send(event, data);
+    this.dispatch(event, data);
+  }
+  private dispatch(event: string, data?: unknown, seat?: Seat) {
+    const { state, error } = this.room.send(event, data, seat);
     if (error) this.errorListeners.forEach(listener => listener(error));
     this.listeners.forEach(listener => listener(state));
   }

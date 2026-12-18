@@ -10,6 +10,9 @@ type DeckMenuState = { x: number; y: number; owner: "self" | "opponent"; action?
 
 type KeyboardOptions = {
   connection: GameActions;
+  myActions: GameActions;
+  opponentActions: GameActions | null;
+  cardTable: (uid: string) => { table: GameTable } | null;
   rootRef: RefObject<HTMLDivElement | null>;
   pointerPosition: RefObject<{ x: number; y: number } | null>;
   isSpectator: boolean;
@@ -17,6 +20,7 @@ type KeyboardOptions = {
   me: LobbyPlayerState | null;
   opponent: LobbyPlayerState | null;
   myTable: GameTable;
+  opponentTable: GameTable;
   menu: CardMenuState | null;
   deckMenu: DeckMenuState | null;
   CARD_KEYS: ShortcutBindings["card"];
@@ -39,7 +43,7 @@ type KeyboardOptions = {
   setOwnHandExpanded: Dispatch<SetStateAction<boolean>>;
 };
 
-export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
+export function useGameKeyboardShortcuts({ connection, myActions, opponentActions, cardTable, rootRef, pointerPosition, isSpectator, state, me, opponent, myTable, opponentTable, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, setMenu, setDeckMenu, setOpenZone, setOpenSlot, setOpenDeck, setInspectedCard, setAttachingUid, setTargetingUid, setCombatSelection, setOwnHandExpanded }: KeyboardOptions) {
   useEffect(() => {
     if (isSpectator || !state.started || !me?.table || shortcutSettingsOpen || gameMenuOpen || dragging) return;
     const onGameKeyDown = (event: KeyboardEvent) => {
@@ -52,12 +56,13 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
       const hovered = pointer ? document.elementFromPoint(pointer.x, pointer.y) : null;
       const counterElement = !menu && !deckMenu && hovered instanceof Element
         ? hovered.closest<HTMLElement>("[data-game-counter]") : null;
-      if (counterElement && rootRef.current?.contains(counterElement)) {
+      const counterTable = counterElement?.dataset.counterUid && cardTable(counterElement.dataset.counterUid)?.table;
+      if (counterElement && counterTable && rootRef.current?.contains(counterElement)) {
         const delta = shortcut === COUNTER_KEYS.increase ? 1
           : shortcut === COUNTER_KEYS.decrease ? -1 : null;
         if (delta !== null) {
-          const counterCard = tableCards(myTable).find((item) => item.uid === counterElement.dataset.counterUid);
-          if (!counterCard || !findSlottedCard(myTable, counterCard.uid)) return;
+          const counterCard = tableCards(counterTable).find((item) => item.uid === counterElement.dataset.counterUid);
+          if (!counterCard || !findSlottedCard(counterTable, counterCard.uid)) return;
           if (counterElement.dataset.gameCounter === "frazzle") connection.adjustCardFrazzle(counterCard.uid, delta);
           else if (counterElement.dataset.gameCounter === "atk" || counterElement.dataset.gameCounter === "hp") {
             connection.adjustCardStat(counterCard.uid, counterElement.dataset.gameCounter, delta);
@@ -71,10 +76,10 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
           return;
         }
         if (shortcut === COUNTER_KEYS.remove && counterElement.dataset.gameCounter === "custom") {
-          const counterCard = tableCards(myTable).find((item) => item.uid === counterElement.dataset.counterUid);
+          const counterCard = tableCards(counterTable).find((item) => item.uid === counterElement.dataset.counterUid);
           const current = counterCard?.counters?.find((item) => item.kind === counterElement.dataset.counterKind
             && item.label === counterElement.dataset.counterLabel && (item.emoji ?? "") === (counterElement.dataset.counterEmoji ?? ""));
-          if (counterCard && current && findSlottedCard(myTable, counterCard.uid)) {
+          if (counterCard && current && findSlottedCard(counterTable, counterCard.uid)) {
             connection.removeCardCounter(counterCard.uid, current);
             event.preventDefault();
             return;
@@ -99,18 +104,21 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
           : focused instanceof HTMLElement && focused.matches(":focus-visible") ? focused.closest<HTMLElement>("[data-fragment-dock]") : null
         : null;
       if (fragmentElement && rootRef.current?.contains(fragmentElement)) {
-        const fragments = myTable.fragments;
+        const isOpponentDock = fragmentElement.dataset.fragmentDock === "opponent";
+        const fragmentActions = isOpponentDock ? opponentActions : myActions;
+        if (!fragmentActions) return;
+        const fragments = (isOpponentDock ? opponentTable : myTable).fragments;
         const available = fragments.filter((spent) => !spent).length;
         const spent = fragments.length - available;
         const index = Array.from({ length: 10 }, (_, i) => FRAGMENT_KEYS[`toggle${i + 1}` as keyof typeof FRAGMENT_KEYS]).indexOf(shortcut);
         if (index >= 0 && index < fragments.length) {
-          connection.setFragmentSpent(index, !fragments[index]);
-        } else if (shortcut === FRAGMENT_KEYS.add && fragments.length < 10) connection.updateFragments("add");
-        else if (shortcut === FRAGMENT_KEYS.remove && fragments.length > 0) connection.updateFragments("remove");
-        else if (shortcut === FRAGMENT_KEYS.spend && available > 0) connection.updateFragments("spend");
-        else if (shortcut === FRAGMENT_KEYS.recover && spent > 0) connection.updateFragments("recover");
-        else if (shortcut === FRAGMENT_KEYS.spendAll && available > 0) connection.updateFragments("spendAll");
-        else if (shortcut === FRAGMENT_KEYS.recoverAll && spent > 0) connection.updateFragments("recoverAll");
+          fragmentActions.setFragmentSpent(index, !fragments[index]);
+        } else if (shortcut === FRAGMENT_KEYS.add && fragments.length < 10) fragmentActions.updateFragments("add");
+        else if (shortcut === FRAGMENT_KEYS.remove && fragments.length > 0) fragmentActions.updateFragments("remove");
+        else if (shortcut === FRAGMENT_KEYS.spend && available > 0) fragmentActions.updateFragments("spend");
+        else if (shortcut === FRAGMENT_KEYS.recover && spent > 0) fragmentActions.updateFragments("recover");
+        else if (shortcut === FRAGMENT_KEYS.spendAll && available > 0) fragmentActions.updateFragments("spendAll");
+        else if (shortcut === FRAGMENT_KEYS.recoverAll && spent > 0) fragmentActions.updateFragments("recoverAll");
         else return;
         event.preventDefault();
         return;
@@ -118,17 +126,18 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
       if (deckElement && (deckMenu || (!menuCardElement && !hoveredCard)) && rootRef.current?.contains(deckElement)) {
         const owner = deckElement.dataset.deckOwner === "opponent" ? "opponent" : "self";
         const deckCount = owner === "self" ? myTable.deck.length : opponent?.deckCount ?? 0;
-        const pending = owner === "opponent" && (Boolean(state.deckRequest) || !opponent?.connected);
+        const deckActions = owner === "self" ? myActions : opponentActions;
+        const pending = !deckActions && (Boolean(state.deckRequest) || !opponent?.connected);
         if (deckCount === 0 || pending) return;
         let handled = true;
         let counted: CountedDeckAction | null = null;
         switch (shortcut) {
           case DECK_KEYS.shuffle:
-            if (owner === "self") connection.deckAction("shuffle");
+            if (deckActions) deckActions.deckAction("shuffle");
             else connection.requestDeckAction("shuffle");
             break;
           case DECK_KEYS.drawOne:
-            if (owner === "self") connection.deckAction("draw", 1);
+            if (deckActions) deckActions.deckAction("draw", 1);
             else connection.requestDeckAction("draw", 1);
             break;
           case DECK_KEYS.draw: counted = "draw"; break;
@@ -136,9 +145,9 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
           case DECK_KEYS.look: counted = "look"; break;
           case DECK_KEYS.oblivion: counted = "oblivion"; break;
           case DECK_KEYS.search:
-            if (owner === "self") {
-              connection.deckAction("search");
-              setOwnHandExpanded(true); setOpenDeck({ kind: "search", query: "" }); setOpenZone(null); setOpenSlot(null);
+            if (deckActions) {
+              deckActions.deckAction("search");
+              setOwnHandExpanded(true); setOpenDeck({ kind: "search", owner, query: "" }); setOpenZone(null); setOpenSlot(null);
             } else connection.requestDeckAction("search");
             break;
           default: handled = false;
@@ -150,7 +159,7 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
           setDeckMenu({ owner, x: deckMenu?.x ?? rect.right, y: deckMenu?.y ?? rect.top, action: counted });
         } else {
           setDeckMenu(null);
-          if (owner === "self" && shortcut !== DECK_KEYS.search) {
+          if (deckActions && shortcut !== DECK_KEYS.search) {
             setOpenZone(null); setOpenSlot(null); setOpenDeck(null);
           }
         }
@@ -159,8 +168,9 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
       }
       if (!element || !rootRef.current?.contains(element)) return;
       const uid = element.dataset.cardUid;
-      const card = tableCards(myTable).find((item) => item.uid === uid);
-      if (!card) {
+      const table = uid && cardTable(uid)?.table;
+      const card = table ? tableCards(table).find((item) => item.uid === uid) : undefined;
+      if (!card || !table) {
         const position = shortcut === CARD_KEYS.deckTop ? "top" : shortcut === CARD_KEYS.deckBottom ? "bottom" : null;
         if (uid && position && moveInspectedCard(uid, position)) {
           event.preventDefault();
@@ -169,10 +179,10 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
         }
         return;
       }
-      const slotted = findSlottedCard(myTable, card.uid);
-      const inHand = myTable.hand.some((item) => item.uid === card.uid);
-      const inDeck = myTable.deck.some((item) => item.uid === card.uid);
-      const inAction = myTable.action.some((item) => item.uid === card.uid);
+      const slotted = findSlottedCard(table, card.uid);
+      const inHand = table.hand.some((item) => item.uid === card.uid);
+      const inDeck = table.deck.some((item) => item.uid === card.uid);
+      const inAction = table.action.some((item) => item.uid === card.uid);
       const openPanel = (panel: CardMenuPanel) => {
         const rect = element.getBoundingClientRect();
         setMenu({ uid: card.uid, x: menu?.x ?? rect.right, y: menu?.y ?? rect.top,
@@ -256,5 +266,5 @@ export function useGameKeyboardShortcuts({ connection, rootRef, pointerPosition,
     };
     window.addEventListener("keydown", onGameKeyDown);
     return () => window.removeEventListener("keydown", onGameKeyDown);
-  }, [connection, isSpectator, state.started, me?.table, myTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setInspectedCard, setMenu, setOpenDeck, setOpenSlot, setOpenZone, setTargetingUid, setOwnHandExpanded]);
+  }, [connection, myActions, opponentActions, cardTable, isSpectator, state.started, me?.table, myTable, opponentTable, opponent, state.deckRequest, menu, deckMenu, CARD_KEYS, DECK_KEYS, FRAGMENT_KEYS, COUNTER_KEYS, shortcutSettingsOpen, gameMenuOpen, dragging, moveInspectedCard, pointerPosition, rootRef, setAttachingUid, setCombatSelection, setDeckMenu, setInspectedCard, setMenu, setOpenDeck, setOpenSlot, setOpenZone, setTargetingUid, setOwnHandExpanded]);
 }

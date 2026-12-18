@@ -4,11 +4,12 @@ import type { DeckRequest, GameCard, GameCounter, GameTable, GameZone, LobbyPlay
 
 export type InspectCard = (card: Card | null) => void;
 export type ZoneName = "persona" | "graveyard" | "oblivion" | "hand";
-export type OpenZone = { owner: "self" | "opponent"; name: ZoneName };
-export type OpenSlot = { owner: "self" | "opponent"; zone: "battle" | "protagonist"; slot?: number };
+export type BoardSide = "self" | "opponent";
+export type OpenZone = { owner: BoardSide; name: ZoneName };
+export type OpenSlot = { owner: BoardSide; zone: "battle" | "protagonist"; slot?: number };
 export type OpenDeck =
-  | { kind: "look"; uids: string[] }
-  | { kind: "search"; query: string }
+  | { kind: "look"; uids: string[]; owner: BoardSide }
+  | { kind: "search"; query: string; owner: BoardSide }
   | { kind: "opponent"; requestId: string; query: string };
 export type ResolvedCard = { gameCard: GameCard; card: Card | null; canFlip: boolean };
 export type CardMenu = (event: MouseEvent<HTMLElement>, card: GameCard, resolvedCard: Card | null, canFlip: boolean, panel?: CardMenuPanel) => void;
@@ -21,6 +22,7 @@ export type SlotRailControls = {
   combatSelection: CombatSelection | null;
   onFrazzleAdjust: (uid: string, delta: -1 | 1) => void;
   onStatAdjust: (uid: string, stat: CardStat, delta: -1 | 1) => void;
+  onCounterAdjust: (uid: string, counter: CounterChoice, delta: -1 | 1) => void;
   onAttachTarget: (targetUid: string) => void;
 };
 export type CountedDeckAction = "draw" | "discard" | "look" | "oblivion";
