@@ -1,7 +1,6 @@
-import crypto from "crypto";
-import { setPrintedStats } from "./cardStats.js";
+import { setPrintedStats } from "#cardStats";
 
-export const makeId = () => crypto.randomBytes(8).toString("hex");
+export const makeId = () => Array.from(crypto.getRandomValues(new Uint8Array(8)), byte => byte.toString(16).padStart(2, "0")).join("");
 
 export function shuffle(cards) {
   for (let index = cards.length - 1; index > 0; index -= 1) {

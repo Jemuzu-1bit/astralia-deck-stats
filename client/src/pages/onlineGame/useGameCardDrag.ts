@@ -1,11 +1,13 @@
 import { KeyboardSensor, MouseSensor, TouchSensor, useSensor, useSensors, type DragEndEvent, type DragOverEvent, type DragStartEvent } from "@dnd-kit/core";
 import { useCallback, useEffect, useRef, useState, type RefObject } from "react";
-import { gameConnection, type DeckPosition, type GameTable } from "../../services/gameConnection";
+import type { GameActions } from "../../services/gameActions";
+import type { DeckPosition, GameTable } from "../../services/gameConnection";
 import { getSlotPreview, isSameSlotPreview, type CardDragPreview, type DraggedGameCard, type GameDrop } from "./cardDrag";
 import { findSlottedCard, tableCards } from "./model";
 import { useCardMotion, type DropOrigin } from "./useCardMotion";
 
 export function useGameCardDrag(
+  connection: GameActions,
   rootRef: RefObject<HTMLDivElement | null>,
   table: GameTable,
   enabled: boolean,
@@ -86,11 +88,11 @@ export function useGameCardDrag(
       captureCards(origin);
       setPreview(slotPreview);
       pending.current = { timer: window.setTimeout(captureUpdate, 600) };
-      gameConnection.swapSlotCard(card.uid, slotPreview.targetUid);
+      connection.swapSlotCard(card.uid, slotPreview.targetUid);
     } else {
       setPreview(slotPreview);
       pending.current = { timer: window.setTimeout(captureUpdate, 600), origin };
-      gameConnection.moveCard(card.uid, target.zone, {
+      connection.moveCard(card.uid, target.zone, {
         slot: target.slot,
         position: target.position,
         slotPosition: slotPreview?.slotPosition,

@@ -71,7 +71,7 @@ function App() {
       </section>
       <section className={styles.playPanel}>
         <span className={styles.eyebrow}>TAKE IT TO THE TABLE</span><h2>Ready to play?</h2><p>Find an opponent in a public room or invite<br />a friend to a private table.</p>
-        <div className={styles.playActions}><Link className={styles.primary} to="/multiplayer"><ArchiveIcon name="multiplayer" size={17} /> Multiplayer</Link><Link className={styles.secondary} to="/multiplayer?create=1">Create room</Link></div>
+        <div className={styles.playActions}><Link className={styles.primary} to="/multiplayer"><ArchiveIcon name="multiplayer" size={17} /> Multiplayer</Link><Link className={styles.secondary} to="/multiplayer?create=1">Create room</Link><Link className={styles.secondary} to="/solo">Solo play</Link></div>
         <Link className={styles.watchButton} to="/multiplayer?join=1">Have a private room code? Join or watch</Link>
       </section>
     </div>

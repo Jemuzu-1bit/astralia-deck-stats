@@ -1,4 +1,5 @@
-import { gameConnection, type GameCounter } from "../../services/gameConnection";
+import type { GameActions } from "../../services/gameActions";
+import type { GameCounter } from "../../services/gameConnection";
 import { getImagePath } from "../../services/cardImageService";
 import { DEFAULT_FRAGMENT_IMAGE_ID } from "../../services/fragmentAppearance";
 import { normalizeShortcut, useGameShortcuts } from "../gameShortcuts";
@@ -6,7 +7,8 @@ import fragmentCard from "../../assets/fragment.png";
 import { STATUS_COUNTERS, type CardStat } from "./model";
 import styles from "../OnlineGamePage.module.scss";
 
-export function FragmentDock({ fragments, imageId, readOnly = false }: {
+export function FragmentDock({ connection, fragments, imageId, readOnly = false }: {
+  connection: GameActions;
   fragments: boolean[];
   imageId?: string | null;
   readOnly?: boolean;
@@ -23,12 +25,12 @@ export function FragmentDock({ fragments, imageId, readOnly = false }: {
         <span>{available} ready · {spent} spent</span>
       </div>
       {!readOnly && <div className={styles.fragmentControls}>
-        <button type="button" onClick={() => gameConnection.updateFragments("remove")} disabled={fragments.length === 0} aria-label="Remove a fragment" title={`Remove a fragment · ${FRAGMENT_KEYS.remove}`}>−</button>
-        <button type="button" onClick={() => gameConnection.updateFragments("add")} disabled={fragments.length >= 10} aria-label="Add a fragment" title={`Add a fragment · ${FRAGMENT_KEYS.add}`}>+</button>
-        <button type="button" onClick={() => gameConnection.updateFragments("spend")} disabled={available === 0} title={`Spend · ${FRAGMENT_KEYS.spend}`}>Spend</button>
-        <button type="button" onClick={() => gameConnection.updateFragments("recover")} disabled={spent === 0} title={`Recover · ${FRAGMENT_KEYS.recover}`}>Recover</button>
-        <button type="button" onClick={() => gameConnection.updateFragments("spendAll")} disabled={available === 0} title={`Spend all · ${FRAGMENT_KEYS.spendAll}`}>Spend all</button>
-        <button type="button" onClick={() => gameConnection.updateFragments("recoverAll")} disabled={spent === 0} title={`Recover all · ${FRAGMENT_KEYS.recoverAll}`}>Recover all</button>
+        <button type="button" onClick={() => connection.updateFragments("remove")} disabled={fragments.length === 0} aria-label="Remove a fragment" title={`Remove a fragment · ${FRAGMENT_KEYS.remove}`}>−</button>
+        <button type="button" onClick={() => connection.updateFragments("add")} disabled={fragments.length >= 10} aria-label="Add a fragment" title={`Add a fragment · ${FRAGMENT_KEYS.add}`}>+</button>
+        <button type="button" onClick={() => connection.updateFragments("spend")} disabled={available === 0} title={`Spend · ${FRAGMENT_KEYS.spend}`}>Spend</button>
+        <button type="button" onClick={() => connection.updateFragments("recover")} disabled={spent === 0} title={`Recover · ${FRAGMENT_KEYS.recover}`}>Recover</button>
+        <button type="button" onClick={() => connection.updateFragments("spendAll")} disabled={available === 0} title={`Spend all · ${FRAGMENT_KEYS.spendAll}`}>Spend all</button>
+        <button type="button" onClick={() => connection.updateFragments("recoverAll")} disabled={spent === 0} title={`Recover all · ${FRAGMENT_KEYS.recoverAll}`}>Recover all</button>
       </div>}
     </div>
     <div className={styles.fragmentRail}>
@@ -37,7 +39,7 @@ export function FragmentDock({ fragments, imageId, readOnly = false }: {
         type="button"
         disabled={readOnly}
         className={isSpent ? styles.spentFragment : ""}
-        onClick={() => gameConnection.setFragmentSpent(index, !isSpent)}
+        onClick={() => connection.setFragmentSpent(index, !isSpent)}
         aria-label={`Fragment ${index + 1}, ${isSpent ? "spent" : "available"}${readOnly ? "" : isSpent ? ". Recover it" : ". Spend it"}`}
         title={isSpent ? readOnly ? "Spent" : `Spent · ${FRAGMENT_KEYS[`toggle${index + 1}` as keyof typeof FRAGMENT_KEYS]} to recover` : readOnly ? "Available" : `Available · ${FRAGMENT_KEYS[`toggle${index + 1}` as keyof typeof FRAGMENT_KEYS]} to spend`}
       >

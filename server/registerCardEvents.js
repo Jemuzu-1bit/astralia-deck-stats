@@ -1,4 +1,4 @@
-import { setPrintedStats } from "./cardStats.js";
+import { setPrintedStats } from "#cardStats";
 import { CARD_ZONES, findCard, removeFoundCard, syncCardLists } from "./gameTable.js";
 import { STATUS_COUNTERS, COUNTER_EMOJIS, validCounterEmoji } from "./counterValidation.js";
 
