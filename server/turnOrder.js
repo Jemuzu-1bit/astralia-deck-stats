@@ -1,4 +1,4 @@
-import { getPrintedCost } from "./cardStats.js";
+import { getPrintedCost } from "#cardStats";
 
 function startingValues(player) {
   const initiative = getPrintedCost(player.protagonistId, "Protagonist");

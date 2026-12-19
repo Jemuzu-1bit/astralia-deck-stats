@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent } from "react";
-import { gameConnection, type GameCard, type GameTable, type LobbyPlayerState } from "../../services/gameConnection";
-import type { CardMenu, CardStat, CombatAction, CombatSelection, InspectCard, ZoneName } from "./model";
+import type { GameCard, GameTable, LobbyPlayerState } from "../../services/gameConnection";
+import type { CardMenu, CardStat, CounterChoice, CombatAction, CombatSelection, InspectCard, ZoneName } from "./model";
 import { previewSlot, useGameDrop, type CardDragPreview, type GameDrop } from "./cardDrag";
 import { CardZone, DeckZone, Zone, CardThumb } from "./CardElements";
 import { FrazzleCounter, StatCounter, CustomCounter } from "./CardIndicators";
@@ -8,10 +8,11 @@ import { useResolvedCards } from "./useResolvedCards";
 import { isTouchInput } from "./touchInput";
 import styles from "../OnlineGamePage.module.scss";
 
-export function PlayerTable({ player, table, opponentSide, readOnly, attachingUid, combatSelection, dragPreview, onInspect, onOpenZone, onOpenSlot, onDrawDeck, onDeckMenu, onCardFrazzleAdjust, onCardStatAdjust, onAttachTarget, onMenu }: {
+export function PlayerTable({ player, table, opponentSide, solo = false, readOnly, attachingUid, combatSelection, dragPreview, onInspect, onOpenZone, onOpenSlot, onDrawDeck, onDeckMenu, onCardFrazzleAdjust, onCardStatAdjust, onCardCounterAdjust, onAttachTarget, onMenu }: {
   player: LobbyPlayerState | null;
   table: GameTable;
   opponentSide?: boolean;
+  solo?: boolean;
   readOnly?: boolean;
   attachingUid: string | null;
   combatSelection: CombatSelection | null;
@@ -23,10 +24,12 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
   onDeckMenu: (event: MouseEvent<HTMLDivElement>, owner: "self" | "opponent") => void;
   onCardFrazzleAdjust: (uid: string, delta: -1 | 1) => void;
   onCardStatAdjust: (uid: string, stat: CardStat, delta: -1 | 1) => void;
+  onCardCounterAdjust: (uid: string, counter: CounterChoice, delta: -1 | 1) => void;
   onAttachTarget: (targetUid: string) => void;
   onMenu: CardMenu;
 }) {
-  const movable = !readOnly && !opponentSide && Boolean(player?.table);
+  const movable = !readOnly && (!opponentSide || solo) && Boolean(player?.table);
+  const deckLabel = solo && player ? `${player.name} main deck` : undefined;
   const protagonistIndex = opponentSide ? 1 : 4;
   // Each battle slot is stored from its owner's point of view. The opponent's
   // grid is rotated by 180 degrees, so logical slots must be rendered in the
@@ -69,6 +72,7 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
             onMenu={onMenu}
             onFrazzleAdjust={onCardFrazzleAdjust}
             onStatAdjust={onCardStatAdjust}
+            onCounterAdjust={onCardCounterAdjust}
             onAttachTarget={onAttachTarget}
           />
         </Zone>;
@@ -93,6 +97,7 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
             onMenu={onMenu}
             onFrazzleAdjust={onCardFrazzleAdjust}
             onStatAdjust={onCardStatAdjust}
+            onCounterAdjust={onCardCounterAdjust}
             onAttachTarget={onAttachTarget}
           />
         </Zone>;
@@ -101,11 +106,12 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
     <div className={`${styles.sideZones} ${styles.rightZones}`}>
       {opponentSide ? <>
         {sideZone("graveyard")}
-        <DeckZone count={player?.deckCount ?? table.deck.length} local={false} owner="opponent" onDraw={onDrawDeck} onMenu={readOnly ? undefined : (event) => onDeckMenu(event, "opponent")} />
+        <DeckZone count={player?.deckCount ?? table.deck.length} local={movable} label={deckLabel} owner="opponent" onDraw={onDrawDeck} onMenu={readOnly ? undefined : (event) => onDeckMenu(event, "opponent")} />
       </> : <>
         <DeckZone
           count={player?.deckCount ?? table.deck.length}
           local={movable}
+          label={deckLabel}
           owner="self"
           onDraw={onDrawDeck}
           onMenu={movable ? (event) => onDeckMenu(event, "self") : undefined}
@@ -116,7 +122,7 @@ export function PlayerTable({ player, table, opponentSide, readOnly, attachingUi
   </section>;
 }
 
-function SlotStack({ items, zone, slot, dragPreview, movable, attachingUid, combatSelection, onOpen, onInspect, onMenu, onFrazzleAdjust, onStatAdjust, onAttachTarget }: {
+function SlotStack({ items, zone, slot, dragPreview, movable, attachingUid, combatSelection, onOpen, onInspect, onMenu, onFrazzleAdjust, onStatAdjust, onCounterAdjust, onAttachTarget }: {
   items: GameCard[];
   zone: "battle" | "protagonist";
   slot?: number;
@@ -129,6 +135,7 @@ function SlotStack({ items, zone, slot, dragPreview, movable, attachingUid, comb
   onMenu: CardMenu;
   onFrazzleAdjust: (uid: string, delta: -1 | 1) => void;
   onStatAdjust: (uid: string, stat: CardStat, delta: -1 | 1) => void;
+  onCounterAdjust: (uid: string, counter: CounterChoice, delta: -1 | 1) => void;
   onAttachTarget: (targetUid: string) => void;
 }) {
   const [subslotPage, setSubslotPage] = useState({ order: "", index: 0 });
@@ -174,6 +181,7 @@ function SlotStack({ items, zone, slot, dragPreview, movable, attachingUid, comb
     onMenu={onMenu}
     onFrazzleAdjust={onFrazzleAdjust}
     onStatAdjust={onStatAdjust}
+    onCounterAdjust={onCounterAdjust}
     onAttachTarget={onAttachTarget}
     className={className}
   />;
@@ -219,7 +227,7 @@ function SlotStack({ items, zone, slot, dragPreview, movable, attachingUid, comb
   </div>;
 }
 
-export function BattleCard({ item, movable, combatSelected = null, menuEnabled = movable, frazzleEditable = movable, target, attachTargetEnabled = false, onInspect, onMenu, onFrazzleAdjust, onStatAdjust, onAttachTarget, className = "", style }: {
+export function BattleCard({ item, movable, combatSelected = null, menuEnabled = movable, frazzleEditable = movable, target, attachTargetEnabled = false, onInspect, onMenu, onFrazzleAdjust, onStatAdjust, onCounterAdjust, onAttachTarget, className = "", style }: {
   item: GameCard;
   movable: boolean;
   combatSelected?: CombatAction | null;
@@ -231,6 +239,7 @@ export function BattleCard({ item, movable, combatSelected = null, menuEnabled =
   onMenu: CardMenu;
   onFrazzleAdjust: (uid: string, delta: -1 | 1) => void;
   onStatAdjust: (uid: string, stat: CardStat, delta: -1 | 1) => void;
+  onCounterAdjust: (uid: string, counter: CounterChoice, delta: -1 | 1) => void;
   onAttachTarget: (targetUid: string) => void;
   className?: string;
   style?: CSSProperties;
@@ -293,7 +302,7 @@ export function BattleCard({ item, movable, combatSelected = null, menuEnabled =
         key={`${counter.kind}:${counter.label.toLocaleLowerCase()}:${counter.emoji || ""}`}
         counter={counter}
         editable={frazzleEditable}
-        onAdjust={(delta) => gameConnection.adjustCardCounter(item.uid, counter, delta)}
+        onAdjust={(delta) => onCounterAdjust(item.uid, counter, delta)}
       />)}
     </div>}
   </div>;

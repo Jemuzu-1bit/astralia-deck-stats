@@ -1,6 +1,6 @@
 import { publicState } from "./roomState.js";
 import { cardInstance, dealOpeningHand, makeId } from "./gameTable.js";
-import { isFragmentImage } from "./cardStats.js";
+import { isFragmentImage } from "#cardStats";
 import { registerCardEvents } from "./registerCardEvents.js";
 import { pruneDeckInspection, registerDeckEvents } from "./registerDeckEvents.js";
 import { startingPlayer } from "./turnOrder.js";

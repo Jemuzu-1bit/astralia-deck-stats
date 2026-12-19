@@ -117,6 +117,7 @@ export default function MultiplayerPage() {
     <header className={styles.heading}>
       <div><span className={styles.eyebrow}>TAKE IT TO THE TABLE</span><h1>Multiplayer</h1><p>Find an opponent. Bring your deck. Write your next chapter.</p></div>
       <div className={styles.actions}>
+        <Link className={styles.secondary} to="/solo"><ArchiveIcon name="play" size={17} /> Solo play</Link>
         {activeRoomPath ? (
           <Link className={styles.primary} to={activeRoomPath}>{returnLabel} <ArchiveIcon name="arrow" size={17} /></Link>
         ) : (

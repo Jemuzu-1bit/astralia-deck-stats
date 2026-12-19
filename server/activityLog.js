@@ -1,5 +1,5 @@
 import { findCard } from "./gameTable.js";
-import { getCardName } from "./cardStats.js";
+import { getCardName } from "#cardStats";
 
 export const MAX_ACTIVITY_ENTRIES = 1000;
 const zones = { hand: "hand", deck: "deck", persona: "Persona", graveyard: "Graveyard", oblivion: "Oblivion", action: "Action area", battle: "Battle", protagonist: "Protagonist" };

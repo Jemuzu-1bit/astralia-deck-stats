@@ -4,6 +4,8 @@ import MyDecksPage from "./pages/MyDecksPage.tsx";
 import LobbyPage from "./pages/LobbyPage.tsx";
 import MultiplayerPage from "./pages/MultiplayerPage.tsx";
 import OnlineGamePage from "./pages/OnlineGamePage.tsx";
+import SoloSetupPage from "./pages/SoloSetupPage";
+import SoloTablePage from "./pages/SoloTablePage";
 import HelpPage from "./pages/HelpPage.tsx";
 import ArchiveLayout from "./components/ArchiveLayout";
 import CardLibraryPage from "./pages/CardLibraryPage";
@@ -29,6 +31,7 @@ export default function AppRoutes() {
         <Route path="/profile" element={<ProfilePage />} />
         <Route path="/profile/edit" element={<ProfilePage editing />} />
         <Route path="/multiplayer" element={<MultiplayerPage />} />
+        <Route path="/solo" element={<SoloSetupPage />} />
         <Route path="/tournaments" element={<TournamentsPage />} />
         <Route path="/tournaments/:id" element={<TournamentPage />} />
         <Route path="/lobby" element={<LobbyPage />} />
@@ -36,6 +39,7 @@ export default function AppRoutes() {
       </Route>
       <Route path="/game" element={<OnlineGamePage />} />
       <Route path="/game/:code" element={<OnlineGamePage />} />
+      <Route path="/solo/game" element={<SoloTablePage />} />
       <Route path="/tournaments/:id/matches/:matchId" element={<TournamentTablePage />} />
     </Routes>
   );

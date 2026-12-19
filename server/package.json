@@ -4,6 +4,9 @@
   "description": "",
   "main": "server.js",
   "type": "module",
+  "imports": {
+    "#cardStats": { "browser": "./browserCardStats.js", "default": "./cardStats.js" }
+  },
   "scripts": {
     "start": "node server.js",
     "test": "node --test"
